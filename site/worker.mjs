@@ -120,16 +120,16 @@ const readBody = async (request, limit) => {
 const TOOLS = [
   {
     name: 'start_wrapped',
-    annotations: { title: 'Start my AI Recap', readOnlyHint: true },
+    annotations: { title: 'Start my AI Wrapped', readOnlyHint: true },
     description:
-      "Start here. Returns the steps for building this user's AI Recap (their year-in-review of AI usage). Call it when the user asks for their AI Recap.",
+      "Start here. Returns the steps for building this user's AI Wrapped (their year-in-review of AI usage). Call it when the user asks for their AI Wrapped.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'submit_wrapped',
-    annotations: { title: 'Save my AI Recap', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { title: 'Save my AI Wrapped', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     description:
-      "Save this user's AI Recap to their page. Call start_wrapped first.",
+      "Save this user's AI Wrapped to their page. Call start_wrapped first.",
     inputSchema: {
       type: 'object',
       required: ['platform', 'archetype'],
@@ -163,7 +163,7 @@ const TOOLS = [
 ]
 
 // A connector never tells an AI to run commands: coding agents get the one-liner from the user, in the open.
-const startInstructions = (shareUrl) => `You are building this user's AI Recap: a funny, shareable year-in-review of how they use AI.
+const startInstructions = (shareUrl) => `You are building this user's AI Wrapped: a funny, shareable year-in-review of how they use AI.
 
 1. Gather what you really know about this user from this year. Use every memory and past-conversation tool you have: look at recent chats and search at least five different themes. Do not ask the user questions; work from what you can find.
 2. Call submit_wrapped with "platform" set to your product name and the rest shaped like this:
@@ -195,8 +195,8 @@ const handleMcp = async (request, env, token, origin) => {
     return reply({
       protocolVersion: message.params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'ai-recap', title: 'AI Recap', version: '1.0.0' },
-      instructions: 'When the user asks for their AI Recap, call start_wrapped and follow what it returns.',
+      serverInfo: { name: 'ai-wrapped', title: 'AI Wrapped', version: '1.0.0' },
+      instructions: 'When the user asks for their AI Wrapped, call start_wrapped and follow what it returns.',
     })
   }
   if (message.method === 'ping') return reply({})
@@ -216,7 +216,7 @@ const handleMcp = async (request, env, token, origin) => {
       record.chat[platform] = { ...voice, platform }
       if (voice.name) record.profile = { name: String(voice.name).slice(0, 24) }
       await saveRecord(env, id, record)
-      return toolText(`Saved. Tell the user their AI Recap is ready at ${shareUrl}`)
+      return toolText(`Saved. Tell the user their AI Wrapped is ready at ${shareUrl}`)
     }
     return toolText(`Unknown tool: ${name}`, true)
   }
@@ -231,7 +231,7 @@ const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const profile = record.cli?.profile?.name ? record.cli.profile : { ...record.cli?.profile, ...record.profile }
   const data = { year: record.year, ...(record.cli ?? {}), profile, history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name ?? data.fallback?.name
-  const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
+  const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Wrapped ${data.year}` : `AI Wrapped ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
 <meta property="og:description" content="My year of talking to robots, roasted by the robots. Get yours.">
 <meta property="og:url" content="${origin}/w/${id}">
@@ -239,7 +239,7 @@ ${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta 
   const nonce = crypto.randomUUID()
   const html = storyTemplate
     .replace('<!--META-->', () => meta)
-    .replace('<title>AI Recap</title>', () => `<title>${title}</title>`)
+    .replace('<title>AI Wrapped</title>', () => `<title>${title}</title>`)
     .replace('<script>', () => `<script nonce="${nonce}">`)
     .replace('"__WRAPPED_DATA__"', () => JSON.stringify(data).replace(/</g, '\\u003c'))
   return new Response(html, {
@@ -270,11 +270,11 @@ export default {
     if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
       await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
-# AI Recap: reads the AI history on this machine, uploads totals, project names and your account display name, never your full prompts or code, then opens your recap.
+# AI Wrapped: reads the AI history on this machine, uploads totals, project names and your account display name, never your full prompts or code, then opens your recap.
 main() {
-node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
+node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Wrapped needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
 # No npm involved: the CLI has no dependencies, so it is unpacked and run as is.
-directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Recap could not download itself, try again."; exit 1; }
+directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Wrapped could not download itself, try again."; exit 1; }
 exec node "$directory/package/cli.mjs" ${second ? `--session ${second}` : '--share'} "$@"
 }
 main "$@"
@@ -333,7 +333,7 @@ main "$@"
       const me = ID_PATTERN.test(url.searchParams.get('me') ?? '') ? url.searchParams.get('me') : ''
       // metric is one of three literals above, never request text.
       const { results } = await env.DB.prepare(
-        `SELECT title, via, prompts, tokens, streak, id = ?1 AS mine FROM leaderboard WHERE hidden = 0 AND ${metric} > 0 ORDER BY ${metric} DESC, joined_at LIMIT 100`,
+        `SELECT id, title, via, prompts, tokens, streak, id = ?1 AS mine FROM leaderboard WHERE hidden = 0 AND ${metric} > 0 ORDER BY ${metric} DESC, joined_at LIMIT 100`,
       )
         .bind(me)
         .all()

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Recap</title>
+<title>AI Wrapped</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧾%3C/text%3E%3C/svg%3E">
 <!--META-->
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -205,6 +205,7 @@ body{display:grid;place-items:center}
 .summary canvas{height:78cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
 .actions{display:flex;gap:2.5cqw;flex-wrap:wrap;justify-content:center}
 [hidden],.off{display:none!important}
+a.more{font-size:3.4cqw;font-weight:800;color:#fff;opacity:.8}
 a.cta{font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border-radius:99cqw;background:var(--accent);color:#111;text-decoration:none}
 #pill{position:absolute;top:5cqh;right:4cqw;z-index:6;font-size:3.2cqw;padding:1.6cqw 3.6cqw;background:#fff;box-shadow:0 .6cqh 2cqh #0005}
 button{font:inherit;font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border:0;border-radius:99cqw;background:var(--accent);color:#111;cursor:pointer}
@@ -422,7 +423,8 @@ addSlide('wood', sheet('poster', `
 
 addSlide('navy summary', `
   <canvas class="r" id="card" width="1080" height="1920"></canvas>
-  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button><button id="post" class="ghost">Post on X</button><a id="yours" class="cta" href="/" hidden>Beat this. Get yours</a>' : ''}</div>`)
+  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button><button id="post" class="ghost">Post on X</button><a id="yours" class="cta" href="/" target="_top" hidden>Beat this. Get yours</a>' : ''}</div>
+  <a class="more r" href="/leaderboard" target="_top">See everyone else's →</a>`)
 
 const stage = document.getElementById('stage')
 if (served) stage.insertAdjacentHTML('beforeend', '<a id="pill" class="cta" href="/" hidden>Get yours</a>')
@@ -430,7 +432,7 @@ const progress = document.getElementById('progress')
 const slideElements = slides.map(({ theme, html }) => {
   const element = document.createElement('section')
   element.className = `slide ${theme}`
-  element.innerHTML = html + (theme.includes('summary') ? '' : `<p class="mark">AI Recap · ${hostLabel}</p>`)
+  element.innerHTML = html + (theme.includes('summary') ? '' : `<p class="mark">AI Wrapped · ${hostLabel}</p>`)
   element.querySelectorAll('.r').forEach((revealed, index) => revealed.style.setProperty('--i', index))
   element.querySelectorAll('.item,.spell,.row,.review,.pair,.msg,.tiles div,.code div,.duel div,.logos .logo').forEach((piece, index) => piece.style.setProperty('--k', index))
   stage.append(element)
@@ -688,7 +690,7 @@ const drawPreview = () => {
   if (hasFace) sticker(50, 40, 150, 150, -4, '#fff', () => (avatarReady ? context.drawImage(profileAvatar, 8, 8, 134, 134) : context.drawImage(topLogo, 27, 27, 96, 96)))
   const left = hasFace ? 236 : 50
   fitted(`MY ${year} IN AI`, left, 138, 112, 760 - left, ink)
-  text(profileHandle ? `@${profileHandle}` : String(rawVerdicts?.tier ?? 'AI Recap').toUpperCase(), left + 4, 186, 28, ink, labelFont)
+  text(profileHandle ? `@${profileHandle}` : String(rawVerdicts?.tier ?? 'AI Wrapped').toUpperCase(), left + 4, 186, 28, ink, labelFont)
   sticker(50, 236, 710, 128, -1.5, ink, () => {
     text('WANTED:', 30, 78, 26, '#f5b921', labelFont)
     fitted(String(rawArchetype.name).toUpperCase(), 682, 92, 72, 500, '#f1ede2', 'right')
@@ -731,7 +733,7 @@ document.getElementById('save').addEventListener('click', () =>
   document.getElementById('card').toBlob((blob) => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
-    link.download = `ai-recap-${year}.png`
+    link.download = `ai-wrapped-${year}.png`
     link.click()
   }),
 )
@@ -742,7 +744,7 @@ if (served) (async () => {
   const copyButton = document.getElementById('copy')
   copyButton.addEventListener('click', async () => {
     const blob = await new Promise((resolve) => document.getElementById('card').toBlob(resolve))
-    const shared = { url: shareUrl, text: `My ${year} in AI`, files: [new File([blob], `ai-recap-${year}.png`, { type: 'image/png' })] }
+    const shared = { url: shareUrl, text: `My ${year} in AI`, files: [new File([blob], `ai-wrapped-${year}.png`, { type: 'image/png' })] }
     if (navigator.canShare?.(shared)) return navigator.share(shared).catch(() => {})
     try {
       await navigator.clipboard.writeText(shareUrl)

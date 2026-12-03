@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leaderboard · AI Recap 2026</title>
+<title>Leaderboard · AI Wrapped 2026</title>
 <meta name="description" content="Who talked to AI the most this year.">
 <meta name="theme-color" content="#f0eee6">
 <style>
@@ -115,6 +115,7 @@ button.cta{border:0}
 .p1 .who.open strong{font-size:18px}
 .who.mine{box-shadow:0 0 0 4px var(--olive),0 22px 40px -22px #141413aa}
 .p1 .who.mine{box-shadow:0 0 0 4px var(--olive),0 30px 60px -24px #d97757cc}
+.open{position:absolute;inset:0;border-radius:inherit}
 .rest li.mine{background:#788c5d33}
 .you{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:99px;background:var(--olive);color:var(--fg);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;vertical-align:2px}
 
@@ -160,7 +161,7 @@ footer a{color:var(--fg);font-weight:700}
 </head>
 <body>
 <nav>
-  <a class="brand" href="/"><i>✳</i><span>AI Recap</span></a>
+  <a class="brand" href="/"><i>✳</i><span>AI Wrapped</span></a>
   <a class="center" href="/leaderboard" aria-current="page">Leaderboard</a>
   <div class="links">
     <a href="/#sample">Sample</a>
@@ -174,7 +175,7 @@ footer a{color:var(--fg);font-weight:700}
       <div>
         <p class="kicker">Leaderboard</p>
         <h1>Who talked to AI the <span class="serif">most?</span></h1>
-        <p class="lede">Opt-in. Shown by personality, never by name, and never linked to your recap.</p>
+        <p class="lede">Opt-in. Shown by personality. Tap anyone to open their Wrapped.</p>
       </div>
       <div class="tabs" id="lb-tabs" role="group" aria-label="Rank by">
         <button data-metric="prompts" aria-pressed="true">Most prompts</button>
@@ -204,7 +205,7 @@ footer a{color:var(--fg);font-weight:700}
           <div class="block" aria-hidden="true"><b>3<sup>rd</sup></b></div>
         </li>
       </ol>
-      <div class="floor">Opt-in only · <em>titles, never names</em><span class="long"> · leave any time</span></div>
+      <div class="floor">Opt-in only · <em>tap anyone to see their Wrapped</em><span class="long"> · leave any time</span></div>
     </div>
 
     <ol class="rest" id="rest" start="4" aria-label="Everyone else"></ol>
@@ -213,7 +214,7 @@ footer a{color:var(--fg);font-weight:700}
       <p class="note" id="lb-note"></p>
       <div class="actions">
         <button class="cta" id="join" hidden></button>
-        <a class="cta" id="make" href="/">Make your AI Recap →</a>
+        <a class="cta" id="make" href="/">Make your AI Wrapped →</a>
       </div>
     </div>
     <p class="sr-only" id="status" aria-live="polite"></p>
@@ -257,6 +258,7 @@ let busy = false
 
 // Rows carry numbers, a fixed title and allowlisted product names; still written with textContent only.
 const keyOf = (entry) => [entry.title, entry.via, entry.prompts, entry.tokens, entry.streak].join('|')
+const pageLink = (entry) => Object.assign(el('a', 'open'), { href: `/w/${entry.id}`, ariaLabel: `See the Wrapped of ${entry.title}` })
 const card = (entry, rank, metric) => {
   const box = el('div', entry.mine ? 'who mine' : 'who')
   box.dataset.key = keyOf(entry)
@@ -269,6 +271,7 @@ const card = (entry, rank, metric) => {
   score.dataset.to = entry[metric]
   box.append(score, el('span', 'unit', metrics[metric].label))
   if (rank === 1) box.append(el('span', 'champ', 'Champion'))
+  if (entry.id) box.append(pageLink(entry))
   return box
 }
 const openSpot = () => {
@@ -288,6 +291,7 @@ const row = (entry, rank, metric) => {
   const score = el('span', 'score', metrics[metric].format(entry[metric]))
   score.append(el('small', '', metrics[metric].label))
   item.append(el('span', 'rank', String(rank)), who, score)
+  if (entry.id) item.append(pageLink(entry))
   return item
 }
 
@@ -432,7 +436,7 @@ const render = async (metric, { force = false } = {}) => {
     if (!note.dataset.error) note.textContent = rows.length ? `${rows.length} on the board.` : 'Nobody here yet. Be the first.'
     joinButton.hidden = !token
     joinButton.dataset.joined = joined ? 'yes' : ''
-    joinButton.textContent = joined ? 'Take me off the board' : 'Put me on the board'
+    joinButton.textContent = joined ? 'Take me off the board' : 'Put me on the board (links to my page)'
     document.getElementById('make').hidden = Boolean(joined)
     document.getElementById('make').classList.toggle('ghost', Boolean(token))
   } catch {

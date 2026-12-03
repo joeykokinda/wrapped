@@ -78,5 +78,5 @@ createServer(async (incoming, outgoing) => {
     outgoing.end('Server error')
   }
 }).listen(Number(process.env.PORT ?? 8630), '127.0.0.1', function () {
-  console.log(`AI Recap on http://127.0.0.1:${this.address().port}`)
+  console.log(`AI Wrapped on http://127.0.0.1:${this.address().port}`)
 })
