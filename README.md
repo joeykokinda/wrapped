@@ -41,7 +41,7 @@ Everything runs on your machine and the output is a single local HTML file. The 
 
 ## The site (`site/`)
 
-A Cloudflare Worker with a D1 table. Visitors get a personal token in their browser, then send their AI to it one of three ways:
+A Node server on brach with a SQLite file (recaps plus a passive `events` log), public through a Cloudflare tunnel. Visitors get a personal token in their browser, then send their AI to it one of three ways:
 
 - **Any coding agent:** paste `make my AI Recap: https://airecap.pyras.org/go/<token>`. The agent fetches the instructions and runs the CLI with `--session`.
 - **Terminal:** run the CLI with `--session <token>` directly.
@@ -49,4 +49,4 @@ A Cloudflare Worker with a D1 table. Visitors get a personal token in their brow
 
 The token is the write key. The public page id is a hash of it, so a share link cannot overwrite the page. Uploads carry totals and AI-written jokes only; verbatim prompt quotes are stripped by the CLI before upload.
 
-Deploy: `cd site && wrangler deploy`. Schema: `wrangler d1 execute aiwrapped --remote --file schema.sql`.
+Deploy: `site/deploy.sh` (rsync to brach, restart the `airecap` user service). Data: `~/airecap-data/airecap.db` on brach. Test: `node site/server.test.mjs`.

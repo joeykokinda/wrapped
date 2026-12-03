@@ -166,7 +166,7 @@ footer a{cursor:pointer;text-decoration:underline}
 </section>
 
 <footer>
-  We store totals and the jokes your AI writes, never your conversations. Your page is public to anyone with the link and shows your top project folder names. Treat your personal link like a password. <a id="delete">Delete my data</a>.<br>
+  We store totals, the jokes your AI writes, and basic visit info (country, browser, which AI connected), never your conversations or your IP address. Your page is public to anyone with the link and shows your top project folder names. Treat your personal link like a password. <a id="delete">Delete my data</a>.<br>
   Unofficial fan project. Not affiliated with Anthropic, OpenAI, xAI or Google.
 </footer>
 
@@ -201,10 +201,12 @@ document.querySelectorAll('[data-copy]').forEach((button) =>
 )
 
 const dock = document.getElementById('dock')
+let announced = false
 const poll = async () => {
   const publicId = await publicIdFor(token)
   document.getElementById('play').href = `/w/${publicId}`
-  const { parts } = await (await fetch(`/api/status/${publicId}`)).json()
+  const { parts } = await (await fetch(`/api/status/${publicId}${announced ? '' : `?ref=${encodeURIComponent(document.referrer)}`}`)).json()
+  announced = true
   if (parts.length === 0) return
   dock.classList.add('ready')
   document.getElementById('dock-text').textContent = `${parts.join(', ')} reported in`

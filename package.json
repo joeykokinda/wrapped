@@ -5,7 +5,7 @@
   "type": "module",
   "bin": { "claudewrapped": "cli.mjs" },
   "files": ["cli.mjs", "stats.mjs", "local.mjs", "roast.mjs", "story.html"],
-  "scripts": { "test": "node test.mjs" },
+  "scripts": { "test": "node test.mjs && node site/import.test.mjs && node site/server.test.mjs" },
   "engines": { "node": ">=20" },
   "license": "MIT"
 }

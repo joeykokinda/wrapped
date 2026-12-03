@@ -1,0 +1,69 @@
+// Runs the fetch handler in worker.mjs as a plain Node server on brach, with SQLite on disk.
+// node site/server.mjs   (PORT, AIRECAP_DB)
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { Readable } from 'node:stream'
+import { DatabaseSync } from 'node:sqlite'
+
+// worker.mjs imports story.html and demo.json the bundler way; teach Node the same trick.
+registerHooks({
+  load: (url, context, nextLoad) =>
+    /\.(html|json)$/.test(url)
+      ? { format: 'module', shortCircuit: true, source: `export default ${url.endsWith('.json') ? readFileSync(new URL(url), 'utf8') : JSON.stringify(readFileSync(new URL(url), 'utf8'))}` }
+      : nextLoad(url, context),
+})
+const { default: worker } = await import('./worker.mjs')
+
+const database = new DatabaseSync(process.env.AIRECAP_DB ?? new URL('./airecap.db', import.meta.url).pathname)
+database.exec('PRAGMA journal_mode = WAL')
+database.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
+
+// The slice of the D1 API that worker.mjs uses.
+const statement = (sql, values = []) => {
+  const prepared = database.prepare(sql)
+  const bound = values.map((value) => (value instanceof ArrayBuffer ? new Uint8Array(value) : (value ?? null)))
+  return {
+    bind: (...next) => statement(sql, next),
+    first: async () => prepared.get(...bound) ?? null,
+    run: async () => prepared.run(...bound),
+  }
+}
+
+// ponytail: in-memory fixed window, resets on restart; fine for one process.
+const hits = new Map()
+setInterval(() => hits.clear(), 60_000).unref()
+const env = {
+  DB: { prepare: (sql) => statement(sql) },
+  WRITE_LIMIT: { limit: async ({ key }) => ({ success: hits.set(key, (hits.get(key) ?? 0) + 1).get(key) <= 40 }) },
+}
+
+const STATIC = {
+  '/': ['public/index.html', 'text/html; charset=utf-8'],
+  '/import.mjs': ['public/import.mjs', 'text/javascript; charset=utf-8'],
+  '/stats.mjs': ['../stats.mjs', 'text/javascript; charset=utf-8'],
+}
+
+createServer(async (incoming, outgoing) => {
+  try {
+    const host = incoming.headers.host ?? 'localhost'
+    const url = new URL(incoming.url, `${incoming.headers['cf-connecting-ip'] ? 'https' : 'http'}://${host}`)
+    const asset = incoming.method === 'GET' && STATIC[url.pathname]
+    if (asset) {
+      outgoing.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-cache' })
+      return outgoing.end(readFileSync(new URL(asset[0], import.meta.url)))
+    }
+    const hasBody = incoming.method !== 'GET' && incoming.method !== 'HEAD'
+    const response = await worker.fetch(
+      new Request(url, { method: incoming.method, headers: incoming.headers, body: hasBody ? Readable.toWeb(incoming) : undefined, duplex: 'half' }),
+      env,
+    )
+    outgoing.writeHead(response.status, Object.fromEntries(response.headers))
+    outgoing.end(Buffer.from(await response.arrayBuffer()))
+  } catch (error) {
+    console.error(error)
+    outgoing.writeHead(500).end('Server error')
+  }
+}).listen(Number(process.env.PORT ?? 8630), '127.0.0.1', function () {
+  console.log(`AI Recap on http://127.0.0.1:${this.address().port}`)
+})
