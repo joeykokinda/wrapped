@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir, platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { archetypeFor, historyStats, verdicts } from './stats.mjs'
 import { cacheUsage, readPrompts, transcriptStats } from './local.mjs'
@@ -109,7 +109,17 @@ if (!args.includes('--no-ai')) {
 }
 
 const { sample, ...historyForPage } = history
-const data = { year, history: historyForPage, usage, transcripts, ai, fallback: archetypeFor(history), verdicts: verdicts(history) }
+const quietly = (command, commandArguments) => {
+  try {
+    return execFileSync(command, commandArguments, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000 }).trim()
+  } catch {
+    return ''
+  }
+}
+// Who the card is for: GitHub login and avatar when the gh CLI is signed in, otherwise just the git name.
+const [handle, avatar] = quietly('gh', ['api', 'user', '--jq', '.login + " " + .avatar_url']).split(' ')
+const profile = { name: quietly('git', ['config', '--global', 'user.name']), handle, avatar }
+const data = { year, profile, history: historyForPage, usage, transcripts, ai, fallback: archetypeFor(history), verdicts: verdicts(history) }
 const openInBrowser = (target) => {
   if (args.includes('--no-open')) return
   const opener = { darwin: ['open'], win32: ['cmd', '/c', 'start', ''] }[platform()] ?? ['xdg-open']
