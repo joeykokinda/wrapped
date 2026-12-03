@@ -156,6 +156,7 @@ if (session) {
   }
   const { url } = await response.json()
   console.log(`\n  Your recap is live: ${url}\n`)
+  if (ownToken && args.includes('--no-open')) console.log(`  Open this once to own the page (delete it, set its preview image):\n  ${url}#claim=${ownToken}\n`)
   openInBrowser(ownToken ? `${url}#claim=${ownToken}` : url)
 } else {
   const template = readFileSync(new URL('./story.html', import.meta.url), 'utf8')

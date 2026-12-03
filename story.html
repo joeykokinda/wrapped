@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Recap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧾%3C/text%3E%3C/svg%3E">
 <!--META-->
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -413,7 +414,7 @@ addSlide('wood', sheet('poster', `
 
 addSlide('navy summary', `
   <canvas class="r" id="card" width="1080" height="1920"></canvas>
-  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Copy link</button>' : ''}</div>`)
+  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button>' : ''}</div>`)
 
 const stage = document.getElementById('stage')
 const progress = document.getElementById('progress')
@@ -510,27 +511,6 @@ const painter = (context) => {
     lines.slice(0, maxLines).forEach((content, index) => text(content, x, y + index * size * 1.08, size, color))
     return y + (Math.min(lines.length, maxLines) - 1) * size * 1.08
   }
-  return { text, wrapped }
-}
-const headlineFacts = rawStats
-  ? [
-      ['Prompts', compact(rawStats.prompts)],
-      number(rawData.usage?.totalTokens) ? ['Tokens', compact(rawData.usage.totalTokens)] : ['Words', compact(rawStats.words)],
-      ['Day streak', full(rawStats.longestStreak)],
-      ['Prime time', hourLabel(rawStats.peakHour)],
-      ['Swears', full(rawStats.swears)],
-      ['Survival odds', `${number(rawVerdicts?.survivalOdds)}%`],
-    ]
-  : []
-const rawPlatforms = [...new Set([...list(rawStats?.sources).map((source) => source.name), ...list(rawData.chat).map((voice) => voice.platform)])].filter((name) => logoImages[name]).slice(0, 6)
-const logoBitmaps = Object.fromEntries(rawPlatforms.map((name) => [name, Object.assign(new Image(), { src: logoImages[name] })]))
-
-const ink = '#1c1b18'
-const stickerColors = ['#f5b921', '#f08db4', '#1f3fd0', '#e8591a', '#1f5d4a']
-const splitColors = ['#1c1b18', '#d3212d', '#1f3fd0', '#e8591a', '#1f5d4a']
-const drawCard = () => {
-  const context = document.getElementById('card').getContext('2d')
-  const { text, wrapped } = painter(context)
   const fitted = (content, x, y, size, maxWidth, color, align = 'left') => {
     context.font = `400 ${size}px ${displayFont}`
     while (context.measureText(content).width > maxWidth && size > 24) context.font = `400 ${(size -= 4)}px ${displayFont}`
@@ -567,6 +547,27 @@ const drawCard = () => {
     text(label, 0, 0, size, '#c41e2a')
     context.restore()
   }
+  return { text, wrapped, fitted, sticker, stamp }
+}
+const headlineFacts = rawStats
+  ? [
+      ['Prompts', compact(rawStats.prompts)],
+      number(rawData.usage?.totalTokens) ? ['Tokens', compact(rawData.usage.totalTokens)] : ['Words', compact(rawStats.words)],
+      ['Day streak', full(rawStats.longestStreak)],
+      ['Prime time', hourLabel(rawStats.peakHour)],
+      ['Swears', full(rawStats.swears)],
+      ['Survival odds', `${number(rawVerdicts?.survivalOdds)}%`],
+    ]
+  : []
+const rawPlatforms = [...new Set([...list(rawStats?.sources).map((source) => source.name), ...list(rawData.chat).map((voice) => voice.platform)])].filter((name) => logoImages[name]).slice(0, 6)
+const logoBitmaps = Object.fromEntries(rawPlatforms.map((name) => [name, Object.assign(new Image(), { src: logoImages[name] })]))
+
+const ink = '#1c1b18'
+const stickerColors = ['#f5b921', '#f08db4', '#1f3fd0', '#e8591a', '#1f5d4a']
+const splitColors = ['#1c1b18', '#d3212d', '#1f3fd0', '#e8591a', '#1f5d4a']
+const drawCard = () => {
+  const context = document.getElementById('card').getContext('2d')
+  const { text, wrapped, fitted, sticker, stamp } = painter(context)
   context.fillStyle = '#f1ede2'
   context.fillRect(0, 0, 1080, 1920)
 
@@ -663,14 +664,48 @@ const drawCard = () => {
 const drawPreview = () => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 })
   const context = canvas.getContext('2d')
-  const { text, wrapped } = painter(context)
-  context.fillStyle = '#5b2bff'
+  const { text, fitted, sticker } = painter(context)
+  context.fillStyle = '#f1ede2'
   context.fillRect(0, 0, 1200, 630)
-  text(`AI RECAP ${year}  ·  I AM`, 70, 110, 30, '#fff', labelFont)
-  const bottom = wrapped(rawArchetype.name, 70, 250, 120, 1060, '#c8f04b', 2)
-  const factLine = rawStats ? [headlineFacts[0], headlineFacts[4], headlineFacts[5]].map(([label, value]) => `${value} ${label}`).join('  ·  ') : rawArchetype.tagline
-  text(String(factLine ?? '').toUpperCase().slice(0, 60), 70, bottom + 110, 40, '#fff', labelFont)
-  text(hostLabel.toUpperCase(), 70, 580, 28, '#fff', labelFont)
+  const avatarReady = profileAvatar?.complete && profileAvatar.naturalWidth
+  const topLogo = logoBitmaps[rawPlatforms[0]]
+  const hasFace = avatarReady || (topLogo?.complete && topLogo.naturalWidth)
+  if (hasFace) sticker(50, 40, 150, 150, -4, '#fff', () => (avatarReady ? context.drawImage(profileAvatar, 8, 8, 134, 134) : context.drawImage(topLogo, 27, 27, 96, 96)))
+  const left = hasFace ? 236 : 50
+  fitted(`MY ${year} IN AI`, left, 138, 112, 760 - left, ink)
+  text(profileHandle ? `@${profileHandle}` : String(rawVerdicts?.tier ?? 'AI Recap').toUpperCase(), left + 4, 186, 28, ink, labelFont)
+  sticker(50, 236, 710, 128, -1.5, ink, () => {
+    text('WANTED:', 30, 78, 26, '#f5b921', labelFont)
+    fitted(String(rawArchetype.name).toUpperCase(), 682, 92, 72, 500, '#f1ede2', 'right')
+  })
+  if (rawStats) {
+    const facts = [['PROMPTS', full(rawStats.prompts), ink, 2], ['SWEARS', full(rawStats.swears), '#fff', -2], ['SURVIVAL ODDS', `${number(rawVerdicts?.survivalOdds)}%`, '#fff', 1.5]]
+    facts.forEach(([label, value, color, angle], index) =>
+      sticker(810, 36 + index * 190, 340, 172, angle, [stickerColors[0], stickerColors[3], stickerColors[4]][index], () => {
+        text(label, 26, 46, 24, color, labelFont)
+        fitted(value, 26, 148, 104, 290, color)
+      }))
+    const rawSources = list(rawStats.sources).slice(0, 5)
+    const sourceTotal = rawSources.reduce((total, source) => total + number(source.count), 0) || 1
+    let barLeft = 50
+    let legendLeft = 50
+    rawSources.forEach((source, index) => {
+      const width = (number(source.count) / sourceTotal) * 710
+      context.fillStyle = splitColors[index]
+      context.fillRect(barLeft, 420, width, 40)
+      barLeft += width
+    })
+    rawSources.slice(0, 3).forEach((source, index) => {
+      const label = `${source.name} ${Math.max(1, Math.round((number(source.count) / sourceTotal) * 100))}%`
+      context.fillStyle = splitColors[index]
+      context.fillRect(legendLeft, 484, 20, 20)
+      text(label, legendLeft + 30, 504, 24, ink, labelFont)
+      legendLeft += 30 + context.measureText(label).width + 28
+    })
+  } else {
+    text(String(rawArchetype.tagline ?? '').slice(0, 44), 54, 440, 30, ink, labelFont)
+  }
+  text(`get yours at ${hostLabel}`, 50, 588, 28, ink, labelFont)
   return canvas
 }
 
@@ -689,8 +724,15 @@ if (served) {
   const shareUrl = `${rawData.served.origin}/w/${rawData.served.id}`
   const copyButton = document.getElementById('copy')
   copyButton.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(shareUrl)
-    copyButton.textContent = 'Copied!'
+    const blob = await new Promise((resolve) => document.getElementById('card').toBlob(resolve))
+    const shared = { url: shareUrl, text: `My ${year} in AI`, files: [new File([blob], `ai-recap-${year}.png`, { type: 'image/png' })] }
+    if (navigator.canShare?.(shared)) return navigator.share(shared).catch(() => {})
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      copyButton.textContent = 'Link copied!'
+    } catch {
+      copyButton.textContent = shareUrl.replace(/^https?:\/\//, '')
+    }
   })
   const claim = location.hash.match(/^#claim=([A-Za-z0-9_-]{24,64})$/)
   if (claim) {

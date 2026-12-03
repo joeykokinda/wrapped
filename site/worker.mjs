@@ -207,7 +207,7 @@ const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
   const history = mergeStats(record.cli?.history, record.uploads?.history)
   const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
-  const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
+  const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name ?? data.fallback?.name
   const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
 <meta property="og:description" content="My year of talking to robots, roasted by the robots. Get yours.">
