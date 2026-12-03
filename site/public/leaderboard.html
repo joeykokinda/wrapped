@@ -11,17 +11,20 @@
 :root{
   /* Claude palette */
   --night:#141413;--fg:#faf9f5;--mute:#b0aea5;--line:#faf9f51f;
-  --clay:#d97757;--kraft:#d4a27f;--sky:#6a9bcc;--olive:#788c5d;--heather:#cbcadb;--ivory:#f0eee6
+  --clay:#d97757;--kraft:#d4a27f;--sky:#6a9bcc;--olive:#788c5d;--heather:#cbcadb;--ivory:#f0eee6;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace
 }
 html{background:var(--ivory);color:var(--night);font-family:"Inter","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 .serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic;letter-spacing:-.04em;color:var(--clay)}
-.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* nav */
-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:18px 24px}
+/* nav (same as live page) */
+nav{position:relative;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:18px 24px}
 .brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;letter-spacing:-.03em;text-decoration:none}
 .brand i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--clay);color:var(--night);font-style:normal;font-size:16px}
 nav .center{white-space:nowrap;padding:9px 18px;border-radius:99px;background:var(--night);color:var(--fg);font-weight:800;font-size:14px;text-decoration:none}
@@ -30,30 +33,90 @@ nav .links{justify-self:end;display:flex;gap:22px;font-size:14px;font-weight:700
 nav .links a{text-decoration:none}
 nav .links a:hover{color:var(--night)}
 
-/* leaderboard */
-#leaderboard{padding:40px 0 100px}
+/* header */
+main{padding:22px 0 90px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 30px}
 .kicker{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#5e5d59}
 .demo-tag{display:inline-block;margin-left:10px;padding:4px 10px;border-radius:99px;background:var(--kraft);color:var(--night);font-size:11px;font-weight:900;letter-spacing:.12em;vertical-align:middle;rotate:-4deg}
-#leaderboard h1{font-size:clamp(44px,7.5vw,96px);font-weight:900;line-height:.88;letter-spacing:-.065em;text-wrap:balance;margin-top:14px}
-.lede{margin-top:16px;font-size:18px;line-height:1.5;font-weight:600;color:#3d3d3a}
-.lb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
-.lb-tabs button{padding:10px 16px;border-radius:99px;border:0;background:#1414130f;color:var(--night);font-size:14px;font-weight:800}
-.lb-tabs button[aria-pressed="true"]{background:var(--night);color:var(--fg)}
-.board{list-style:none;margin-top:16px;border-radius:26px;overflow:hidden;background:var(--night);color:var(--fg);box-shadow:0 30px 70px -30px #14141399}
-.board li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:16px 22px}
-.board li+li{border-top:1px solid var(--line)}
-.board .rank{font-size:20px;font-weight:900;color:var(--mute);text-align:center}
-.board li:nth-child(1){background:var(--clay);color:var(--night)}
-.board li:nth-child(1) .rank,.board li:nth-child(1) small{color:var(--night)}
-.board li:nth-child(2) .rank,.board li:nth-child(3) .rank{color:var(--clay)}
-.board strong{display:block;font-size:18px;font-weight:900;letter-spacing:-.02em}
-.board small{font-size:13px;font-weight:600;color:var(--mute)}
-.board .score{font-size:22px;font-weight:900;letter-spacing:-.03em;text-align:right}
-.board .score small{display:block;font-size:12px}
-.lb-note{margin-top:14px;font-size:14px;color:#5e5d59}
-.cta{display:inline-block;margin-top:34px;padding:14px 26px;border-radius:99px;background:var(--clay);color:var(--night);font-weight:900;text-decoration:none}
-button.cta{border:0;margin-right:10px}
+h1{font-size:clamp(40px,5.6vw,68px);font-weight:900;line-height:.88;letter-spacing:-.065em;text-wrap:balance;margin-top:12px}
+.lede{margin-top:12px;font-size:17px;line-height:1.45;font-weight:600;color:#3d3d3a}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:99px;background:#1414130f}
+.tabs button{padding:10px 16px;border-radius:99px;border:0;background:transparent;color:var(--night);font-size:14px;font-weight:800;transition:background .2s,color .2s}
+.tabs button:hover{background:#14141314}
+.tabs button[aria-pressed="true"]{background:var(--night);color:var(--fg)}
+
+/* podium */
+.stage{position:relative;margin-top:18px;padding-top:66px}
+.podium{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:10px;align-items:end;max-width:860px;margin:0 auto}
+.step{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.p1{grid-column:2;grid-row:1;z-index:2}
+.p2{grid-column:1;grid-row:1}
+.p3{grid-column:3;grid-row:1}
+.slot{position:relative;z-index:2;padding:0 6px 12px}
+.block{position:relative;display:grid;place-items:start center;border-radius:20px 20px 0 0;overflow:hidden;transform-origin:50% 100%;
+  box-shadow:inset 0 12px 0 #ffffff33,inset 0 -18px 0 #14141314}
+.block b{font-weight:900;letter-spacing:-.08em;line-height:1;color:var(--night);padding-top:18px}
+.block b sup{font-size:.34em;letter-spacing:-.02em;vertical-align:.95em;margin-left:.06em}
+.p1 .block{height:184px;background:var(--clay)}
+.p2 .block{height:132px;background:var(--sky)}
+.p3 .block{height:92px;background:var(--heather)}
+.p1 .block b{font-size:116px}
+.p2 .block b{font-size:84px}
+.p3 .block b{font-size:60px;padding-top:12px}
+.floor{position:relative;z-index:3;max-width:900px;margin:0 auto;padding:12px 18px;border-radius:14px;background:var(--night);color:var(--mute);text-align:center;font:700 11px/1.3 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.floor em{font-style:normal;color:var(--kraft)}
+
+/* contestant cards */
+.who{position:relative;border-radius:22px;padding:16px 18px 18px;background:var(--night);color:var(--fg);box-shadow:0 22px 40px -22px #141413aa;will-change:transform}
+.who strong{display:block;font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.08;overflow-wrap:anywhere}
+.who .via{display:block;margin-top:5px;font-size:13px;font-weight:600;color:var(--mute)}
+.who .score{display:block;margin-top:12px;font-size:38px;font-weight:900;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.who .unit{display:block;margin-top:5px;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.p2 .score{color:var(--sky)}
+.p3 .score{color:var(--heather)}
+.p1 .who{padding:22px 22px 22px;background:var(--fg);color:var(--night);box-shadow:0 0 0 4px var(--night),0 30px 60px -24px #d97757cc}
+.p1 .who strong{font-size:26px}
+.p1 .who .via{color:#5e5d59}
+.p1 .who .score{font-size:58px;color:var(--clay)}
+.p1 .who .unit{color:#5e5d59}
+.champ{position:absolute;top:-13px;right:-8px;padding:5px 11px;border-radius:99px;background:var(--kraft);color:var(--night);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;rotate:6deg;box-shadow:0 6px 14px -6px #14141399}
+
+/* the trophy moment */
+.trophy{position:absolute;left:50%;top:-62px;z-index:3;width:64px;height:64px;margin-left:-32px;transform-origin:50% 100%}
+.trophy svg{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 10px #14141340)}
+.rays{position:absolute;left:50%;top:-40px;z-index:0;width:520px;height:520px;margin-left:-260px;margin-top:-150px;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#d4a27f66 0 9deg,transparent 9deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);
+  animation:spin 40s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.confetti{position:absolute;left:50%;top:-20px;z-index:4;width:0;height:0;pointer-events:none}
+.confetti i{position:absolute;left:0;top:0;width:9px;height:14px;border-radius:2px}
+
+/* ranks 4-7 */
+.rest{list-style:none;max-width:860px;margin:22px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rest li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px 12px 12px;border-radius:18px;background:#1414130d;will-change:transform}
+.rest .rank{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--night);color:var(--fg);font-size:17px;font-weight:900;letter-spacing:-.04em}
+.rest strong{display:block;font-size:16px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rest small{display:block;font-size:12.5px;font-weight:600;color:#5e5d59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rest .score{text-align:right;font-size:20px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rest .score small{font:700 10px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;max-width:860px;margin:26px auto 0}
+.note{font-size:14px;color:#5e5d59}
+.cta{display:inline-block;padding:14px 26px;border-radius:99px;background:var(--clay);color:var(--night);font-weight:900;text-decoration:none;transition:transform .15s}
+.cta:hover{transform:scale(1.04)}
+button.cta{border:0}
 .cta[hidden]{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.cta.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--night)}
+.who.open{background:transparent;color:#5e5d59;box-shadow:inset 0 0 0 2px #14141333;border-radius:22px}
+.p1 .who.open{background:transparent;color:#5e5d59;box-shadow:inset 0 0 0 2px #14141333}
+.who.open strong{font-size:16px}
+.p1 .who.open strong{font-size:18px}
+.who.mine{box-shadow:0 0 0 4px var(--olive),0 22px 40px -22px #141413aa}
+.p1 .who.mine{box-shadow:0 0 0 4px var(--olive),0 30px 60px -24px #d97757cc}
+.rest li.mine{background:#788c5d33}
+.you{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:99px;background:var(--olive);color:var(--fg);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;vertical-align:2px}
 
 footer{background:var(--night);padding:36px 0 50px;font-size:14px;line-height:1.6;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
@@ -61,7 +124,37 @@ footer a{color:var(--fg);font-weight:700}
 
 @media (max-width:760px){
   nav .links,.brand span{display:none}
-  .board li{padding:14px 16px;gap:10px;grid-template-columns:32px 1fr auto}
+  main{padding-top:14px}
+  .head{display:block}
+  .tabs{margin-top:18px;flex-wrap:nowrap;gap:2px;padding:4px}
+  .tabs button{flex:1 1 auto;padding:9px 8px;font-size:12.5px;white-space:nowrap}
+  .stage{margin-top:14px;padding-top:58px}
+  .podium{gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)}
+  .slot{padding:0 0 8px}
+  .who{padding:10px 10px 12px;border-radius:16px}
+  .who strong{font-size:13.5px}
+  .who .via{font-size:10.5px;margin-top:3px}
+  .who .score{font-size:21px;margin-top:8px}
+  .who .unit{font-size:8.5px;letter-spacing:.08em}
+  .p1 .who{padding:12px 11px 13px}
+  .p1 .who strong{font-size:15px}
+  .p1 .who .score{font-size:27px}
+  .champ{font-size:8.5px;padding:4px 7px;top:auto;bottom:-10px;right:-4px;rotate:-5deg}
+  .trophy{width:46px;height:46px;margin-left:-23px;top:-46px}
+  .rays{width:340px;height:340px;margin-left:-170px;margin-top:-110px}
+  .p1 .block{height:132px}.p2 .block{height:96px}.p3 .block{height:66px}
+  .p1 .block b{font-size:72px}.p2 .block b{font-size:52px}.p3 .block b{font-size:38px;padding-top:10px}
+  .block{border-radius:14px 14px 0 0;box-shadow:inset 0 8px 0 #ffffff33}
+  .floor{font-size:9px;letter-spacing:.12em;padding:10px 8px}
+  .floor .long{display:none}
+  .rest{grid-template-columns:1fr;gap:6px}
+  .rest li{padding:10px 14px 10px 10px;grid-template-columns:36px minmax(0,1fr) auto;gap:10px}
+  .rest .rank{width:36px;height:36px}
+  .foot{flex-direction:column;align-items:flex-start}
+  .who.open strong,.p1 .who.open strong{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -77,21 +170,55 @@ footer a{color:var(--fg);font-weight:700}
 
 <main id="leaderboard">
   <div class="wrap">
-    <p class="kicker">Leaderboard</p>
-    <h1>Who talked to AI the <span class="serif">most?</span></h1>
-    <p class="lede">Opt-in. Shown by personality, never by name, and never linked to your recap.</p>
-    <div class="lb-tabs" id="lb-tabs">
-      <button data-metric="prompts" aria-pressed="true">Most prompts</button>
-      <button data-metric="tokens" aria-pressed="false">Most tokens</button>
-      <button data-metric="streak" aria-pressed="false">Longest streak</button>
+    <div class="head">
+      <div>
+        <p class="kicker">Leaderboard</p>
+        <h1>Who talked to AI the <span class="serif">most?</span></h1>
+        <p class="lede">Opt-in. Shown by personality, never by name, and never linked to your recap.</p>
+      </div>
+      <div class="tabs" id="lb-tabs" role="group" aria-label="Rank by">
+        <button data-metric="prompts" aria-pressed="true">Most prompts</button>
+        <button data-metric="tokens" aria-pressed="false">Most tokens</button>
+        <button data-metric="streak" aria-pressed="false">Longest streak</button>
+      </div>
     </div>
-    <ol class="board" id="board"></ol>
-    <p class="lb-note" id="lb-note"></p>
-    <button class="cta" id="join" hidden></button>
-    <a class="cta" href="/">Make your AI Recap →</a>
+
+    <div class="stage">
+      <ol class="podium" id="podium" aria-label="Top 3">
+        <li class="step p1">
+          <div class="rays" aria-hidden="true"></div>
+          <div class="slot">
+            <div class="trophy" id="trophy" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#d4a27f"/><path d="M18 12H9v4a10 10 0 0 0 10 10M46 12h9v4a10 10 0 0 1-10 10" fill="none" stroke="#d4a27f" stroke-width="4" stroke-linecap="round"/><path d="M28 35h8v9h-8z" fill="#d4a27f"/><rect x="19" y="44" width="26" height="8" rx="2" fill="#141413"/><rect x="15" y="52" width="34" height="6" rx="2" fill="#141413"/><text x="32" y="25" text-anchor="middle" font-size="15" font-weight="900" fill="#141413" font-family="Helvetica,Arial,sans-serif">✳</text></svg>
+            </div>
+            <div class="confetti" id="confetti" aria-hidden="true"></div>
+          </div>
+          <div class="block" aria-hidden="true"><b>1<sup>st</sup></b></div>
+        </li>
+        <li class="step p2">
+          <div class="slot"></div>
+          <div class="block" aria-hidden="true"><b>2<sup>nd</sup></b></div>
+        </li>
+        <li class="step p3">
+          <div class="slot"></div>
+          <div class="block" aria-hidden="true"><b>3<sup>rd</sup></b></div>
+        </li>
+      </ol>
+      <div class="floor">Opt-in only · <em>titles, never names</em><span class="long"> · leave any time</span></div>
+    </div>
+
+    <ol class="rest" id="rest" start="4" aria-label="Everyone else"></ol>
+
+    <div class="foot">
+      <p class="note" id="lb-note"></p>
+      <div class="actions">
+        <button class="cta" id="join" hidden></button>
+        <a class="cta" id="make" href="/">Make your AI Recap →</a>
+      </div>
+    </div>
+    <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
 </main>
-
 
 <footer>
   <div class="wrap">
@@ -102,51 +229,229 @@ footer a{color:var(--fg);font-weight:700}
 
 <script type="module">
 const metrics = {
-  prompts: { label: 'prompts', format: (n) => n.toLocaleString() },
-  tokens: { label: 'tokens', format: (n) => (n >= 1e6 ? `${Math.round(n / 1e6)}M` : n.toLocaleString()) },
-  streak: { label: 'day streak', format: (n) => String(n) },
+  prompts: { label: 'prompts', tab: 'most prompts', format: (n) => n.toLocaleString() },
+  tokens: { label: 'tokens', tab: 'most tokens', format: (n) => (n >= 1e6 ? `${Math.round(n / 1e6)}M` : n.toLocaleString()) },
+  streak: { label: 'day streak', tab: 'longest streak', format: (n) => String(n) },
 }
 const token = localStorage.getItem('aiwrapped-token')
 const publicId = token
   ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
   : ''
-const joinButton = document.getElementById('join')
-const note = document.getElementById('lb-note')
-let metric = 'prompts'
 
-const renderBoard = async () => {
-  const { rows, joined } = await (await fetch(`/api/leaderboard?metric=${metric}&me=${publicId}`)).json()
-  // Rows are numbers, a fixed title and allowlisted product names; still written with textContent only.
-  document.getElementById('board').replaceChildren(
-    ...rows.map((entry, index) => {
-      const item = document.createElement('li')
-      item.innerHTML = '<span class="rank"></span><div><strong></strong><small></small></div><span class="score"><span></span><small></small></span>'
-      item.querySelector('.rank').textContent = index + 1
-      item.querySelector('strong').textContent = entry.title
-      item.querySelector('div small').textContent = [entry.mine && 'You', entry.via].filter(Boolean).join(' · ')
-      item.querySelector('.score span').textContent = metrics[metric].format(entry[metric])
-      item.querySelector('.score small').textContent = metrics[metric].label
-      return item
-    }),
-  )
-  if (!rows.length) note.textContent = 'Nobody here yet. Be the first.'
-  document.querySelectorAll('#lb-tabs button').forEach((button) => button.setAttribute('aria-pressed', button.dataset.metric === metric))
-  joinButton.hidden = !token
-  joinButton.dataset.joined = joined ? 'yes' : ''
-  joinButton.textContent = joined ? 'Take me off the board' : 'Put me on the board'
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const calm = () => reduceMotion.matches
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag)
+  if (cls) node.className = cls
+  if (text !== undefined) node.textContent = text
+  return node
 }
+const slots = [...document.querySelectorAll('#podium .slot')]
+const blocks = [...document.querySelectorAll('#podium .block')]
+const rest = document.getElementById('rest')
+const note = document.getElementById('lb-note')
+const joinButton = document.getElementById('join')
+let champion = null
+let current = null
+let busy = false
+
+// Rows carry numbers, a fixed title and allowlisted product names; still written with textContent only.
+const keyOf = (entry) => [entry.title, entry.via, entry.prompts, entry.tokens, entry.streak].join('|')
+const card = (entry, rank, metric) => {
+  const box = el('div', entry.mine ? 'who mine' : 'who')
+  box.dataset.key = keyOf(entry)
+  box.dataset.rank = rank
+  const name = el('strong')
+  if (entry.mine) name.append(el('span', 'you', 'You'))
+  name.append(entry.title)
+  box.append(name, el('span', 'via', entry.via))
+  const score = el('span', 'score', metrics[metric].format(entry[metric]))
+  score.dataset.to = entry[metric]
+  box.append(score, el('span', 'unit', metrics[metric].label))
+  if (rank === 1) box.append(el('span', 'champ', 'Champion'))
+  return box
+}
+const openSpot = () => {
+  const box = el('div', 'who open')
+  box.append(el('strong', '', 'Open spot'), el('span', 'via', token ? 'Could be you.' : 'Make your recap to claim it.'))
+  return box
+}
+const row = (entry, rank, metric) => {
+  const item = el('li', entry.mine ? 'mine' : '')
+  item.dataset.key = keyOf(entry)
+  item.dataset.rank = rank
+  const who = el('div')
+  const name = el('strong')
+  if (entry.mine) name.append(el('span', 'you', 'You'))
+  name.append(entry.title)
+  who.append(name, el('small', '', entry.via))
+  const score = el('span', 'score', metrics[metric].format(entry[metric]))
+  score.append(el('small', '', metrics[metric].label))
+  item.append(el('span', 'rank', String(rank)), who, score)
+  return item
+}
+
+// count a podium score up to its value
+const countUp = (node, metric, delay) => {
+  if (!node?.dataset.to) return
+  const to = Number(node.dataset.to), from = to * 0.55, dur = 750
+  let start = null
+  node.textContent = metrics[metric].format(Math.round(from))
+  const tick = (t) => {
+    if (start === null) start = t + delay
+    const p = Math.min(1, Math.max(0, (t - start) / dur))
+    const e = 1 - Math.pow(1 - p, 3)
+    node.textContent = metrics[metric].format(Math.round(from + (to - from) * e))
+    if (p < 1) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+// confetti from the top of 1st place
+const burst = (delay = 0) => {
+  if (calm()) return
+  const box = document.getElementById('confetti')
+  const colors = ['#d97757', '#d4a27f', '#6a9bcc', '#788c5d', '#cbcadb', '#141413', '#faf9f5']
+  const small = innerWidth < 760
+  for (let i = 0; i < 34; i++) {
+    const bit = el('i')
+    bit.style.background = colors[i % colors.length]
+    if (i % 3 === 0) bit.style.borderRadius = '50%'
+    box.append(bit)
+    const angle = (Math.random() * 150 + 15) * Math.PI / 180
+    const power = (small ? 90 : 150) + Math.random() * (small ? 70 : 130)
+    const dx = Math.cos(angle) * power, up = -Math.sin(angle) * power
+    const spin = (Math.random() - 0.5) * 900
+    bit.animate([
+      { transform: 'translate(0,0) rotate(0) scale(.4)', opacity: 1 },
+      { transform: `translate(${dx * 0.7}px,${up}px) rotate(${spin / 2}deg) scale(1)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${dx}px,${up + (small ? 220 : 320)}px) rotate(${spin}deg) scale(.9)`, opacity: 0 },
+    ], { duration: 1300 + Math.random() * 600, delay, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'backwards' }).onfinish = () => bit.remove()
+  }
+}
+const wobble = (delay = 0) => {
+  if (calm()) return
+  document.getElementById('trophy').animate([
+    { transform: 'translateY(-30px) scale(.4) rotate(-20deg)', opacity: 0 },
+    { transform: 'translateY(-8px) scale(1.25) rotate(10deg)', opacity: 1, offset: 0.45 },
+    { transform: 'scale(.95) rotate(-6deg)', offset: 0.7 },
+    { transform: 'none' },
+  ], { duration: 800, delay, easing: 'ease-out', fill: 'backwards' })
+}
+
+const paint = (rows, metric, intro) => {
+  // remember where everyone was (FLIP: first)
+  const before = new Map()
+  document.querySelectorAll('[data-key]').forEach((node) => before.set(node.dataset.key, node.getBoundingClientRect()))
+
+  slots.forEach((slot, i) => {
+    slot.querySelector('.who')?.remove()
+    slot.append(rows[i] ? card(rows[i], i + 1, metric) : openSpot())
+  })
+  rest.replaceChildren(...rows.slice(3).map((entry, i) => row(entry, i + 4, metric)))
+  const newChamp = rows[0] ? keyOf(rows[0]) : null
+  const champChanged = newChamp !== null && newChamp !== champion
+  champion = newChamp
+  document.getElementById('status').textContent = rows[0]
+    ? `Sorted by ${metrics[metric].tab}. First place: ${rows[0].title}, ${metrics[metric].format(rows[0][metric])} ${metrics[metric].label}.`
+    : 'Nobody on the board yet.'
+
+  if (calm()) return
+
+  if (intro) {
+    // build the podium: 3rd, then 2nd, then the big one
+    const lift = [380, 190, 0]
+    blocks.forEach((block, i) => block.animate(
+      [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.06)', offset: 0.75 }, { transform: 'none' }],
+      { duration: 650, delay: lift[i], easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'backwards' }))
+    document.querySelectorAll('#podium .who').forEach((node, i) => {
+      const d = lift[i] + 340
+      node.animate([
+        { transform: 'translateY(-60px)', opacity: 0 },
+        { transform: 'translateY(6px)', opacity: 1, offset: 0.7 },
+        { transform: 'none' },
+      ], { duration: 520, delay: d, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' })
+      countUp(node.querySelector('.score'), metric, d)
+    })
+    rest.querySelectorAll('li').forEach((node, i) => node.animate(
+      [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 420, delay: 700 + Math.min(i, 12) * 70, easing: 'ease-out', fill: 'backwards' }))
+    if (rows[0]) {
+      wobble(640)
+      burst(720)
+    }
+    return
+  }
+
+  // the podium flexes under the reshuffle
+  blocks.forEach((block, i) => block.animate(
+    [{ transform: 'none' }, { transform: 'scaleY(.9)', offset: 0.3 }, { transform: 'scaleY(1.04)', offset: 0.7 }, { transform: 'none' }],
+    { duration: 620, delay: 80 + i * 40, easing: 'ease-in-out' }))
+
+  // FLIP: everyone flies from their old spot; climbers overshoot up, fallers land with a thud
+  document.querySelectorAll('[data-key]').forEach((node) => {
+    const was = before.get(node.dataset.key)
+    const now = node.getBoundingClientRect()
+    const rank = Number(node.dataset.rank)
+    const scoreNode = node.classList.contains('who') ? node.querySelector('.score') : null
+    if (scoreNode) countUp(scoreNode, metric, 200 + rank * 60)
+    if (!was || rank > 24) return
+    const dx = was.left + was.width / 2 - (now.left + now.width / 2)
+    const dy = was.top + was.height / 2 - (now.top + now.height / 2)
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+      node.animate([{ transform: 'none' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 400, delay: rank * 40 })
+      return
+    }
+    const s = Math.min(1.5, Math.max(0.6, was.width / now.width))
+    const rising = dy > 0
+    node.style.zIndex = rising ? 6 : 5
+    node.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${s})` },
+      { transform: `translate(${dx * 0.35}px,${dy * 0.35 + (rising ? 40 : -50)}px) scale(${rising ? 1.08 : 0.94}) rotate(${rising ? -3 : 3}deg)`, offset: 0.45 },
+      { transform: `translate(0,${rising ? -14 : 9}px) scale(1)`, offset: 0.8 },
+      { transform: 'none' },
+    ], { duration: 820, delay: rank * 45, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'backwards' })
+      .onfinish = () => { node.style.zIndex = '' }
+  })
+
+  if (champChanged) {
+    wobble(520)
+    burst(640)
+  }
+}
+
+const render = async (metric, { force = false } = {}) => {
+  if ((metric === current && !force) || busy) return
+  busy = true
+  try {
+    const { rows, joined } = await (await fetch(`/api/leaderboard?metric=${metric}&me=${publicId}`)).json()
+    const intro = current === null
+    current = metric
+    document.querySelectorAll('#lb-tabs button').forEach((button) => button.setAttribute('aria-pressed', button.dataset.metric === metric))
+    paint(rows, metric, intro)
+    if (!note.dataset.error) note.textContent = rows.length ? `${rows.length} on the board.` : 'Nobody here yet. Be the first.'
+    joinButton.hidden = !token
+    joinButton.dataset.joined = joined ? 'yes' : ''
+    joinButton.textContent = joined ? 'Take me off the board' : 'Put me on the board'
+    document.getElementById('make').hidden = Boolean(joined)
+    document.getElementById('make').classList.toggle('ghost', Boolean(token))
+  } catch {
+    note.textContent = 'Could not load the board. Try again in a moment.'
+  } finally {
+    busy = false
+  }
+}
+
 joinButton.addEventListener('click', async () => {
+  joinButton.disabled = true
   const response = await fetch(`/api/leaderboard/${token}`, { method: joinButton.dataset.joined ? 'DELETE' : 'POST' })
-  note.textContent = response.ok ? '' : (await response.json()).error
-  await renderBoard()
+  note.dataset.error = response.ok ? '' : 'yes'
+  if (!response.ok) note.textContent = (await response.json()).error
+  joinButton.disabled = false
+  await render(current ?? 'prompts', { force: true })
 })
-document.querySelectorAll('#lb-tabs button').forEach((button) =>
-  button.addEventListener('click', () => {
-    metric = button.dataset.metric
-    renderBoard()
-  }),
-)
-renderBoard()
+document.querySelectorAll('#lb-tabs button').forEach((button) => button.addEventListener('click', () => render(button.dataset.metric)))
+render('prompts')
 </script>
 </body>
 </html>
