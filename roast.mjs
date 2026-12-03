@@ -12,4 +12,4 @@ export const ROAST_SHAPE = `{
 
 export const ROAST_RULES = `Exactly 5 topics with percents summing to 100 or less. Exactly 3 translations. Stars go from 0 to 5 in halves. Be specific to THIS person, playful and roasty, never cruel. Never include passwords, keys, addresses, health or money details, or other people's full names.`
 
-export const SITE = 'https://claude.pyras.org'
+export const SITE = 'https://airecap.pyras.org'

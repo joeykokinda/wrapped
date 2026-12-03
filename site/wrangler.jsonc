@@ -3,7 +3,7 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-09-01",
   "assets": { "directory": "./public" },
-  "routes": [{ "pattern": "claude.pyras.org/*", "zone_name": "pyras.org" }],
+  "routes": [{ "pattern": "airecap.pyras.org/*", "zone_name": "pyras.org" }],
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "d1_databases": [{ "binding": "DB", "database_name": "aiwrapped", "database_id": "fc1b74a5-ac2f-452d-86a8-59fc42c45449" }],
   "ratelimits": [{ "name": "WRITE_LIMIT", "namespace_id": "4401", "simple": { "limit": 40, "period": 60 } }],
