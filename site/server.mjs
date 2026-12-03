@@ -40,6 +40,7 @@ const env = {
 
 const STATIC = {
   '/': ['public/index.html', 'text/html; charset=utf-8'],
+  '/leaderboard': ['public/leaderboard.html', 'text/html; charset=utf-8'],
   '/import.mjs': ['public/import.mjs', 'text/javascript; charset=utf-8'],
   '/stats.mjs': ['../stats.mjs', 'text/javascript; charset=utf-8'],
 }

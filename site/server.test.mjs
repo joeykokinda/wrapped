@@ -18,6 +18,7 @@ const mcp = async (method, params) =>
 
 assert.match(await (await fetch(site)).text(), /AI Recap/)
 assert.equal((await fetch(`${site}/stats.mjs`)).status, 200)
+assert.match(await (await fetch(`${site}/leaderboard`)).text(), /Leaderboard/)
 assert.deepEqual((await (await fetch(`${site}/api/status/${id}?ref=https%3A%2F%2Fx.com%2F`)).json()).parts, [])
 assert.match(await (await fetch(`${site}/go/${token}`)).text(), new RegExp(`--session ${token}`))
 
