@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { historyStats, typoTarget } from './stats.mjs'
+import { cacheUsage } from './local.mjs'
+
+assert.equal(typoTarget('liek'), 'like')
+assert.equal(typoTarget('teh'), 'the')
+assert.equal(typoTarget('like'), null)
+assert.equal(typoTarget('form'), null)
+
+const at = (day, hour) => new Date(2026, 2, day, hour, 30).getTime()
+const stats = historyStats(
+  [
+    { display: 'pls fix teh build it still does not work', timestamp: at(1, 15), project: '/home/someone/alpha' },
+    { display: 'ok so make it liek the other one', timestamp: at(2, 15), project: '/home/someone/alpha' },
+    { display: 'WHY IS THIS BROKEN AGAIN', timestamp: at(3, 3), project: '/home/someone/beta' },
+    { display: '/clear', timestamp: at(3, 4), project: '/home/someone/beta' },
+    { display: 'one more thing here', timestamp: at(7, 15), project: '/home/someone' },
+  ],
+  '/home/someone',
+)
+assert.equal(stats.prompts, 4)
+assert.equal(stats.activeDays, 4)
+assert.equal(stats.longestStreak, 3)
+assert.equal(stats.peakHour, 15)
+assert.equal(stats.typoCount, 2)
+assert.equal(stats.polite, 1)
+assert.equal(stats.stillBroken, 1)
+assert.equal(stats.shouted, 1)
+assert.equal(stats.topProjects[0].name, 'alpha')
+assert.equal(stats.latestNight.minutes, 210)
+assert.deepEqual(stats.slashCommands, [{ name: '/clear', count: 1 }])
+assert.ok(stats.topProjects.some((project) => project.name === '~'))
+
+const usage = cacheUsage(
+  {
+    dailyModelTokens: [
+      { date: '2026-03-01', tokensByModel: { opus: 10, haiku: 2 } },
+      { date: '2025-03-01', tokensByModel: { opus: 999 } },
+    ],
+    dailyActivity: [{ date: '2026-03-01', sessionCount: 2, messageCount: 7 }],
+  },
+  2026,
+)
+assert.equal(usage.totalTokens, 12)
+assert.equal(usage.sessions, 2)
+assert.equal(usage.models[0].name, 'opus')
+
+console.log('ok')

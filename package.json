@@ -1,0 +1,11 @@
+{
+  "name": "claudewrapped",
+  "version": "0.1.0",
+  "description": "Spotify Wrapped, but for your year of AI coding agents (Claude Code, Codex, Grok). Unofficial.",
+  "type": "module",
+  "bin": { "claudewrapped": "cli.mjs" },
+  "files": ["cli.mjs", "stats.mjs", "local.mjs", "story.html"],
+  "scripts": { "test": "node test.mjs" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
