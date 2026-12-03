@@ -201,9 +201,15 @@ body{display:grid;place-items:center}
 #progress .now i{animation:fill 6s linear forwards}
 @keyframes fill{to{width:100%}}
 
-.summary{align-items:center;gap:2.2cqh;padding-top:7cqh}
-.summary canvas{height:78cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
-.actions{display:flex;gap:2.5cqw;flex-wrap:wrap;justify-content:center}
+.summary{align-items:center;gap:1.8cqh;padding-top:5.5cqh}
+.summary canvas{height:71cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
+.share{display:flex;gap:4cqw;justify-content:center}
+.share button{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;padding:0;border-radius:0;background:none;color:#fff;font-size:2.7cqw;font-weight:700}
+.share svg{box-sizing:border-box;width:14cqw;height:14cqw;padding:3.8cqw;border-radius:50%;background:#ffffff26;fill:currentColor;transition:transform .12s}
+.share button:active svg{transform:scale(.9)}
+#native svg{background:var(--accent);color:#111}
+#post svg{background:#000;box-shadow:0 0 0 .4cqw #ffffff40}
+#toast{min-height:3.4cqw;font-size:3cqw;font-weight:700;color:#fff;text-align:center}
 [hidden],.off{display:none!important}
 a.more{font-size:3.4cqw;font-weight:800;color:#fff;opacity:.8}
 a.cta{font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border-radius:99cqw;background:var(--accent);color:#111;text-decoration:none}
@@ -423,8 +429,10 @@ addSlide('wood', sheet('poster', `
 
 addSlide('navy summary', `
   <canvas class="r" id="card" width="1080" height="1920"></canvas>
-  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button><button id="post" class="ghost">Post on X</button><a id="yours" class="cta" href="/" target="_top" hidden>Beat this. Get yours</a>' : ''}</div>
-  <a class="more r" href="/leaderboard" target="_top">See everyone else's →</a>`)
+  <div class="share r"><button id="native" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>Share</button><button id="post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>Post</button><button id="copyimage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copy image</button><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Save</button><button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>Copy link</button></div>
+  <p id="toast" class="r" aria-live="polite"></p>
+  <a id="yours" class="cta r" href="/" target="_top" hidden>Beat this. Get yours</a>
+  ${served ? '<a class="more r" href="/leaderboard" target="_top">See everyone else\'s →</a>' : ''}`)
 
 const stage = document.getElementById('stage')
 if (served) stage.insertAdjacentHTML('beforeend', '<a id="pill" class="cta" href="/" hidden>Get yours</a>')
@@ -727,37 +735,42 @@ const drawPreview = () => {
   return canvas
 }
 
-const cardReady = Promise.allSettled([document.fonts?.load(`100px ${displayFont}`), ...[...Object.values(logoBitmaps), ...(profileAvatar ? [profileAvatar] : [])].map((bitmap) => bitmap.decode())]).then(drawCard)
+const cardCanvas = document.getElementById('card')
+let cardBlob
+const cardReady = Promise.allSettled([document.fonts?.load(`100px ${displayFont}`), ...[...Object.values(logoBitmaps), ...(profileAvatar ? [profileAvatar] : [])].map((bitmap) => bitmap.decode())])
+  .then(drawCard)
+  .then(() => new Promise((resolve) => cardCanvas.toBlob((blob) => resolve((cardBlob = blob)))))
 drawCard()
-document.getElementById('save').addEventListener('click', () =>
-  document.getElementById('card').toBlob((blob) => {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `ai-wrapped-${year}.png`
-    link.click()
-  }),
-)
+
+// Every share path carries the card image itself, not only the link.
+const shareUrl = served ? `${rawData.served.origin}/w/${rawData.served.id}` : `https://${hostLabel}`
+const burnedTokens = number(rawData.usage?.totalTokens)
+const boast = `${burnedTokens ? `I burned ${full(burnedTokens)} tokens on AI in ${year}. ` : ''}Official verdict: "${rawArchetype.name}". What's yours?`
+const cardFile = () => new File([cardBlob], `ai-wrapped-${year}.png`, { type: 'image/png' })
+const toast = (message) => (document.getElementById('toast').textContent = message)
+const copyImage = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': cardBlob })]).then(() => true, () => false)
+const onPress = (name, action) => document.getElementById(name).addEventListener('click', action)
+onPress('save', () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(cardBlob)
+  link.download = `ai-wrapped-${year}.png`
+  link.click()
+  toast('Saved.')
+})
+onPress('copyimage', async () => toast((await copyImage()) ? 'Image copied. Paste it anywhere.' : 'Could not copy here, use Save.'))
+onPress('copy', () => navigator.clipboard.writeText(shareUrl).then(() => toast('Link copied.'), () => toast(shareUrl.replace(/^https?:\/\//, ''))))
+onPress('post', async () => {
+  // X cannot take an image through a link, so the card goes on the clipboard ready to paste.
+  const copied = await copyImage()
+  toast(copied ? 'Image copied. Paste it into your post.' : 'Save the image and attach it to your post.')
+  open(`https://x.com/intent/post?${new URLSearchParams({ text: boast, url: shareUrl })}`, '_blank', 'noopener')
+})
+onPress('native', () => navigator.share({ text: boast, url: shareUrl, files: [cardFile()] }).catch(() => {}))
+cardReady.then(() => (document.getElementById('native').hidden = !navigator.canShare?.({ files: [cardFile()] })))
+if (!served) document.getElementById('copy').hidden = true
 
 const startSlide = (Number(location.hash.slice(1)) || 1) - 1
 if (served) (async () => {
-  const shareUrl = `${rawData.served.origin}/w/${rawData.served.id}`
-  const copyButton = document.getElementById('copy')
-  copyButton.addEventListener('click', async () => {
-    const blob = await new Promise((resolve) => document.getElementById('card').toBlob(resolve))
-    const shared = { url: shareUrl, text: `My ${year} in AI`, files: [new File([blob], `ai-wrapped-${year}.png`, { type: 'image/png' })] }
-    if (navigator.canShare?.(shared)) return navigator.share(shared).catch(() => {})
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      copyButton.textContent = 'Link copied!'
-    } catch {
-      copyButton.textContent = shareUrl.replace(/^https?:\/\//, '')
-    }
-  })
-  document.getElementById('post').addEventListener('click', () => {
-    const burned = number(rawData.usage?.totalTokens)
-    const boast = `${burned ? `I burned ${full(burned)} tokens on AI in ${year}. ` : ''}Official verdict: "${rawArchetype.name}". What's yours?`
-    open(`https://x.com/intent/post?${new URLSearchParams({ text: boast, url: shareUrl })}`, '_blank', 'noopener')
-  })
   const idFor = async (token) => {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
     return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, rawData.served.id.length)
@@ -770,9 +783,9 @@ if (served) (async () => {
   const token = localStorage.getItem('aiwrapped-token')
   const isOwner = Boolean(token) && (await idFor(token).catch(() => '')) === rawData.served.id
   // Visitors get a way to make their own instead of the owner's export buttons.
-  if (rawData.served.id === 'demo') document.getElementById('post').hidden = true
+  if (rawData.served.id === 'demo') for (const name of ['post', 'copy']) document.getElementById(name).hidden = true
   else if (!isOwner) {
-    for (const name of ['save', 'post']) document.getElementById(name).hidden = true
+    document.querySelector('.share').hidden = true
     for (const name of ['yours', 'pill']) document.getElementById(name).hidden = false
   }
   const uploadPreview = async () => {
