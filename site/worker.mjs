@@ -6,7 +6,7 @@ const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
 const ID_PATTERN = /^[a-f0-9]{16}$/
 const MAX_BODY_BYTES = 100_000
 const MAX_CARD_BYTES = 600_000
-const COMMAND = (token) => `npx --yes --allow-git=all github:joeykokinda/claudewrapped --session ${token}`
+const COMMAND = (token) => `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })

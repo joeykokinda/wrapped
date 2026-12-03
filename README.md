@@ -3,7 +3,7 @@
 Spotify Wrapped, but for your year of talking to AI coding agents. Unofficial.
 
 ```
-npx --allow-git=all github:joeykokinda/claudewrapped
+npx --allow-git=all github:joeykokinda/wrapped
 ```
 
 One command. It reads your local history, has your own Claude roast you, and opens a tap-through story in your browser with a shareable card at the end.

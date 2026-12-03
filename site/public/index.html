@@ -91,7 +91,7 @@ footer a{cursor:pointer;text-decoration:underline}
   <div>
     <a href="#demo">Demo</a>
     <a href="#connect">Chat apps</a>
-    <a href="https://github.com/joeykokinda/claudewrapped">GitHub</a>
+    <a href="https://github.com/joeykokinda/wrapped">GitHub</a>
     <a class="pill-button" href="#top">Get yours →</a>
   </div>
 </nav>
@@ -175,7 +175,7 @@ if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
 const connectorUrl = `${location.origin}/mcp/${token}`
 
 document.getElementById('oneliner').textContent = `make my AI Wrapped: ${location.origin}/go/${token}`
-document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/claudewrapped --session ${token}`
+document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('claude-link').href =
   `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Wrapped')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
