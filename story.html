@@ -203,7 +203,10 @@ body{display:grid;place-items:center}
 
 .summary{align-items:center;gap:2.2cqh;padding-top:7cqh}
 .summary canvas{height:78cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
-.actions{display:flex;gap:2.5cqw}
+.actions{display:flex;gap:2.5cqw;flex-wrap:wrap;justify-content:center}
+[hidden],.off{display:none!important}
+a.cta{font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border-radius:99cqw;background:var(--accent);color:#111;text-decoration:none}
+#pill{position:absolute;top:5cqh;right:4cqw;z-index:6;font-size:3.2cqw;padding:1.6cqw 3.6cqw;background:#fff;box-shadow:0 .6cqh 2cqh #0005}
 button{font:inherit;font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border:0;border-radius:99cqw;background:var(--accent);color:#111;cursor:pointer}
 button.ghost{color:#fff;background:color-mix(in srgb,var(--fg) 16%,transparent)}
 </style>
@@ -224,7 +227,7 @@ const escapeDeep = (value) => {
 const data = escapeDeep(rawData)
 const { history: stats, usage, transcripts, served, verdicts } = data
 const year = Number(data.year) || new Date().getFullYear()
-const hostLabel = served ? new URL(rawData.served.origin).host : 'airecap.pyras.org'
+const hostLabel = served ? new URL(rawData.served.origin).host : 'aiwrapped.pyras.org'
 
 const number = (value) => Number(value) || 0
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
@@ -300,7 +303,7 @@ if (stats) {
   addSlide('yellow', sheet('facts', `
     <h2>AI Facts</h2>
     <p class="fine">Serving size: 1 year</p>
-    <p class="hero" data-fit>${counter(tokens || toolCalls, true)}</p>
+    <p class="hero" data-fit>${counter(tokens || toolCalls)}</p>
     <p class="unit" style="border-bottom:1.2cqw solid;padding-bottom:1cqw">${tokens ? 'tokens' : 'tool calls'}</p>
     ${item('Tool calls', tokens && toolCalls && compact(toolCalls))}
     ${item('Lines written', number(transcripts?.linesAdded) && compact(transcripts.linesAdded))}
@@ -419,9 +422,10 @@ addSlide('wood', sheet('poster', `
 
 addSlide('navy summary', `
   <canvas class="r" id="card" width="1080" height="1920"></canvas>
-  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button>' : ''}</div>`)
+  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Share</button><button id="post" class="ghost">Post on X</button><a id="yours" class="cta" href="/" hidden>Beat this. Get yours</a>' : ''}</div>`)
 
 const stage = document.getElementById('stage')
+if (served) stage.insertAdjacentHTML('beforeend', '<a id="pill" class="cta" href="/" hidden>Get yours</a>')
 const progress = document.getElementById('progress')
 const slideElements = slides.map(({ theme, html }) => {
   const element = document.createElement('section')
@@ -464,6 +468,7 @@ const show = (index) => {
   current = Math.max(0, Math.min(slides.length - 1, index))
   slideElements.forEach((element, position) => element.classList.toggle('active', position === current))
   const isLast = current === slides.length - 1
+  document.getElementById('pill')?.classList.toggle('off', isLast)
   segments.forEach((segment, position) => {
     segment.className = position < current || (isLast && position === current) ? 'done' : position === current ? 'now' : ''
   })
@@ -475,13 +480,13 @@ Promise.allSettled([document.fonts?.load('40px Anton'), document.fonts?.load('70
 
 let pressedAt = 0
 stage.addEventListener('pointerdown', (event) => {
-  if (event.target.closest('button')) return
+  if (event.target.closest('button,a')) return
   pressedAt = performance.now()
   stage.classList.add('paused')
 })
 stage.addEventListener('pointerup', (event) => {
   stage.classList.remove('paused')
-  if (event.target.closest('button') || performance.now() - pressedAt > 350) return
+  if (event.target.closest('button,a') || performance.now() - pressedAt > 350) return
   const bounds = stage.getBoundingClientRect()
   show(current + (event.clientX < bounds.left + bounds.width * 0.3 ? -1 : 1))
 })
@@ -689,7 +694,8 @@ const drawPreview = () => {
     fitted(String(rawArchetype.name).toUpperCase(), 682, 92, 72, 500, '#f1ede2', 'right')
   })
   if (rawStats) {
-    const facts = [['PROMPTS', full(rawStats.prompts), ink, 2], ['SWEARS', full(rawStats.swears), '#fff', -2], ['SURVIVAL ODDS', `${number(rawVerdicts?.survivalOdds)}%`, '#fff', 1.5]]
+    const previewTokens = number(rawData.usage?.totalTokens)
+    const facts = [previewTokens ? ['TOKENS BURNED', full(previewTokens), ink, 2] : ['PROMPTS', full(rawStats.prompts), ink, 2], ['SWEARS', full(rawStats.swears), '#fff', -2], ['SURVIVAL ODDS', `${number(rawVerdicts?.survivalOdds)}%`, '#fff', 1.5]]
     facts.forEach(([label, value, color, angle], index) =>
       sticker(810, 36 + index * 190, 340, 172, angle, [stickerColors[0], stickerColors[3], stickerColors[4]][index], () => {
         text(label, 26, 46, 24, color, labelFont)
@@ -745,6 +751,11 @@ if (served) (async () => {
       copyButton.textContent = shareUrl.replace(/^https?:\/\//, '')
     }
   })
+  document.getElementById('post').addEventListener('click', () => {
+    const burned = number(rawData.usage?.totalTokens)
+    const boast = `${burned ? `I burned ${full(burned)} tokens on AI in ${year}. ` : ''}Official verdict: "${rawArchetype.name}". What's yours?`
+    open(`https://x.com/intent/post?${new URLSearchParams({ text: boast, url: shareUrl })}`, '_blank', 'noopener')
+  })
   const idFor = async (token) => {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
     return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, rawData.served.id.length)
@@ -754,10 +765,16 @@ if (served) (async () => {
   const claimed = claim && (await idFor(claim[1]).catch(() => '')) === rawData.served.id
   if (claimed) localStorage.setItem('aiwrapped-token', claim[1])
   if (claim) history.replaceState(null, '', location.pathname)
+  const token = localStorage.getItem('aiwrapped-token')
+  const isOwner = Boolean(token) && (await idFor(token).catch(() => '')) === rawData.served.id
+  // Visitors get a way to make their own instead of the owner's export buttons.
+  if (rawData.served.id === 'demo') document.getElementById('post').hidden = true
+  else if (!isOwner) {
+    for (const name of ['save', 'post']) document.getElementById(name).hidden = true
+    for (const name of ['yours', 'pill']) document.getElementById(name).hidden = false
+  }
   const uploadPreview = async () => {
-    const token = localStorage.getItem('aiwrapped-token')
-    if (!token) return
-    if ((await idFor(token)) !== rawData.served.id) return
+    if (!isOwner) return
     await cardReady
     drawPreview().toBlob((blob) => fetch(`/api/card/${token}`, { method: 'PUT', body: blob }), 'image/jpeg', 0.86)
   }

@@ -9,4 +9,4 @@ export const ROAST_SHAPE = `{
 
 export const ROAST_RULES = `Exactly 4 group_chat messages and 3 translations. Stars go from 0 to 5 in halves. Only quote words the user typed themselves, never placeholders like [Pasted text] or [Image]. Short beats clever: every string must fit its limit. Be specific to THIS person, playful and roasty, never cruel; roast habits, not the person. Never include passwords, keys, addresses, health or money details, or other people's names.`
 
-export const SITE = 'https://airecap.pyras.org'
+export const SITE = 'https://aiwrapped.pyras.org'
