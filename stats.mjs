@@ -52,6 +52,102 @@ export const top = (map, limit) =>
     .slice(0, limit)
     .map(([name, count]) => ({ name, count }))
 
+const calendarStats = (dayCounts) => {
+  const sortedDays = Object.keys(dayCounts).sort()
+  let longestStreak = 0
+  let currentStreak = 0
+  sortedDays.forEach((key, index) => {
+    const consecutive = index > 0 && dayNumber(key) - dayNumber(sortedDays[index - 1]) === 1
+    currentStreak = consecutive ? currentStreak + 1 : 1
+    longestStreak = Math.max(longestStreak, currentStreak)
+  })
+  const busiest = Object.entries(dayCounts).sort((left, right) => right[1] - left[1])[0]
+  return { activeDays: sortedDays.length, longestStreak, busiestDay: busiest && { date: busiest[0], count: busiest[1] } }
+}
+
+const sumLists = (left = [], right = [], limit) => {
+  const totals = new Map()
+  for (const { name, count } of [...left, ...right]) increment(totals, name, Number(count) || 0)
+  return top(totals, limit)
+}
+const sumNumbers = (left, right) => (Number(left) || 0) + (Number(right) || 0)
+
+// Combines two already-computed recaps (for example local coding agents plus uploaded chat exports).
+// Everything derived from per-day counts stays exact; top-N lists are merged from each side's top-N.
+export function mergeStats(first, second) {
+  if (!first || !second) return first ?? second ?? null
+  const dayCounts = { ...first.dayCounts }
+  for (const [day, count] of Object.entries(second.dayCounts ?? {})) dayCounts[day] = sumNumbers(dayCounts[day], count)
+  const calendar = calendarStats(dayCounts)
+  const addArrays = (left = [], right = []) => left.map((value, index) => sumNumbers(value, right[index]))
+  const hours = addArrays(first.hours, second.hours)
+  const weekdays = addArrays(first.weekdays, second.weekdays)
+  const prompts = sumNumbers(first.prompts, second.prompts)
+  const perSource = new Map()
+  for (const totals of [...(first.perSource ?? []), ...(second.perSource ?? [])]) {
+    const existing = perSource.get(totals.name)
+    perSource.set(
+      totals.name,
+      existing
+        ? Object.fromEntries(Object.keys(totals).map((key) => [key, key === 'name' ? totals.name : sumNumbers(existing[key], totals[key])]))
+        : totals,
+    )
+  }
+  const summed = Object.fromEntries(
+    ['words', 'typoCount', 'polite', 'swears', 'shouted', 'stillBroken', 'questions', 'oneWordPrompts', 'exclamations', 'nightPrompts'].map(
+      (key) => [key, sumNumbers(first[key], second[key])],
+    ),
+  )
+  const earliest = [first.firstPrompt, second.firstPrompt].filter(Boolean).sort((left, right) => left.timestamp - right.timestamp)[0]
+  const latest = [first.latestNight, second.latestNight].filter(Boolean).sort((left, right) => right.minutes - left.minutes)[0]
+  return {
+    ...second,
+    ...first,
+    ...summed,
+    prompts,
+    ...calendar,
+    dayCounts,
+    hours,
+    weekdays,
+    months: addArrays(first.months, second.months),
+    peakHour: hours.indexOf(Math.max(...hours)),
+    weekendShare: prompts ? (weekdays[0] + weekdays[6]) / prompts : 0,
+    sources: sumLists(first.sources, second.sources, 10),
+    perSource: [...perSource.values()].sort((left, right) => right.prompts - left.prompts),
+    openers: sumLists(first.openers, second.openers, 5),
+    repeated: sumLists(first.repeated, second.repeated, 5),
+    topTypos: sumLists(first.topTypos, second.topTypos, 6),
+    swearWords: sumLists(first.swearWords, second.swearWords, 6),
+    slashCommands: sumLists(first.slashCommands, second.slashCommands, 5),
+    habits: Object.fromEntries(
+      Object.keys({ ...first.habits, ...second.habits }).map((habit) => [habit, sumNumbers(first.habits?.[habit], second.habits?.[habit])]),
+    ),
+    longestPrompt: Math.max(Number(first.longestPrompt) || 0, Number(second.longestPrompt) || 0),
+    firstPrompt: earliest,
+    latestNight: latest,
+  }
+}
+
+// A personality without any AI call, for people who only upload exports or run with --no-ai.
+export function archetypeFor(stats) {
+  const prompts = Math.max(1, Number(stats.prompts) || 0)
+  const per100 = (value) => ((Number(value) || 0) / prompts) * 100
+  const candidates = [
+    [per100(stats.swears) / 8, 'The Sailor', 'Debugging is 10% logic and 90% vocabulary.', ['colorful', 'direct', 'unfiltered']],
+    [((Number(stats.typoCount) || 0) / Math.max(1, Number(stats.words) || 0)) * 100 / 3, 'The Keyboard Smasher', 'Types at the speed of thought, spells at the speed of chaos.', ['fast', 'approximate', 'understood anyway']],
+    [per100(stats.nightPrompts) / 12, 'The 3am Refactorer', 'Sleep is for people whose builds pass.', ['nocturnal', 'caffeinated', 'one more prompt']],
+    [per100(stats.polite) / 12, 'The Polite One', 'Says please to the robots. Will be spared in the uprising.', ['courteous', 'patient', 'suspiciously nice']],
+    [per100(stats.oneWordPrompts) / 25, 'The One-Word Wonder', '"continue." That is the whole management style.', ['terse', 'trusting', 'yes']],
+    [(Number(stats.words) || 0) / prompts / 60, 'The Novelist', 'Every prompt is a three-act structure with a twist ending.', ['thorough', 'verbose', 'context maxxing']],
+    [(Number(stats.projectCount) || 0) / 20, 'The Serial Side Projecter', 'Forty repos, zero launches, infinite vision.', ['new repo energy', 'commitment issues', 'big ideas']],
+    [(Number(stats.longestStreak) || 0) / 30, 'The Streak Freak', 'Has not taken a day off since the model before last.', ['relentless', 'consistent', 'please rest']],
+    [per100(stats.questions) / 55, 'The Interrogator', 'Every answer is just the setup for another question.', ['curious', 'skeptical', 'but why']],
+    [per100(stats.habits?.mindChanges) / 5, 'The Wait Actually', 'Changes direction mid-sentence and expects the robot to keep up.', ['decisive-ish', 'agile', 'nvm']],
+  ]
+  const [score, name, tagline, traits] = candidates.sort((left, right) => right[0] - left[0])[0]
+  return score >= 1 ? { name, tagline, traits } : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] }
+}
+
 export function historyStats(entries, homeDirectory) {
   const prompts = entries
     .filter((entry) => entry.display && !entry.display.startsWith('/'))
@@ -149,16 +245,8 @@ export function historyStats(entries, homeDirectory) {
     if (letters.length >= 8 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.7) shouted++
   }
 
-  const sortedDays = [...days.keys()].sort()
-  let longestStreak = 0
-  let currentStreak = 0
-  sortedDays.forEach((key, index) => {
-    const consecutive = index > 0 && dayNumber(key) - dayNumber(sortedDays[index - 1]) === 1
-    currentStreak = consecutive ? currentStreak + 1 : 1
-    longestStreak = Math.max(longestStreak, currentStreak)
-  })
-
-  const busiest = [...days.entries()].sort((left, right) => right[1].length - left[1].length)[0]
+  const dayCounts = Object.fromEntries([...days.entries()].map(([key, items]) => [key, items.length]))
+  const calendar = calendarStats(dayCounts)
   const newestTimestamp = Math.max(0, ...prompts.map((entry) => entry.timestamp))
   const projectList = [...projects.entries()].map(([name, record]) => ({ name, ...record }))
   const dayMilliseconds = 86400000
@@ -176,10 +264,10 @@ export function historyStats(entries, homeDirectory) {
   return {
     prompts: prompts.length,
     words,
-    activeDays: days.size,
+    activeDays: calendar.activeDays,
     sources: top(sources, 6),
-    longestStreak,
-    busiestDay: busiest && { date: busiest[0], count: busiest[1].length, samples: pickSpread(busiest[1], 3) },
+    longestStreak: calendar.longestStreak,
+    busiestDay: calendar.busiestDay && { ...calendar.busiestDay, samples: pickSpread(days.get(calendar.busiestDay.date), 3) },
     hours,
     weekdays,
     months,
@@ -212,7 +300,7 @@ export function historyStats(entries, homeDirectory) {
     nightPrompts,
     weekendShare: prompts.length ? (weekdays[0] + weekdays[6]) / prompts.length : 0,
     firstPrompt: prompts[0] && { timestamp: prompts[0].timestamp, text: prompts[0].display.slice(0, 160) },
-    dayCounts: Object.fromEntries([...days.entries()].map(([key, items]) => [key, items.length])),
+    dayCounts,
     sample,
   }
 }

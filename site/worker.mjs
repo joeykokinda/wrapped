@@ -1,6 +1,7 @@
 import storyTemplate from '../story.html'
 import { ROAST_RULES, ROAST_SHAPE } from '../roast.mjs'
 import demoRecord from './demo.json'
+import { archetypeFor, mergeStats } from '../stats.mjs'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
 const ID_PATTERN = /^[a-f0-9]{16}$/
@@ -28,7 +29,7 @@ const clean = (value, depth = 0) => {
   if (typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value)
-        .slice(0, 60)
+        .slice(0, 400)
         .map(([key, inner]) => [key.slice(0, 60), clean(inner, depth + 1)]),
     )
   }
@@ -165,7 +166,8 @@ const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (character)
 
 const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
-  const data = { year: record.year, ...(record.cli ?? {}), chat, served: { id, origin } }
+  const history = mergeStats(record.cli?.history, record.uploads?.history)
+  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
   const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
@@ -225,7 +227,9 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
       if (!body?.history || typeof body.history !== 'object') return json({ error: 'Missing history.' }, 400)
       const id = await publicIdFor(third)
       const record = (await loadRecord(env, id)) ?? emptyRecord()
-      record.cli = body
+      // Browser uploads of chat exports sit beside the local coding-agent stats and are merged at render time.
+      if (body.part === 'uploads') record.uploads = { history: body.history }
+      else record.cli = body
       record.year = Number(body.year) || record.year
       await saveRecord(env, id, record)
       return json({ url: `${url.origin}/w/${id}` })
@@ -247,7 +251,8 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
 
     if (first === 'api' && second === 'status' && method === 'GET' && ID_PATTERN.test(third ?? '')) {
       const record = await loadRecord(env, third)
-      const parts = record ? [...(record.cli?.history?.sources ?? []).map((source) => source.name), ...Object.keys(record.chat ?? {})] : []
+      const sources = mergeStats(record?.cli?.history, record?.uploads?.history)?.sources ?? []
+      const parts = record ? [...new Set([...sources.map((source) => source.name), ...Object.keys(record.chat ?? {})])] : []
       return json({ parts })
     }
 

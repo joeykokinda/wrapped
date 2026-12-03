@@ -130,16 +130,16 @@ const starRow = (stars) => {
 const nightOwl = stats && (stats.peakHour >= 22 || stats.peakHour < 5)
 const fallbackVoice = {
   platform: 'the stats',
-  archetype: nightOwl
+  archetype: data.fallback ?? (nightOwl
     ? { name: 'The 3am Refactorer', tagline: 'Sleep is for people whose builds pass.', traits: ['nocturnal', 'caffeinated', 'one more prompt'] }
     : number(stats?.projectCount) >= 15
       ? { name: 'The Serial Side Projecter', tagline: 'Forty repos, zero launches, infinite vision.', traits: ['new repo energy', 'commitment issues', 'big ideas'] }
-      : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] },
+      : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] }),
 }
 const pickVoices = (source) => [...(source.ai ? [{ platform: 'Claude Code', ...source.ai }] : []), ...list(source.chat)]
 const voices = pickVoices(data)
 const mainVoice = voices[0] ?? fallbackVoice
-const rawMainVoice = pickVoices(rawData)[0] ?? fallbackVoice
+const rawMainVoice = pickVoices(rawData)[0] ?? { ...fallbackVoice, archetype: rawData.fallback ?? fallbackVoice.archetype }
 const archetype = mainVoice.archetype ?? fallbackVoice.archetype
 const roasts = mainVoice.roasts ?? {}
 const roast = (key, fallback) => `<p class="roast r">${roasts[key] || fallback}</p>`

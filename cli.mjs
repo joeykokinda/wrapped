@@ -4,7 +4,7 @@ import { homedir, platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { historyStats } from './stats.mjs'
+import { archetypeFor, historyStats } from './stats.mjs'
 import { cacheUsage, readPrompts, transcriptStats } from './local.mjs'
 import { ROAST_RULES, ROAST_SHAPE, SITE } from './roast.mjs'
 
@@ -108,7 +108,7 @@ if (!args.includes('--no-ai')) {
 }
 
 const { sample, ...historyForPage } = history
-const data = { year, history: historyForPage, usage, transcripts, ai }
+const data = { year, history: historyForPage, usage, transcripts, ai, fallback: archetypeFor(history) }
 const openInBrowser = (target) => {
   if (args.includes('--no-open')) return
   const opener = { darwin: ['open'], win32: ['cmd', '/c', 'start', ''] }[platform()] ?? ['xdg-open']
@@ -125,6 +125,7 @@ if (session) {
   const shared = structuredClone(data)
   delete shared.history.latestNight?.text
   delete shared.history.busiestDay?.samples
+  delete shared.history.firstPrompt?.text
   const site = flagValue('--site') ?? process.env.AIWRAPPED_SITE ?? SITE
   const response = await fetch(`${site}/api/submit/${session}`, {
     method: 'POST',
@@ -136,12 +137,12 @@ if (session) {
     process.exit(1)
   }
   const { url } = await response.json()
-  console.log(`\n  Your Wrapped is live: ${url}\n`)
+  console.log(`\n  Your recap is live: ${url}\n`)
   openInBrowser(ownToken ? `${url}#claim=${ownToken}` : url)
 } else {
   const template = readFileSync(new URL('./story.html', import.meta.url), 'utf8')
   const outputPath = flagValue('--out') ?? join(tmpdir(), `claudewrapped-${year}.html`)
   writeFileSync(outputPath, template.replace('"__WRAPPED_DATA__"', () => JSON.stringify(data).replace(/</g, '\\u003c')))
-  console.log(`\n  Your Wrapped is ready: ${outputPath}\n`)
+  console.log(`\n  Your recap is ready: ${outputPath}\n`)
   openInBrowser(outputPath)
 }
