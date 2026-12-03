@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Wrapped 2026: your year with AI, roasted by your AI</title>
+<meta name="description" content="Give one line to your agent and get your year with AI as a story: real numbers, a brutally honest review, and a card worth screenshotting.">
+<meta property="og:title" content="AI Wrapped 2026">
+<meta property="og:description" content="Your year with AI, roasted by your AI. Get yours in seconds.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--paper:#fbfaf7;--ink:#141318;--soft:#6b6875;--line:#e7e4dc;--accent:#ff4b2b;--night:#141318;--lime:#c8f04b}
+html{background:var(--paper);color:var(--ink);font-family:"Outfit","Inter","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;overflow-x:hidden}
+a{color:inherit}
+#typos{position:absolute;inset:0 0 auto 0;height:980px;overflow:hidden;font:500 11px/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:var(--accent);opacity:.13;word-break:break-all;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 62% 55% at 50% 42%,transparent 38%,#000 100%);mask-image:radial-gradient(ellipse 62% 55% at 50% 42%,transparent 38%,#000 100%)}
+nav{position:relative;display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:22px 24px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.brand b{color:var(--accent)}
+nav div{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500;color:var(--soft)}
+nav div a{text-decoration:none}
+.pill-button{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+
+.hero{position:relative;max-width:900px;margin:0 auto;padding:88px 24px 70px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#fff}
+.badge i{width:7px;height:7px;border-radius:50%;background:#19b36b}
+h1{font-size:clamp(44px,7.4vw,88px);font-weight:700;line-height:1;letter-spacing:-.045em;margin:26px 0 30px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.give{font-size:21px;font-weight:500;color:var(--soft)}
+.agents{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}
+.agents span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.command{display:flex;align-items:center;gap:12px;max-width:640px;margin:18px auto;padding:14px 14px 14px 20px;border-radius:14px;background:var(--night);box-shadow:0 18px 50px -18px #0008;text-align:left}
+.command code{flex:1;font:500 14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:#f4f1ea;overflow-wrap:anywhere}
+.command code::before{content:"$ ";color:#77738a}
+.command button,.copy button{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border:0;border-radius:9px;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.then{font-size:21px;font-weight:500;color:var(--soft)}
+.hint{margin-top:22px;font-size:14px;color:var(--soft)}
+
+section{position:relative;max-width:1120px;margin:0 auto;padding:70px 24px}
+h2{font-size:clamp(30px,4.2vw,50px);font-weight:700;letter-spacing:-.04em;line-height:1.05;text-align:center;text-wrap:balance}
+h2 em{font-style:normal;color:var(--accent)}
+.lede{max-width:34em;margin:14px auto 0;text-align:center;font-size:18px;line-height:1.5;color:var(--soft)}
+.show{display:grid;grid-template-columns:1fr auto 1fr;gap:48px;align-items:center;margin-top:52px}
+.phone{width:min(340px,82vw);aspect-ratio:9/16;border-radius:38px;padding:9px;background:var(--night);box-shadow:0 50px 100px -30px #0009,0 0 0 1px #0002}
+.phone iframe{width:100%;height:100%;border:0;border-radius:30px;display:block;background:#0d0b1f}
+.notes{display:flex;flex-direction:column;gap:34px}
+.notes.left{text-align:right}
+.notes h3{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.notes p{margin-top:6px;font-size:15px;line-height:1.5;color:var(--soft)}
+.notes span{font:600 11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:var(--accent)}
+
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.way{display:flex;flex-direction:column;gap:12px;padding:26px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.way h3{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.way .tag{font:600 11px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.way p,.way li{font-size:15px;line-height:1.5;color:var(--soft)}
+.way ol{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.way b{color:var(--ink);font-weight:600}
+.way .pill-button{align-self:flex-start;background:var(--night);color:#fff;border-color:var(--night);font-size:15px;padding:11px 18px}
+.copy{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:12px;background:#f3f1ea}
+.copy code{flex:1;font:500 12px/1.45 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.copy button{background:var(--night)}
+
+#dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:99px;background:var(--night);color:#f4f1ea;font-size:14px;font-weight:600;box-shadow:0 20px 50px -14px #000a;white-space:nowrap}
+#dock .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+#dock.ready .dot{background:#19b36b;animation:none}
+#dock a{display:none;padding:9px 16px;border-radius:99px;background:var(--lime);color:var(--night);font-weight:800;text-decoration:none}
+#dock.ready a{display:block}
+#dock span:not(.dot){padding-right:8px}
+@keyframes pulse{50%{transform:scale(1.9);opacity:.35}}
+
+footer{max-width:760px;margin:0 auto;padding:30px 24px 120px;text-align:center;font-size:13px;line-height:1.6;color:var(--soft)}
+footer a{cursor:pointer;text-decoration:underline}
+@media (max-width:900px){
+  .show{grid-template-columns:1fr;justify-items:center;gap:30px}
+  .notes,.notes.left{text-align:center;gap:20px}
+  .ways{grid-template-columns:1fr}
+  nav div a:not(.pill-button){display:none}
+  .hero{padding-top:54px}
+  #typos{opacity:.07}
+  .phone{order:-1}
+  .agents{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
+}
+@media (prefers-reduced-motion:reduce){#dock .dot{animation:none}}
+</style>
+</head>
+<body>
+<div id="typos" aria-hidden="true"></div>
+<nav>
+  <a class="brand" href="/">AI Wrapped <b>✳</b></a>
+  <div>
+    <a href="#demo">Demo</a>
+    <a href="#connect">Chat apps</a>
+    <a href="https://github.com/joeykokinda/claudewrapped">GitHub</a>
+    <a class="pill-button" href="#top">Get yours →</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <span class="badge"><i></i>2026 edition · live</span>
+  <h1>Your year with AI, <em>roasted</em> by your AI.</h1>
+  <p class="give">Give this to your agent
+    <span class="agents"><span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Grok</span></span>
+  </p>
+  <div class="command"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div>
+  <p class="then">and it takes it from there.</p>
+  <p class="hint">No agent? Paste <a href="#connect">the terminal command</a>, or <a href="#connect">connect a chat app</a>.</p>
+</header>
+
+<section id="demo">
+  <h2>Not another boring <em>year in review</em>.</h2>
+  <p class="lede">This one is playing a sample right now. Tap the right side to skip ahead, hold to pause.</p>
+  <div class="show">
+    <div class="notes left">
+      <div><span>01</span><h3>Real numbers</h3><p>Prompts, tokens, streaks, your 3am habit and every typo, counted from your own machine.</p></div>
+      <div><span>02</span><h3>A review of you</h3><p>Your AI rates you out of five stars and does not hold back.</p></div>
+      <div><span>03</span><h3>The translation guide</h3><p>What you say versus what you actually mean.</p></div>
+    </div>
+    <div class="phone"><iframe src="/demo" title="Sample AI Wrapped story" loading="lazy"></iframe></div>
+    <div class="notes">
+      <div><span>04</span><h3>Every AI in one story</h3><p>Connect more than one and they compare notes on you.</p></div>
+      <div><span>05</span><h3>Awards and forecasts</h3><p>The title you earned this year and what you will do next year.</p></div>
+      <div><span>06</span><h3>One card to share</h3><p>Your AI personality on a single image, built for the group chat.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="connect">
+  <h2>Three ways in. <em>Same story.</em></h2>
+  <p class="lede">Use any of them, or all of them. Everything lands on one page that is yours.</p>
+  <div class="ways">
+    <div class="way">
+      <p class="tag">Claude Code · Codex · Grok CLI</p>
+      <h3>Terminal</h3>
+      <p>One command. It reads your local AI history, counts everything, and uploads only the totals. About 15 seconds.</p>
+      <div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div>
+    </div>
+    <div class="way">
+      <p class="tag">Claude app · any plan</p>
+      <h3>Claude</h3>
+      <ol>
+        <li>Add the connector. The link is filled in for you.</li>
+        <li>In a new chat, say <b>Make my AI Wrapped</b>.</li>
+      </ol>
+      <a class="pill-button" id="claude-link" target="_blank" rel="noopener">Add to Claude →</a>
+    </div>
+    <div class="way">
+      <p class="tag">Grok · Gemini · ChatGPT Business</p>
+      <h3>Other chat apps</h3>
+      <p>Add your personal link as a <b>custom connector</b> (Grok: grok.com/connectors, Gemini: Settings → Connected Apps), then say <b>Make my AI Wrapped</b>.</p>
+      <div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  We store totals and the jokes your AI writes, never your conversations. Your page is public to anyone with the link and shows your top project folder names. Treat your personal link like a password. <a id="delete">Delete my data</a>.<br>
+  Unofficial fan project. Not affiliated with Anthropic, OpenAI, xAI or Google.
+</footer>
+
+<div id="dock"><span class="dot"></span><span id="dock-text">Waiting for your AI to report in…</span><a id="play">Play my Wrapped →</a></div>
+
+<script>
+document.getElementById('typos').textContent = Array.from({ length: 1500 }, (_, index) => ['liek', 'teh', 'thsi', 'adn', 'jsut', 'shoudl', 'waht', 'ok so', 'fix it', 'continue', 'wait no', 'pls'][(index * 7 + (index % 5) * 3) % 12]).join(' ')
+
+const randomToken = () =>
+  [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[byte % 62]).join('')
+const publicIdFor = async (token) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+}
+
+let token = localStorage.getItem('aiwrapped-token')
+if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
+const connectorUrl = `${location.origin}/mcp/${token}`
+
+document.getElementById('oneliner').textContent = `make my AI Wrapped: ${location.origin}/go/${token}`
+document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/claudewrapped --session ${token}`
+document.getElementById('connector').textContent = connectorUrl
+document.getElementById('claude-link').href =
+  `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Wrapped')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
+
+document.querySelectorAll('[data-copy]').forEach((button) =>
+  button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent)
+    button.textContent = 'Copied'
+    setTimeout(() => (button.textContent = 'Copy'), 1500)
+  }),
+)
+
+const dock = document.getElementById('dock')
+const poll = async () => {
+  const publicId = await publicIdFor(token)
+  document.getElementById('play').href = `/w/${publicId}`
+  const { parts } = await (await fetch(`/api/status/${publicId}`)).json()
+  if (parts.length === 0) return
+  dock.classList.add('ready')
+  document.getElementById('dock-text').textContent = `${parts.join(', ')} reported in`
+}
+poll().catch(() => {})
+setInterval(() => document.visibilityState === 'visible' && poll().catch(() => {}), 3000)
+
+document.getElementById('delete').addEventListener('click', async () => {
+  await fetch(`/api/wrapped/${token}`, { method: 'DELETE' })
+  localStorage.removeItem('aiwrapped-token')
+  location.reload()
+})
+</script>
+</body>
+</html>

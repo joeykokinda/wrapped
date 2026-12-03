@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS wrapped (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  card BLOB,
+  updated_at INTEGER NOT NULL
+);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Wrapped</title>
+<!--META-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#07060f;overflow:hidden;font-family:"Inter","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -19,7 +20,7 @@ body{display:grid;place-items:center}
 .cream{--bg:#fff2c9;--fg:#2b1055;--accent:#ff5a3c}
 .teal{--bg:#00c2a8;--fg:#0d0b1f;--accent:#fff2c9}
 
-.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:2.6cqh;padding:9cqh 8cqw 7cqh;background:var(--bg);color:var(--fg);overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:2.6cqh;padding:9cqh 8cqw 8cqh;background:var(--bg);color:var(--fg);overflow:hidden}
 .slide.active{display:flex}
 .slide>*{position:relative;z-index:1}
 .kicker{font-size:3.6cqw;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
@@ -52,6 +53,14 @@ body{display:grid;place-items:center}
 .duel strong{display:block;font-size:15cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:var(--accent)}
 .duel div>span{font-size:3.6cqw;font-weight:700}
 .duel div:first-child strong{color:var(--fg)}
+.pair{padding:3.4cqw 4cqw;border-radius:4cqw;background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.pair .says{font-size:5.2cqw;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.pair .means{font-size:4.1cqw;font-weight:700;line-height:1.25;margin-top:1.2cqw;color:var(--accent)}
+.stars{font-size:12.5cqw;line-height:1;letter-spacing:.02em;color:var(--accent);white-space:nowrap}
+.stars i{font-style:normal;opacity:.25}
+.stars small{font-size:4.6cqw;font-weight:900;letter-spacing:-.02em;margin-left:2cqw}
+.trophy{font-size:24cqw;line-height:1}
+.mark{position:absolute!important;left:0;right:0;bottom:2.4cqh;text-align:center;font-size:2.9cqw;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
 
 .deco{position:absolute!important;z-index:0!important;pointer-events:none}
 .rings{width:150cqw;aspect-ratio:1;top:-55cqw;right:-70cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6cqw,color-mix(in srgb,var(--accent) 45%,transparent) 6cqw 9cqw);animation:spin 50s linear infinite}
@@ -72,43 +81,68 @@ body{display:grid;place-items:center}
 #progress b{flex:1;height:3px;background:#fff5;border-radius:9px;overflow:hidden}
 #progress i{display:block;height:100%;width:0;background:#fff}
 #progress .done i{width:100%}
-#progress .now i{animation:fill 10s linear forwards}
+#progress .now i{animation:fill 9s linear forwards}
 @keyframes fill{to{width:100%}}
 
-.summary{align-items:center;gap:2.5cqh;padding-top:7cqh}
-.summary canvas{height:76cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
-button{font:inherit;font-size:4.4cqw;font-weight:900;padding:2.4cqw 7cqw;border:0;border-radius:99cqw;background:var(--accent);color:#fff;cursor:pointer}
+.summary{align-items:center;gap:2.2cqh;padding-top:7cqh}
+.summary canvas{height:74cqh;aspect-ratio:9/16;border-radius:4cqw;box-shadow:0 2cqh 8cqh #0009}
+.actions{display:flex;gap:2.5cqw}
+button{font:inherit;font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border:0;border-radius:99cqw;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:color-mix(in srgb,var(--fg) 16%,transparent)}
 @media (prefers-reduced-motion:reduce){.deco{animation:none}}
 </style>
 </head>
 <body>
 <main id="stage"><div id="progress"></div></main>
 <script>
-const data = "__WRAPPED_DATA__"
-const { year, history, usage, transcripts } = data
-const ai = data.ai ?? {}
-const roasts = ai.roasts ?? {}
+const rawData = "__WRAPPED_DATA__"
 
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`)
+// Trust boundary: shared pages render data submitted by strangers, so every string is escaped once here.
+const escapeDeep = (value) => {
+  if (typeof value === 'string') return value.replace(/[&<>"'`]/g, (character) => `&#${character.charCodeAt(0)};`)
+  if (Array.isArray(value)) return value.map(escapeDeep)
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, escapeDeep(inner)]))
+  return typeof value === 'number' && !Number.isFinite(value) ? 0 : value
+}
+const data = escapeDeep(rawData)
+const { history: stats, usage, transcripts, served } = data
+const year = Number(data.year) || new Date().getFullYear()
+const hostLabel = served ? new URL(rawData.served.origin).host : 'npx claudewrapped'
+
+const number = (value) => Number(value) || 0
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
-const full = (number) => Math.round(number).toLocaleString('en')
-const counter = (number, compact) => `<span data-count="${number}"${compact ? ' data-compact' : ''}>0</span>`
-const hourLabel = (hour) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`
+const full = (value) => Math.round(number(value)).toLocaleString('en')
+const counter = (value, compact) => `<span data-count="${number(value)}"${compact ? ' data-compact' : ''}>0</span>`
+const hourLabel = (hour) => `${number(hour) % 12 || 12} ${number(hour) < 12 ? 'AM' : 'PM'}`
 const dayLabel = (date) => new Date(date).toLocaleDateString('en', { month: 'long', day: 'numeric' })
 const projectLabel = (name) => (name === '~' ? '~ (home dir chaos)' : name)
-const modelLabel = (name) => name.replace(/^claude-/, '').replace(/-\d{8}$/, '')
-const roast = (key, fallback) => `<p class="roast r">${escapeHtml(roasts[key] || fallback)}</p>`
+const modelLabel = (name) => String(name).replace(/^claude-/, '').replace(/-\d{8}$/, '')
+const list = (value) => (Array.isArray(value) ? value : [])
 const rank = (items, render, extraClass = '') =>
   `<ol class="rank ${extraClass}">${items.map((item, index) => `<li class="r"><span>${index + 1}</span>${render(item)}</li>`).join('')}</ol>`
+const starRow = (stars) => {
+  const clamped = Math.max(0, Math.min(5, number(stars)))
+  const filled = Math.floor(clamped)
+  const half = clamped - filled >= 0.5
+  return `<p class="stars r">${'★'.repeat(filled)}<i>${'★'.repeat(5 - filled)}</i><small>${filled}${half ? '.5' : ''} / 5</small></p>`
+}
 
-const nightOwl = history.peakHour >= 22 || history.peakHour < 5
-const archetype =
-  ai.archetype ??
-  (nightOwl
+const nightOwl = stats && (stats.peakHour >= 22 || stats.peakHour < 5)
+const fallbackVoice = {
+  platform: 'the stats',
+  archetype: nightOwl
     ? { name: 'The 3am Refactorer', tagline: 'Sleep is for people whose builds pass.', traits: ['nocturnal', 'caffeinated', 'one more prompt'] }
-    : history.projectCount >= 15
+    : number(stats?.projectCount) >= 15
       ? { name: 'The Serial Side Projecter', tagline: 'Forty repos, zero launches, infinite vision.', traits: ['new repo energy', 'commitment issues', 'big ideas'] }
-      : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] })
+      : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] },
+}
+const pickVoices = (source) => [...(source.ai ? [{ platform: 'Claude Code', ...source.ai }] : []), ...list(source.chat)]
+const voices = pickVoices(data)
+const mainVoice = voices[0] ?? fallbackVoice
+const rawMainVoice = pickVoices(rawData)[0] ?? fallbackVoice
+const archetype = mainVoice.archetype ?? fallbackVoice.archetype
+const roasts = mainVoice.roasts ?? {}
+const roast = (key, fallback) => `<p class="roast r">${roasts[key] || fallback}</p>`
 
 const slides = []
 const addSlide = (theme, deco, html, include = true) => include && slides.push({ theme, deco, html })
@@ -116,126 +150,164 @@ const addSlide = (theme, deco, html, include = true) => include && slides.push({
 addSlide('night', 'burst', `
   <p class="kicker r">AI Wrapped</p>
   <h1 class="big r">${year}</h1>
-  <p class="head r">You talked to robots a lot this year.</p>
+  <p class="head r">${stats ? 'You talked to robots a lot this year.' : 'Your AI has been taking notes on you.'}</p>
   <p class="sub r">Let's review the damage. Tap to continue, hold to pause.</p>`)
 
-addSlide('coral', 'rings', `
-  <p class="kicker r">This year you sent</p>
-  <p class="big r">${counter(history.prompts)}</p>
-  <p class="head r">prompts</p>
-  <p class="sub r">Across <b>${history.activeDays} days</b>, typing <b>${full(history.words)} words</b>. That is ${(history.words / 90000).toFixed(1)} novels, and the plot of every one is "fix it".</p>
-  ${roast('prompts', "Somewhere, a keyboard is filing for workers' comp.")}`)
+if (stats) {
+  addSlide('coral', 'rings', `
+    <p class="kicker r">This year you sent</p>
+    <p class="big r">${counter(stats.prompts)}</p>
+    <p class="head r">prompts</p>
+    <p class="sub r">Across <b>${full(stats.activeDays)} days</b>, typing <b>${full(stats.words)} words</b>. That is ${(number(stats.words) / 90000).toFixed(1)} novels, and the plot of every one is "fix it".</p>
+    ${roast('prompts', "Somewhere, a keyboard is filing for workers' comp.")}`)
 
-const promptTotal = history.sources.reduce((total, source) => total + source.count, 0)
-addSlide('violet', 'blob', `
-  <p class="kicker r">Your rotation</p>
-  <p class="head r">${escapeHtml(history.sources[0]?.name)} was your main.</p>
-  ${rank(history.sources, (source) => `<span>${escapeHtml(source.name)}</span><small>${Math.max(1, Math.round((source.count / promptTotal) * 100))}%</small>`)}
-  <p class="sub r">${Math.round((history.sources[0]?.count / promptTotal) * 100)}% loyal. The others were just a phase.</p>`,
-  history.sources.length > 1)
+  const sources = list(stats.sources)
+  const promptTotal = sources.reduce((total, source) => total + number(source.count), 0) || 1
+  addSlide('violet', 'blob', `
+    <p class="kicker r">Your rotation</p>
+    <p class="head r">${sources[0]?.name} was your main.</p>
+    ${rank(sources, (source) => `<span>${source.name}</span><small>${Math.max(1, Math.round((number(source.count) / promptTotal) * 100))}%</small>`)}
+    <p class="sub r">${Math.round((number(sources[0]?.count) / promptTotal) * 100)}% loyal. The others were just a phase.</p>`,
+    sources.length > 1)
 
-addSlide('lime', 'stripes', `
-  <p class="kicker r">The robots burned</p>
-  <p class="big r">${counter(usage?.totalTokens, true)}</p>
-  <p class="head r">tokens for you</p>
-  <p class="sub r">Roughly <b>${full(usage?.totalTokens / 780000)} copies of War and Peace</b>. Nobody read any of them.</p>
-  ${usage?.models?.[0] ? `<p class="sub r">Your #1 model: <b>${escapeHtml(modelLabel(usage.models[0].name))}</b>${usage.longestSessionHours ? `. Longest session: <b>${usage.longestSessionHours} hours</b>. You can close the terminal, it's allowed.` : ''}</p>` : ''}`,
-  usage?.totalTokens > 0)
+  addSlide('lime', 'stripes', `
+    <p class="kicker r">The robots burned</p>
+    <p class="big r">${counter(usage?.totalTokens, true)}</p>
+    <p class="head r">tokens for you</p>
+    <p class="sub r">Roughly <b>${full(number(usage?.totalTokens) / 780000)} copies of War and Peace</b>. Nobody read any of them.</p>
+    ${usage?.models?.[0] ? `<p class="sub r">Your #1 model: <b>${modelLabel(usage.models[0].name)}</b>${usage.longestSessionHours ? `. Longest session: <b>${full(usage.longestSessionHours)} hours</b>. You can close the terminal, it's allowed.` : ''}</p>` : ''}`,
+    number(usage?.totalTokens) > 0)
 
-const peakCount = Math.max(...history.hours)
-const lateNight = history.latestNight
-addSlide('night', 'rings', `
-  <p class="kicker r">Your prime time</p>
-  <p class="big r">${hourLabel(history.peakHour)}</p>
-  <div class="bars r">${history.hours.map((count, hour) => `<i style="height:${(count / peakCount) * 100}%;--n:${hour}"${hour === history.peakHour ? ' class="peak"' : ''}></i>`).join('')}</div>
-  <div class="axis r"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
-  ${lateNight ? `<p class="sub r">At <b>${new Date(lateNight.timestamp).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })}</b> on ${dayLabel(lateNight.timestamp)} you were still typing:</p><p class="quote r">${escapeHtml(lateNight.text)}</p>` : ''}
-  ${roast('clock', nightOwl ? 'Sleep is just a context window you keep refusing to compact.' : 'Suspiciously healthy hours. Blink twice if you need help.')}`)
+  const hours = list(stats.hours).map(number)
+  const peakCount = Math.max(1, ...hours)
+  const lateNight = stats.latestNight
+  addSlide('night', 'rings', `
+    <p class="kicker r">Your prime time</p>
+    <p class="big r">${hourLabel(stats.peakHour)}</p>
+    <div class="bars r">${hours.map((count, hour) => `<i style="height:${(count / peakCount) * 100}%;--n:${hour}"${hour === number(stats.peakHour) ? ' class="peak"' : ''}></i>`).join('')}</div>
+    <div class="axis r"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+    ${lateNight ? `<p class="sub r">Your latest night: still prompting at <b>${new Date(number(lateNight.timestamp)).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })}</b> on ${dayLabel(number(lateNight.timestamp))}.</p>${lateNight.text ? `<p class="quote r">${lateNight.text}</p>` : ''}` : ''}
+    ${roast('clock', nightOwl ? 'Sleep is just a context window you keep refusing to compact.' : 'Suspiciously healthy hours. Blink twice if you need help.')}`)
 
-addSlide('pink', 'burst', `
-  <p class="kicker r">Longest streak</p>
-  <p class="big r">${counter(history.longestStreak)}</p>
-  <p class="head r">days in a row</p>
-  <p class="sub r">Your most unhinged day was <b>${dayLabel(history.busiestDay.date + 'T12:00')}</b>: <b>${history.busiestDay.count} prompts</b>. A sample of what you were going through:</p>
-  ${history.busiestDay.samples.slice(0, 2).map((sample) => `<p class="quote r">${escapeHtml(sample)}</p>`).join('')}`,
-  Boolean(history.busiestDay))
+  addSlide('pink', 'burst', `
+    <p class="kicker r">Longest streak</p>
+    <p class="big r">${counter(stats.longestStreak)}</p>
+    <p class="head r">days in a row</p>
+    <p class="sub r">Your most unhinged day was <b>${dayLabel(stats.busiestDay?.date + 'T12:00')}</b>: <b>${full(stats.busiestDay?.count)} prompts</b>. That is one every ${Math.max(1, Math.round(960 / Math.max(1, number(stats.busiestDay?.count))))} minutes of your waking day.</p>
+    ${list(stats.busiestDay?.samples).slice(0, 2).map((sample) => `<p class="quote r">${sample}</p>`).join('')}`,
+    Boolean(stats.busiestDay))
 
-addSlide('cream', 'blob', `
-  <p class="kicker r">You touched ${history.projectCount} projects</p>
-  <p class="head r">But these had your heart</p>
-  ${rank(history.topProjects, (project) => `<span>${escapeHtml(projectLabel(project.name))}</span><small>${full(project.count)}</small>`)}
-  ${roast('projects', 'Finishing things is a next-year problem.')}`,
-  history.topProjects.length > 0)
+  addSlide('cream', 'blob', `
+    <p class="kicker r">You touched ${full(stats.projectCount)} projects</p>
+    <p class="head r">But these had your heart</p>
+    ${rank(list(stats.topProjects), (project) => `<span>${projectLabel(project.name)}</span><small>${full(project.count)}</small>`)}
+    ${roast('projects', 'Finishing things is a next-year problem.')}`,
+    list(stats.topProjects).length > 0)
 
-addSlide('teal', 'stripes', `
-  <p class="kicker r">Relationship status</p>
-  ${history.ghosted ? `<p class="head r">You ghosted <span style="color:var(--accent)">${escapeHtml(history.ghosted.name)}</span></p><p class="sub r">${history.ghosted.count} prompts in ${history.ghosted.hours} hour${history.ghosted.hours === 1 ? '' : 's'}, then never again. It still thinks about you.</p>` : ''}
-  ${history.comeback ? `<p class="head r">And crawled back to <span style="color:var(--accent)">${escapeHtml(history.comeback.name)}</span></p><p class="sub r">After <b>${history.comeback.days} days</b> of silence. No apology, just "ok so".</p>` : ''}`,
-  Boolean(history.ghosted || history.comeback))
+  addSlide('teal', 'stripes', `
+    <p class="kicker r">Relationship status</p>
+    ${stats.ghosted ? `<p class="head r">You ghosted <span style="color:var(--accent)">${stats.ghosted.name}</span></p><p class="sub r">${full(stats.ghosted.count)} prompts in ${full(stats.ghosted.hours)} hour${number(stats.ghosted.hours) === 1 ? '' : 's'}, then never again. It still thinks about you.</p>` : ''}
+    ${stats.comeback ? `<p class="head r">And crawled back to <span style="color:var(--accent)">${stats.comeback.name}</span></p><p class="sub r">After <b>${full(stats.comeback.days)} days</b> of silence. No apology, just "ok so".</p>` : ''}`,
+    Boolean(stats.ghosted || stats.comeback))
 
-addSlide('violet', 'rings', `
-  <p class="kicker r">Your catchphrase</p>
-  <p class="mega r">"${escapeHtml(history.openers[0]?.name)}..."</p>
-  <p class="sub r">You opened <b>${full(history.openers[0]?.count)}</b> prompts exactly like this. Also on heavy rotation:</p>
-  <div class="chips r">${[...history.openers.slice(1, 4), ...history.repeated.slice(0, 3)].map((item) => `<span>${escapeHtml(item.name)} <small>×${item.count}</small></span>`).join('')}</div>`,
-  history.openers.length > 0)
+  const openers = list(stats.openers)
+  addSlide('violet', 'rings', `
+    <p class="kicker r">Your catchphrase</p>
+    <p class="mega r">"${openers[0]?.name}..."</p>
+    <p class="sub r">You opened <b>${full(openers[0]?.count)}</b> prompts exactly like this. Also on heavy rotation:</p>
+    <div class="chips r">${[...openers.slice(1, 4), ...list(stats.repeated).slice(0, 3)].map((item) => `<span>${item.name} <small>×${full(item.count)}</small></span>`).join('')}</div>`,
+    openers.length > 0)
 
-addSlide('coral', 'burst', `
-  <p class="kicker r">Spelling bee results</p>
-  <p class="big r">${counter(history.typoCount, history.typoCount > 99999)}</p>
-  <p class="head r">typos</p>
-  <div class="chips r">${history.topTypos.map((typo) => `<span>${escapeHtml(typo.name)} <small>×${full(typo.count)}</small></span>`).join('')}</div>
-  ${roast('typos', 'The robots understood every single one. Barely.')}`,
-  history.typoCount > 0)
+  addSlide('coral', 'burst', `
+    <p class="kicker r">Spelling bee results</p>
+    <p class="big r">${counter(stats.typoCount, number(stats.typoCount) > 99999)}</p>
+    <p class="head r">typos</p>
+    <div class="chips r">${list(stats.topTypos).map((typo) => `<span>${typo.name} <small>×${full(typo.count)}</small></span>`).join('')}</div>
+    ${roast('typos', 'The robots understood every single one. Barely.')}`,
+    number(stats.typoCount) > 0)
 
-addSlide('night', 'blob', `
-  <p class="kicker r">Manners check</p>
-  <div class="duel r">
-    <div><strong>${counter(history.polite)}</strong><span>pleases and thank-yous</span></div>
-    <div><strong>${counter(history.swears)}</strong><span>swears</span></div>
-  </div>
-  <p class="sub r"><b>${history.shouted}</b> prompts in ALL CAPS. And you typed some version of <b>"it still doesn't work"</b> ${history.stillBroken} times.</p>
-  ${roast('manners', history.swears > history.polite ? 'The robots remember. The robots always remember.' : "Polite to the machines. You'll be spared.")}`)
+  addSlide('night', 'blob', `
+    <p class="kicker r">Manners check</p>
+    <div class="duel r">
+      <div><strong>${counter(stats.polite)}</strong><span>pleases and thank-yous</span></div>
+      <div><strong>${counter(stats.swears)}</strong><span>swears</span></div>
+    </div>
+    <p class="sub r"><b>${full(stats.shouted)}</b> prompts in ALL CAPS. And you typed some version of <b>"it still doesn't work"</b> ${full(stats.stillBroken)} times.</p>
+    ${roast('manners', number(stats.swears) > number(stats.polite) ? 'The robots remember. The robots always remember.' : "Polite to the machines. You'll be spared.")}`)
 
-const favoriteCommand = transcripts?.commands?.[0]
-const favoriteFile = transcripts?.editedFiles?.[0]
-addSlide('lime', 'rings', `
-  <p class="kicker r">Since ${transcripts?.since ? dayLabel(transcripts.since) : ''} alone</p>
-  <p class="big r">${counter(transcripts?.toolCalls, true)}</p>
-  <p class="head r">tool calls on your behalf</p>
-  <p class="sub r">${favoriteCommand ? `Most-run command: <b>${escapeHtml(favoriteCommand.name)}</b> (${full(favoriteCommand.count)}×). ` : ''}${favoriteFile ? `Most-edited file: <b>${escapeHtml(favoriteFile.name)}</b>, ${favoriteFile.count} edits.` : ''}</p>
-  <p class="sub r"><b>+${full(transcripts?.linesAdded ?? 0)}</b> lines written, <b>−${full(transcripts?.linesRemoved ?? 0)}</b> deleted. You slammed escape mid-thought <b>${transcripts?.interrupts}</b> times.</p>
-  ${roast('tools', favoriteFile ? `You and ${favoriteFile.name} should really talk it out.` : 'Delegation: mastered.')}`,
-  transcripts?.toolCalls > 0)
+  const favoriteCommand = transcripts?.commands?.[0]
+  const favoriteFile = transcripts?.editedFiles?.[0]
+  addSlide('lime', 'rings', `
+    <p class="kicker r">Since ${transcripts?.since ? dayLabel(transcripts.since) : ''} alone</p>
+    <p class="big r">${counter(transcripts?.toolCalls, true)}</p>
+    <p class="head r">tool calls on your behalf</p>
+    <p class="sub r">${favoriteCommand ? `Most-run command: <b>${favoriteCommand.name}</b> (${full(favoriteCommand.count)}×). ` : ''}${favoriteFile ? `Most-edited file: <b>${favoriteFile.name}</b>, ${full(favoriteFile.count)} edits.` : ''}</p>
+    <p class="sub r"><b>+${full(transcripts?.linesAdded)}</b> lines written, <b>−${full(transcripts?.linesRemoved)}</b> deleted. You slammed escape mid-thought <b>${full(transcripts?.interrupts)}</b> times.</p>
+    ${roast('tools', favoriteFile ? `You and ${favoriteFile.name} should really talk it out.` : 'Delegation: mastered.')}`,
+    number(transcripts?.toolCalls) > 0)
+}
 
 addSlide('pink', 'stripes', `
   <p class="kicker r">What you actually talked about</p>
-  ${rank(ai.topics ?? [], (topic) => `<span>${escapeHtml(topic.name)}</span><small>${Number(topic.percent) || 0}%</small><em>${escapeHtml(topic.quip ?? '')}</em>`, 'wrap')}
-  ${ai.genre ? `<p class="sub r">Your genre: <b>${escapeHtml(ai.genre)}</b></p>` : ''}`,
-  ai.topics?.length > 0)
+  ${rank(list(mainVoice.topics).slice(0, 5), (topic) => `<span>${topic.name}</span><small>${number(topic.percent)}%</small><em>${topic.quip ?? ''}</em>`, 'wrap')}
+  ${mainVoice.genre ? `<p class="sub r">Your genre: <b>${mainVoice.genre}</b></p>` : ''}`,
+  list(mainVoice.topics).length > 0)
 
 addSlide('cream', 'burst', `
   <p class="kicker r">Weirdest thing you asked</p>
-  <p class="quote r" style="font-size:5.6cqw;-webkit-line-clamp:9">${escapeHtml(ai.weirdest?.prompt)}</p>
-  <p class="head r" style="font-size:6.5cqw">${escapeHtml(ai.weirdest?.comment)}</p>`,
-  Boolean(ai.weirdest?.prompt))
+  <p class="quote r" style="font-size:5.6cqw;-webkit-line-clamp:9">${mainVoice.weirdest?.prompt}</p>
+  <p class="head r" style="font-size:6.5cqw">${mainVoice.weirdest?.comment ?? ''}</p>`,
+  Boolean(mainVoice.weirdest?.prompt))
+
+addSlide('teal', 'rings', `
+  <p class="kicker r">What you say vs what you mean</p>
+  ${list(mainVoice.translations).slice(0, 3).map((pair) => `<div class="pair r"><p class="says">"${pair.says}"</p><p class="means">→ ${pair.means}</p></div>`).join('')}`,
+  list(mainVoice.translations).length > 0)
+
+addSlide('night', 'stripes', `
+  <p class="kicker r">${mainVoice.platform} left you a review</p>
+  ${starRow(mainVoice.review?.stars)}
+  <p class="head r" style="font-size:7cqw">"${mainVoice.review?.text}"</p>
+  <p class="sub r">Verified interaction. Would answer again, probably.</p>`,
+  Boolean(mainVoice.review?.text))
+
+addSlide('lime', 'burst', `
+  <p class="kicker r">And the award goes to you</p>
+  <p class="trophy r">🏆</p>
+  <p class="mega r" style="font-size:11cqw">${mainVoice.award?.title}</p>
+  <p class="sub r">${mainVoice.award?.reason ?? ''}</p>`,
+  Boolean(mainVoice.award?.title))
+
+addSlide('coral', 'blob', `
+  <p class="kicker r">${year + 1} forecast</p>
+  <p class="trophy r">🔮</p>
+  <p class="head r" style="font-size:7.4cqw">${mainVoice.prediction}</p>`,
+  Boolean(mainVoice.prediction))
+
+voices.slice(1, 4).forEach((voice, index) =>
+  addSlide(['teal', 'cream', 'pink'][index], 'rings', `
+    <p class="kicker r">Meanwhile, ${voice.platform} thinks you are</p>
+    <p class="mega r" style="font-size:12cqw">${voice.archetype?.name}</p>
+    <p class="sub r">${voice.archetype?.tagline ?? ''}</p>
+    ${voice.review?.text ? `${starRow(voice.review.stars)}<p class="quote r">${voice.review.text}</p>` : ''}`,
+    Boolean(voice.archetype?.name)))
 
 addSlide('violet', 'burst', `
   <p class="kicker r">Your AI personality is</p>
-  <p class="mega r">${escapeHtml(archetype.name)}</p>
-  <p class="sub r" style="font-size:5.4cqw">${escapeHtml(archetype.tagline)}</p>
-  <div class="chips r">${(archetype.traits ?? []).map((trait) => `<span>${escapeHtml(trait)}</span>`).join('')}</div>`)
+  <p class="mega r">${archetype.name}</p>
+  <p class="sub r" style="font-size:5.4cqw">${archetype.tagline ?? ''}</p>
+  <div class="chips r">${list(archetype.traits).slice(0, 4).map((trait) => `<span>${trait}</span>`).join('')}</div>`)
 
 addSlide('night summary', '', `
-  <canvas class="r" width="1080" height="1920"></canvas>
-  <button class="r" id="save">Save image</button>`)
+  <canvas class="r" id="card" width="1080" height="1920"></canvas>
+  <div class="actions r"><button id="save">Save image</button>${served ? '<button id="copy" class="ghost">Copy link</button>' : ''}</div>`)
 
 const stage = document.getElementById('stage')
 const progress = document.getElementById('progress')
 const slideElements = slides.map(({ theme, deco, html }) => {
   const element = document.createElement('section')
   element.className = `slide ${theme}`
-  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + html
+  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + html + (deco ? `<p class="mark">AI Wrapped · ${hostLabel}</p>` : '')
   element.querySelectorAll('.r').forEach((revealed, index) => revealed.style.setProperty('--i', index))
   stage.append(element)
   return element
@@ -286,80 +358,146 @@ addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft') show(current - 1)
 })
 
-const canvas = document.querySelector('canvas')
-const drawSummary = () => {
-  const context = canvas.getContext('2d')
-  const gradient = context.createLinearGradient(0, 0, 1080, 1920)
+// Canvas text is never parsed as HTML, so the cards read the unescaped data.
+const rawStats = rawData.history
+const rawArchetype = rawMainVoice.archetype ?? fallbackVoice.archetype
+const fontFamily = 'Inter, "Helvetica Neue", system-ui, sans-serif'
+const paintBackground = (context, width, height) => {
+  const gradient = context.createLinearGradient(0, 0, width, height)
   gradient.addColorStop(0, '#5b2bff')
   gradient.addColorStop(0.55, '#ff3d81')
   gradient.addColorStop(1, '#ff5a3c')
   context.fillStyle = gradient
-  context.fillRect(0, 0, 1080, 1920)
-  context.strokeStyle = 'rgba(200,240,75,.35)'
+  context.fillRect(0, 0, width, height)
+  context.strokeStyle = 'rgba(200,240,75,.3)'
   context.lineWidth = 26
   for (let radius = 120; radius < 760; radius += 80) {
     context.beginPath()
-    context.arc(1020, 140, radius, 0, Math.PI * 2)
+    context.arc(width - 60, 140, radius, 0, Math.PI * 2)
     context.stroke()
   }
-
+}
+const painter = (context) => {
   const text = (content, x, y, size, color = '#fff', weight = 900) => {
-    context.font = `${weight} ${size}px Inter, "Helvetica Neue", system-ui, sans-serif`
+    context.font = `${weight} ${size}px ${fontFamily}`
     context.fillStyle = color
-    context.fillText(content, x, y)
+    context.fillText(String(content ?? ''), x, y)
   }
-  const wrapped = (content, x, y, size, maxWidth, color) => {
-    context.font = `900 ${size}px Inter, "Helvetica Neue", system-ui, sans-serif`
+  const wrapped = (content, x, y, size, maxWidth, color, maxLines = 4) => {
+    context.font = `900 ${size}px ${fontFamily}`
+    const lines = []
     let line = ''
-    for (const word of content.split(' ')) {
+    for (const word of String(content ?? '').split(/\s+/)) {
       if (line && context.measureText(`${line} ${word}`).width > maxWidth) {
-        text(line, x, y, size, color)
-        y += size * 1.02
+        lines.push(line)
         line = word
       } else line = line ? `${line} ${word}` : word
     }
-    text(line, x, y, size, color)
-    return y
+    lines.push(line)
+    lines.slice(0, maxLines).forEach((content, index) => text(content, x, y + index * size * 1.04, size, color))
+    return y + (Math.min(lines.length, maxLines) - 1) * size * 1.04
   }
+  return { text, wrapped }
+}
+const headlineFacts = rawStats
+  ? [
+      ['Prompts', full(rawStats.prompts)],
+      ['Tokens', number(rawData.usage?.totalTokens) ? compactFormat.format(rawData.usage.totalTokens) : `${compactFormat.format(number(rawStats.words))} words`],
+      ['Longest streak', `${full(rawStats.longestStreak)} days`],
+      ['Prime time', hourLabel(rawStats.peakHour)],
+      ['Typos', full(rawStats.typoCount)],
+      ['Swears', full(rawStats.swears)],
+    ]
+  : []
 
+const drawCard = () => {
+  const context = document.getElementById('card').getContext('2d')
+  const { text, wrapped } = painter(context)
+  paintBackground(context, 1080, 1920)
   text('AI WRAPPED', 80, 150, 44)
   text(String(year), 70, 380, 250, '#c8f04b')
   text('MY AI PERSONALITY', 80, 500, 34, 'rgba(255,255,255,.8)', 800)
-  let cursor = wrapped(archetype.name, 80, 600, 92, 920, '#fff') + 110
+  const nameSize = String(rawArchetype.name).length > 22 ? 72 : 92
+  let cursor = wrapped(rawArchetype.name, 80, 600, nameSize, 920, '#fff', 2) + 110
 
-  const tiles = [
-    ['Prompts', full(history.prompts)],
-    ['Tokens', usage?.totalTokens ? compactFormat.format(usage.totalTokens) : compactFormat.format(history.words) + ' words'],
-    ['Longest streak', `${history.longestStreak} days`],
-    ['Prime time', hourLabel(history.peakHour)],
-    ['Typos', full(history.typoCount)],
-    ['Swears', full(history.swears)],
-  ]
-  tiles.forEach(([label, value], index) => {
-    const x = 80 + (index % 2) * 480
-    const y = cursor + Math.floor(index / 2) * 190
-    text(label.toUpperCase(), x, y, 30, 'rgba(255,255,255,.8)', 800)
-    text(value, x, y + 92, 88, '#fff')
-  })
-  cursor += 3 * 190 + 40
-
-  text('TOP PROJECTS', 80, cursor, 30, 'rgba(255,255,255,.8)', 800)
-  history.topProjects.slice(0, 4).forEach((project, index) => {
-    text(`${index + 1}`, 80, cursor + 80 + index * 76, 54, '#c8f04b')
-    text(projectLabel(project.name).slice(0, 26), 140, cursor + 80 + index * 76, 54)
-  })
-  text('npx claudewrapped', 80, 1850, 40, 'rgba(255,255,255,.9)', 800)
+  if (rawStats) {
+    headlineFacts.forEach(([label, value], index) => {
+      const x = 80 + (index % 2) * 480
+      const y = cursor + Math.floor(index / 2) * 190
+      text(label.toUpperCase(), x, y, 30, 'rgba(255,255,255,.8)', 800)
+      text(value, x, y + 92, 88)
+    })
+    cursor += 3 * 190 + 40
+    text('TOP PROJECTS', 80, cursor, 30, 'rgba(255,255,255,.8)', 800)
+    list(rawStats.topProjects).slice(0, 4).forEach((project, index) => {
+      text(index + 1, 80, cursor + 80 + index * 76, 54, '#c8f04b')
+      text(projectLabel(String(project.name)).slice(0, 26), 140, cursor + 80 + index * 76, 54)
+    })
+  } else {
+    cursor = wrapped(rawArchetype.tagline, 80, cursor - 30, 46, 920, 'rgba(255,255,255,.92)', 4) + 120
+    const rows = [
+      ['GENRE', rawMainVoice.genre],
+      ['AWARD', rawMainVoice.award?.title],
+      ['RATED BY MY AI', rawMainVoice.review ? `${number(rawMainVoice.review.stars)} / 5 stars` : ''],
+    ].filter(([, value]) => value)
+    for (const [label, value] of rows) {
+      text(label, 80, cursor, 30, 'rgba(255,255,255,.8)', 800)
+      cursor = wrapped(value, 80, cursor + 70, 60, 920, '#fff', 2) + 110
+    }
+    text('TOP TOPICS', 80, cursor, 30, 'rgba(255,255,255,.8)', 800)
+    list(rawMainVoice.topics).slice(0, 3).forEach((topic, index) => {
+      text(index + 1, 80, cursor + 76 + index * 70, 48, '#c8f04b')
+      text(String(topic.name).slice(0, 30), 140, cursor + 76 + index * 70, 48)
+    })
+  }
+  text(hostLabel, 80, 1850, 40, 'rgba(255,255,255,.9)', 800)
 }
-drawSummary()
-document.fonts?.ready.then(drawSummary)
+
+// Landscape card for link previews, uploaded by the owner's browser.
+const drawPreview = () => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 })
+  const context = canvas.getContext('2d')
+  const { text, wrapped } = painter(context)
+  paintBackground(context, 1200, 630)
+  text(`AI WRAPPED ${year}`, 70, 110, 36)
+  text('MY AI PERSONALITY', 70, 200, 26, 'rgba(255,255,255,.8)', 800)
+  const bottom = wrapped(rawArchetype.name, 70, 300, 100, 1000, '#c8f04b', 2)
+  const factLine = rawStats
+    ? headlineFacts.filter((_, index) => [0, 1, 4].includes(index)).map(([label, value]) => `${value} ${label.toLowerCase()}`).join('  ·  ')
+    : rawMainVoice.genre
+  wrapped(factLine, 70, bottom + 90, 40, 1060, '#fff', 2)
+  text(hostLabel, 70, 580, 30, 'rgba(255,255,255,.9)', 800)
+  return canvas
+}
+
+drawCard()
+document.fonts?.ready.then(drawCard)
 document.getElementById('save').addEventListener('click', () =>
-  canvas.toBlob((blob) => {
+  document.getElementById('card').toBlob((blob) => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `ai-wrapped-${year}.png`
     link.click()
   }),
 )
+
+if (served) {
+  const shareUrl = `${rawData.served.origin}/w/${rawData.served.id}`
+  const copyButton = document.getElementById('copy')
+  copyButton.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(shareUrl)
+    copyButton.textContent = 'Copied!'
+  })
+  const uploadPreview = async () => {
+    const token = localStorage.getItem('aiwrapped-token')
+    if (!token) return
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+    const ownId = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+    if (ownId !== rawData.served.id) return
+    drawPreview().toBlob((blob) => fetch(`/api/card/${token}`, { method: 'PUT', body: blob }), 'image/jpeg', 0.86)
+  }
+  uploadPreview().catch(() => {})
+}
 
 show((Number(location.hash.slice(1)) || 1) - 1)
 </script>

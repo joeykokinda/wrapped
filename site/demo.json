@@ -1,0 +1,61 @@
+{
+  "year": 2026,
+  "cli": {
+    "year": 2026,
+    "history": {
+      "prompts": 6204, "words": 188430, "activeDays": 213,
+      "sources": [{ "name": "Claude Code", "count": 4410 }, { "name": "Codex", "count": 1502 }, { "name": "Grok", "count": 292 }],
+      "longestStreak": 27,
+      "busiestDay": { "date": "2026-03-14", "count": 241 },
+      "hours": [61, 44, 30, 12, 4, 2, 3, 20, 88, 190, 260, 310, 280, 300, 340, 372, 330, 250, 210, 280, 350, 410, 300, 140],
+      "peakHour": 21,
+      "latestNight": { "timestamp": 1773476040000 },
+      "projectCount": 41,
+      "topProjects": [{ "name": "invoice-thing", "count": 1320 }, { "name": "~", "count": 870 }, { "name": "portfolio-v7", "count": 655 }, { "name": "dog-tinder", "count": 402 }, { "name": "todo-app-final-FINAL", "count": 288 }],
+      "ghosted": { "name": "learn-rust", "count": 9, "hours": 2 },
+      "comeback": { "name": "portfolio-v7", "days": 143 },
+      "openers": [{ "name": "ok so", "count": 412 }, { "name": "can you", "count": 301 }, { "name": "why is", "count": 188 }, { "name": "wait no", "count": 120 }],
+      "repeated": [{ "name": "continue", "count": 96 }, { "name": "yes", "count": 71 }, { "name": "undo that", "count": 34 }],
+      "typoCount": 2481,
+      "topTypos": [{ "name": "teh", "count": 611 }, { "name": "adn", "count": 240 }, { "name": "jsut", "count": 198 }, { "name": "waht", "count": 131 }, { "name": "shoudl", "count": 97 }],
+      "polite": 212, "swears": 388, "shouted": 19, "stillBroken": 64
+    },
+    "usage": { "totalTokens": 3900000000, "models": [{ "name": "claude-opus-5-5", "count": 2800000000 }], "longestSessionHours": 31 },
+    "transcripts": {
+      "since": "2026-11-02T10:00:00.000Z", "toolCalls": 18240,
+      "commands": [{ "name": "git", "count": 2210 }], "editedFiles": [{ "name": "utils.ts", "count": 73 }],
+      "interrupts": 141, "linesAdded": 48210, "linesRemoved": 9120
+    },
+    "ai": {
+      "archetype": { "name": "The Deadline Negotiator", "tagline": "Starts every project at 9pm the night before and somehow bills for it.", "traits": ["ships at 11:59", "utils.ts enjoyer", "one more refactor"] },
+      "topics": [
+        { "name": "Fixing what worked yesterday", "percent": 34, "quip": "It was fine until you touched it" },
+        { "name": "Side projects with no users", "percent": 24, "quip": "dog-tinder deserved better" },
+        { "name": "Invoices and regret", "percent": 18, "quip": "Net-30 is a state of mind" },
+        { "name": "CSS that should be simple", "percent": 14, "quip": "Centering a div, year nine" },
+        { "name": "Is this a good idea?", "percent": 10, "quip": "It was not, you built it anyway" }
+      ],
+      "weirdest": { "prompt": "pretend the last 40 minutes didn't happen and we never touched the database", "comment": "The agent has agreed to say nothing. The database has not." },
+      "genre": "Sunday Night Panic-core",
+      "review": { "stars": 3.5, "text": "Asks for brutal honesty, then argues with it for six messages." },
+      "translations": [
+        { "says": "quick question", "means": "Clear your afternoon." },
+        { "says": "make it pop", "means": "I do not know what I want, but this is not it." },
+        { "says": "it worked before", "means": "I changed four things and remember none of them." }
+      ],
+      "award": { "title": "Most Likely To Rewrite It Instead Of Reading It", "reason": "Seven portfolio versions, zero of them deployed." },
+      "prediction": "You will start learn-rust again in January, reach chapter 4, and open a new repo called learn-go.",
+      "roasts": {
+        "prompts": "6,204 prompts, and at least 64 of them were just 'it still doesn't work' with extra letters.",
+        "clock": "Peak hour 9pm: you do your best work when it is officially tomorrow's problem.",
+        "projects": "41 projects, and the second most active one is your home directory.",
+        "typos": "'teh' 611 times. At this point autocorrect has filed a restraining order.",
+        "manners": "388 swears to 212 pleases. Borderline civil. The robots have noted it.",
+        "tools": "73 edits to utils.ts. That file is not a utility anymore, it is a hostage."
+      }
+    }
+  },
+  "chat": {
+    "ChatGPT": { "platform": "ChatGPT", "archetype": { "name": "The 2am Life Planner", "tagline": "Asks for a five-year plan every time dinner gets cancelled." }, "review": { "stars": 4, "text": "Says 'last question' and then asks eleven more. I respect the stamina." } }
+  }
+}

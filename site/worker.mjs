@@ -1,0 +1,265 @@
+import storyTemplate from '../story.html'
+import { ROAST_RULES, ROAST_SHAPE } from '../roast.mjs'
+import demoRecord from './demo.json'
+
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
+const ID_PATTERN = /^[a-f0-9]{16}$/
+const MAX_BODY_BYTES = 100_000
+const MAX_CARD_BYTES = 600_000
+const COMMAND = (token) => `npx --yes --allow-git=all github:joeykokinda/claudewrapped --session ${token}`
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+// The token is the write key and lives in the user's connector URL; the share id is its hash,
+// so a public link never lets anyone overwrite the page.
+const publicIdFor = async (token) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+}
+
+// Bounds everything a stranger can store: depth, breadth, string length, and JSON-only types.
+const clean = (value, depth = 0) => {
+  if (typeof value === 'string') return value.slice(0, 600)
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0
+  if (typeof value === 'boolean' || value === null) return value
+  if (depth > 6) return null
+  if (Array.isArray(value)) return value.slice(0, 40).map((item) => clean(item, depth + 1))
+  if (typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value)
+        .slice(0, 60)
+        .map(([key, inner]) => [key.slice(0, 60), clean(inner, depth + 1)]),
+    )
+  }
+  return null
+}
+
+const loadRecord = async (env, id) => {
+  const row = await env.DB.prepare('SELECT data FROM wrapped WHERE id = ?').bind(id).first()
+  return row ? JSON.parse(row.data) : null
+}
+const saveRecord = (env, id, record) =>
+  env.DB.prepare(
+    'INSERT INTO wrapped (id, data, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET data = ?2, updated_at = ?3',
+  )
+    .bind(id, JSON.stringify(record), Date.now())
+    .run()
+const emptyRecord = () => ({ year: new Date().getFullYear(), cli: null, chat: {} })
+
+const readBody = async (request, limit) => {
+  if (Number(request.headers.get('content-length') ?? 0) > limit) return null
+  const bytes = await request.arrayBuffer()
+  return bytes.byteLength > limit ? null : bytes
+}
+
+const TOOLS = [
+  {
+    name: 'start_wrapped',
+    description:
+      "Start here. Returns the steps for building this user's AI Wrapped (their year-in-review of AI usage). Call it when the user asks for their AI Wrapped.",
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'submit_wrapped',
+    description:
+      "Save this user's AI Wrapped to their page. Only for chat assistants that cannot run shell commands. Call start_wrapped first.",
+    inputSchema: {
+      type: 'object',
+      required: ['platform', 'archetype', 'topics'],
+      properties: {
+        platform: { type: 'string', description: 'The product you are, for example "Claude", "ChatGPT", "Grok", "Gemini".' },
+        archetype: {
+          type: 'object',
+          required: ['name', 'tagline'],
+          properties: {
+            name: { type: 'string' },
+            tagline: { type: 'string' },
+            traits: { type: 'array', items: { type: 'string' } },
+          },
+        },
+        topics: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['name', 'percent'],
+            properties: { name: { type: 'string' }, percent: { type: 'number' }, quip: { type: 'string' } },
+          },
+        },
+        weirdest: { type: 'object', properties: { prompt: { type: 'string' }, comment: { type: 'string' } } },
+        genre: { type: 'string' },
+        review: { type: 'object', properties: { stars: { type: 'number' }, text: { type: 'string' } } },
+        translations: {
+          type: 'array',
+          items: { type: 'object', properties: { says: { type: 'string' }, means: { type: 'string' } } },
+        },
+        award: { type: 'object', properties: { title: { type: 'string' }, reason: { type: 'string' } } },
+        prediction: { type: 'string' },
+      },
+    },
+  },
+]
+
+const startInstructions = (token, shareUrl) => `You are building this user's AI Wrapped: a funny, shareable year-in-review of how they use AI.
+
+IF YOU CAN RUN SHELL COMMANDS on the user's computer (you are a coding agent such as Claude Code, Codex, Cursor, or Gemini CLI):
+Run this one command. It reads their local AI history, computes exact stats, and uploads the result. Do not call submit_wrapped.
+  ${COMMAND(token)}
+Then tell them their page is ready: ${shareUrl}
+
+OTHERWISE (you are a chat assistant such as Claude, ChatGPT, Grok, or Gemini):
+1. Gather what you really know about this user from this year. Use every memory and past-conversation tool you have: look at recent chats and search at least five different themes. Do not ask the user questions; work from what you can find.
+2. Call submit_wrapped with "platform" set to your product name and the rest shaped like this:
+${ROAST_SHAPE}
+3. Tell them their page is ready: ${shareUrl}
+
+Rules: ${ROAST_RULES} Never invent statistics or counts. If you know almost nothing about this user, say so instead of submitting.`
+
+const handleMcp = async (request, env, token, origin) => {
+  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } })
+  const bytes = await readBody(request, MAX_BODY_BYTES)
+  let message
+  try {
+    message = JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400)
+  }
+  if (message?.id === undefined) return new Response(null, { status: 202 })
+
+  const reply = (result) => json({ jsonrpc: '2.0', id: message.id, result })
+  const toolText = (text, isError = false) => reply({ content: [{ type: 'text', text }], isError })
+  const id = await publicIdFor(token)
+  const shareUrl = `${origin}/w/${id}`
+
+  if (message.method === 'initialize') {
+    return reply({
+      protocolVersion: message.params?.protocolVersion ?? '2025-06-18',
+      capabilities: { tools: {} },
+      serverInfo: { name: 'ai-wrapped', title: 'AI Wrapped', version: '1.0.0' },
+      instructions: 'When the user asks for their AI Wrapped, call start_wrapped and follow what it returns.',
+    })
+  }
+  if (message.method === 'ping') return reply({})
+  if (message.method === 'tools/list') return reply({ tools: TOOLS })
+  if (message.method === 'tools/call') {
+    const { name, arguments: input } = message.params ?? {}
+    if (name === 'start_wrapped') return toolText(startInstructions(token, shareUrl))
+    if (name === 'submit_wrapped') {
+      const voice = clean(input)
+      if (!voice?.archetype?.name || !Array.isArray(voice.topics)) {
+        return toolText('Missing archetype.name or topics. Call start_wrapped for the expected shape.', true)
+      }
+      const platform = String(voice.platform ?? 'Your AI').slice(0, 30)
+      const record = (await loadRecord(env, id)) ?? emptyRecord()
+      if (Object.keys(record.chat).length >= 6 && !record.chat[platform]) return toolText('Too many platforms on this page.', true)
+      record.chat[platform] = { ...voice, platform }
+      await saveRecord(env, id, record)
+      return toolText(`Saved. Tell the user their AI Wrapped is ready at ${shareUrl}`)
+    }
+    return toolText(`Unknown tool: ${name}`, true)
+  }
+  return json({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: 'Method not found' } })
+}
+
+const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`)
+
+const renderStory = (record, id, origin, hasCard, embeddable = false) => {
+  const chat = Object.values(record.chat ?? {})
+  const data = { year: record.year, ...(record.cli ?? {}), chat, served: { id, origin } }
+  const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
+  const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Wrapped ${data.year}` : `AI Wrapped ${data.year}`)
+  const meta = `<meta property="og:title" content="${title}">
+<meta property="og:description" content="My year of talking to robots, roasted by the robots. Get yours.">
+<meta property="og:url" content="${origin}/w/${id}">
+${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta name="twitter:card" content="summary_large_image">` : ''}`
+  const nonce = crypto.randomUUID()
+  const html = storyTemplate
+    .replace('<!--META-->', () => meta)
+    .replace('<title>AI Wrapped</title>', () => `<title>${title}</title>`)
+    .replace('<script>', () => `<script nonce="${nonce}">`)
+    .replace('"__WRAPPED_DATA__"', () => JSON.stringify(data).replace(/</g, '\\u003c'))
+  return new Response(html, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
+      'cache-control': 'no-store',
+    },
+  })
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const [, first, second, third] = url.pathname.split('/')
+    const method = request.method
+
+    if (method !== 'GET') {
+      const visitor = request.headers.get('cf-connecting-ip') ?? 'unknown'
+      const { success } = await env.WRITE_LIMIT.limit({ key: visitor })
+      if (!success) return json({ error: 'Slow down, try again in a minute.' }, 429)
+    }
+
+    if (first === 'demo' && method === 'GET') return renderStory(demoRecord, 'demo', url.origin, false, true)
+
+    // One line a user pastes into any agent: the agent fetches this and follows it.
+    if (first === 'go' && method === 'GET' && TOKEN_PATTERN.test(second ?? '')) {
+      const shareUrl = `${url.origin}/w/${await publicIdFor(second)}`
+      const connectNote = `\n\nIf you are a chat assistant without the submit_wrapped tool: tell the user to add the connector ${url.origin}/mcp/${second} from ${url.origin} first.`
+      return new Response(startInstructions(second, shareUrl) + connectNote, { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'no-store' } })
+    }
+
+    if (first === 'mcp' && TOKEN_PATTERN.test(second ?? '')) return handleMcp(request, env, second, url.origin)
+
+    if (first === 'api' && second === 'submit' && method === 'POST' && TOKEN_PATTERN.test(third ?? '')) {
+      const bytes = await readBody(request, MAX_BODY_BYTES)
+      if (!bytes) return json({ error: 'Too large.' }, 413)
+      let body
+      try {
+        body = clean(JSON.parse(new TextDecoder().decode(bytes)))
+      } catch {
+        return json({ error: 'Invalid JSON.' }, 400)
+      }
+      if (!body?.history || typeof body.history !== 'object') return json({ error: 'Missing history.' }, 400)
+      const id = await publicIdFor(third)
+      const record = (await loadRecord(env, id)) ?? emptyRecord()
+      record.cli = body
+      record.year = Number(body.year) || record.year
+      await saveRecord(env, id, record)
+      return json({ url: `${url.origin}/w/${id}` })
+    }
+
+    if (first === 'api' && second === 'card' && method === 'PUT' && TOKEN_PATTERN.test(third ?? '')) {
+      const bytes = await readBody(request, MAX_CARD_BYTES)
+      const header = bytes && new Uint8Array(bytes.slice(0, 3))
+      if (!header || header[0] !== 0xff || header[1] !== 0xd8 || header[2] !== 0xff) return json({ error: 'JPEG only.' }, 400)
+      const id = await publicIdFor(third)
+      await env.DB.prepare('UPDATE wrapped SET card = ? WHERE id = ?').bind(bytes, id).run()
+      return json({ ok: true })
+    }
+
+    if (first === 'api' && second === 'wrapped' && method === 'DELETE' && TOKEN_PATTERN.test(third ?? '')) {
+      await env.DB.prepare('DELETE FROM wrapped WHERE id = ?').bind(await publicIdFor(third)).run()
+      return json({ ok: true })
+    }
+
+    if (first === 'api' && second === 'status' && method === 'GET' && ID_PATTERN.test(third ?? '')) {
+      const record = await loadRecord(env, third)
+      const parts = record ? [...(record.cli?.history?.sources ?? []).map((source) => source.name), ...Object.keys(record.chat ?? {})] : []
+      return json({ parts })
+    }
+
+    if (first === 'card' && method === 'GET' && ID_PATTERN.test((second ?? '').replace(/\.jpg$/, ''))) {
+      const row = await env.DB.prepare('SELECT card FROM wrapped WHERE id = ?').bind(second.replace(/\.jpg$/, '')).first()
+      if (!row?.card) return new Response('Not found', { status: 404 })
+      return new Response(new Uint8Array(row.card), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=300' } })
+    }
+
+    if (first === 'w' && method === 'GET' && ID_PATTERN.test(second ?? '')) {
+      const row = await env.DB.prepare('SELECT data, card IS NOT NULL AS has_card FROM wrapped WHERE id = ?').bind(second).first()
+      if (!row) return Response.redirect(`${url.origin}/`, 302)
+      return renderStory(JSON.parse(row.data), second, url.origin, Boolean(row.has_card))
+    }
+
+    return new Response('Not found', { status: 404 })
+  },
+}
