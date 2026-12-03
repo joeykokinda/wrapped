@@ -117,6 +117,7 @@ const TOOLS = [
       additionalProperties: true,
       properties: {
         platform: { type: 'string', description: 'The product you are, for example "Claude", "ChatGPT", "Grok", "Gemini".' },
+        name: { type: 'string', description: 'The first name or nickname this user goes by with you, if you know it. Never an email or a full legal name.' },
         archetype: {
           type: 'object',
           required: ['name', 'tagline'],
@@ -148,7 +149,8 @@ const startInstructions = (shareUrl) => `You are building this user's AI Recap: 
 1. Gather what you really know about this user from this year. Use every memory and past-conversation tool you have: look at recent chats and search at least five different themes. Do not ask the user questions; work from what you can find.
 2. Call submit_wrapped with "platform" set to your product name and the rest shaped like this:
 ${ROAST_SHAPE}
-3. Tell them their page is ready: ${shareUrl}
+3. Also pass "name": the first name or nickname this user goes by with you, if you know it.
+4. Tell them their page is ready: ${shareUrl}
 
 Rules: ${ROAST_RULES} Never invent statistics or counts. If you know almost nothing about this user, say so instead of submitting.`
 
@@ -193,6 +195,7 @@ const handleMcp = async (request, env, token, origin) => {
       const record = (await loadRecord(env, id)) ?? emptyRecord()
       if (Object.keys(record.chat).length >= 6 && !record.chat[platform]) return toolText('Too many platforms on this page.', true)
       record.chat[platform] = { ...voice, platform }
+      if (voice.name) record.profile = { name: String(voice.name).slice(0, 24) }
       await saveRecord(env, id, record)
       return toolText(`Saved. Tell the user their AI Recap is ready at ${shareUrl}`)
     }
@@ -206,7 +209,8 @@ const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (character)
 const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
   const history = mergeStats(record.cli?.history, record.uploads?.history)
-  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
+  const profile = record.cli?.profile?.name ? record.cli.profile : { ...record.cli?.profile, ...record.profile }
+  const data = { year: record.year, ...(record.cli ?? {}), profile, history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name ?? data.fallback?.name
   const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
@@ -246,7 +250,7 @@ export default {
     if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
       await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
-# AI Recap: reads the AI history on this machine, uploads totals and your GitHub name, never your prompts, then opens your recap.
+# AI Recap: reads the AI history on this machine, uploads totals and your account display name, never your prompts, then opens your recap.
 node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
 # No npm involved: the CLI has no dependencies, so it is unpacked and run as is.
 directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Recap could not download itself, try again."; exit 1; }

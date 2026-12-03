@@ -29,7 +29,7 @@ assert.match(instructions, new RegExp(`/w/${id}`))
 // A connector must never hand an AI a shell command.
 assert.doesNotMatch(instructions, /npx|curl|shell/i)
 // Either roast shape must save: only the archetype is required.
-const saved = await mcp('tools/call', { name: 'submit_wrapped', arguments: { platform: 'Claude', archetype: { name: 'The Tester', tagline: 'x' }, charges: ['a'] } })
+const saved = await mcp('tools/call', { name: 'submit_wrapped', arguments: { platform: 'Claude', name: 'Testy McTest', archetype: { name: 'The Tester', tagline: 'x' }, charges: ['a'] } })
 assert.equal(saved.isError, false)
 
 const forged = await fetch(`${site}/api/submit/${token}`, { method: 'POST', body: JSON.stringify({ year: 2026, history: { prompts: 99999, activeDays: 365 } }) })
@@ -38,7 +38,9 @@ const upload = await fetch(`${site}/api/submit/${token}`, { method: 'POST', body
 assert.equal((await upload.json()).url, `${site}/w/${id}`)
 assert.equal((await fetch(`${site}/api/card/${token}`, { method: 'PUT', body: new Uint8Array([0xff, 0xd8, 0xff, 1, 2]) })).status, 200)
 assert.equal((await (await fetch(`${site}/card/${id}.jpg`)).arrayBuffer()).byteLength, 5)
-assert.match(await (await fetch(`${site}/w/${id}`)).text(), /The Tester/)
+const page = await (await fetch(`${site}/w/${id}`)).text()
+assert.match(page, /The Tester/)
+assert.match(page, /"profile":\{"name":"Testy McTest"\}/)
 assert.deepEqual((await (await fetch(`${site}/api/status/${id}`)).json()).parts.sort(), ['Claude', 'Claude Code'])
 
 const database = new DatabaseSync(databasePath)

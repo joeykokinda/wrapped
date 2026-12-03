@@ -266,6 +266,8 @@ addSlide('navy', sheet('folder', `
   <h2 style="font-size:19cqw">We kept the receipts.</h2>
   <div class="logos" style="--size:10cqw">${platforms.map(logo).join('')}</div>
   ${item('Subject', profileHandle ? `@${profileHandle}` : data.profile?.name || 'You')}
+  ${item('Plan', data.profile?.plan)}
+  ${item('On file since', data.profile?.since)}
   ${stats ? item('Evidence', `${full(stats.prompts)} prompts`) : ''}
   <p class="stamp corner">Confidential</p>`, -2) + `<p class="kicker r" style="text-align:center">Tap to open</p>`)
 

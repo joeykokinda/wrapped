@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir, platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { execFileSync, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { archetypeFor, historyStats, increment, top, verdicts } from './stats.mjs'
 import { cacheUsage, readPrompts, transcriptStats } from './local.mjs'
@@ -116,16 +116,16 @@ if (!args.includes('--no-ai')) {
 }
 
 const { sample, ...historyForPage } = history
-const quietly = (command, commandArguments) => {
-  try {
-    return execFileSync(command, commandArguments, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000 }).trim()
-  } catch {
-    return ''
-  }
+// Who the card is for: the name on their AI account, from the login file each CLI keeps on this machine. Never the email.
+const readJson = (path) => (existsSync(path) ? parseLine(readFileSync(path, 'utf8')) : null)
+const account = readJson(join(process.env.CLAUDE_CONFIG_DIR ?? homedir(), '.claude.json'))?.oauthAccount ?? {}
+const codexIdentity = parseLine(Buffer.from(readJson(join(homedir(), '.codex', 'auth.json'))?.tokens?.id_token?.split('.')[1] ?? '', 'base64url').toString()) ?? {}
+const planName = { claude_max: 'Claude Max', claude_pro: 'Claude Pro', claude_team: 'Claude Team', claude_enterprise: 'Claude Enterprise' }[account.organizationType]
+const profile = {
+  name: account.displayName || account.fullName || codexIdentity.name || '',
+  plan: planName ? [planName, String(account.organizationRateLimitTier ?? '').match(/\d+x/)?.[0]].filter(Boolean).join(' ') : '',
+  since: String(account.accountCreatedAt ?? '').slice(0, 4),
 }
-// Who the card is for: GitHub login and avatar when the gh CLI is signed in, otherwise just the git name.
-const [handle, avatar] = quietly('gh', ['api', 'user', '--jq', '.login + " " + .avatar_url']).split(' ')
-const profile = { name: quietly('git', ['config', '--global', 'user.name']), handle, avatar }
 const data = { year, profile, history: historyForPage, usage, transcripts, ai, fallback: archetypeFor(history), verdicts: verdicts(history) }
 const openInBrowser = (target) => {
   if (args.includes('--no-open')) return
