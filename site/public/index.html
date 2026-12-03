@@ -163,7 +163,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <label class="drop" id="drop"><input type="file" id="file" multiple hidden accept=".zip,.json,.html"><strong>Drop your chat export here</strong><span>or click to choose files. ChatGPT, Claude, Grok or Gemini, several at once is fine.</span></label>
         <p id="drop-note" class="drop-note"></p>
         <details class="howto"><summary>How do I get my export?</summary><p><b>ChatGPT:</b> Settings → Data controls → Export data. <b>Claude:</b> Settings → Privacy → Export data. <b>Grok:</b> Settings → Data Controls → Download account data. <b>Gemini:</b> takeout.google.com → My Activity → Gemini Apps, format JSON.</p></details>
-        <p>It's read inside your browser. Only the totals are uploaded.</p>
+        <p>It's read inside your browser. Only totals and your most common opening words are uploaded.</p>
       </div>
       <div class="wait" aria-live="polite"><span class="dot"></span><span id="status">Waiting for your AI. Keep this tab open.</span><a class="play" id="play">Play my recap →</a></div>
     </div>
@@ -186,7 +186,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
       <ul>
         <li>Totals, like prompt counts, tokens and streaks</li>
         <li>The jokes and review your AI writes about you</li>
-        <li>Your top project folder names</li>
+        <li>Your top project folder names and your most common opening words</li>
         <li>The display name, plan and sign-up year on your AI account, never the email</li>
         <li>Your share card image</li>
         <li>Basic visit info: country, browser, which AI connected</li>
@@ -217,7 +217,7 @@ const randomToken = () =>
   [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[byte % 62]).join('')
 const publicIdFor = async (token) => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 32)
 }
 
 let token = localStorage.getItem('aiwrapped-token')
@@ -226,7 +226,7 @@ const connectorUrl = `${location.origin}/mcp/${token}`
 
 document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`
 document.getElementById('agentprompt').textContent =
-  `Make my AI Recap. Run this command, it reads the AI coding history on this machine and uploads totals and my account display name for the card, never my prompts or code: curl -fsSL ${location.origin}/go/${token} | sh -s -- --no-open  (on Windows: npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token} --no-open) When it finishes, give me the link it prints.`
+  `Make my AI Recap. Run this command, it reads the AI coding history on this machine and uploads totals, project names and my account display name for the card, never my full prompts or code: curl -fsSL ${location.origin}/go/${token} | sh -s -- --no-open  (on Windows: npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token} --no-open) When it finishes, give me the link it prints.`
 document.getElementById('command').textContent = `npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('go-link').href = `/go/${token}`
@@ -326,11 +326,13 @@ const addExports = async (files) => {
     note.textContent = `No ${year} messages found in that export.`
     return
   }
-  // Verbatim text never leaves the browser: only counts and short repeated phrases are sent.
+  // Verbatim text never leaves the browser: only counts and the most common opening words are sent.
   const { sample, ...history } = historyStats(thisYear, '')
   delete history.latestNight?.text
   delete history.busiestDay?.samples
   delete history.firstPrompt?.text
+  delete history.repeated
+  delete history.slashCommands
   const response = await fetch(`/api/submit/${localStorage.getItem('aiwrapped-token')}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

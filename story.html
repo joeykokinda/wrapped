@@ -235,6 +235,9 @@ const hourLabel = (hour) => `${number(hour) % 12 || 12} ${number(hour) < 12 ? 'A
 const shortDay = (date) => new Date(date).toLocaleDateString('en', { month: 'short', day: 'numeric' })
 const projectLabel = (name) => (name === '~' ? '~ (home)' : name)
 const list = (value) => (Array.isArray(value) ? value : [])
+// Lists of records from strangers or an AI: anything that is not an object is dropped so one bad item cannot blank the page.
+const megaClass = (name) => (String(name).length > 16 || String(name).split(/[\s-]/).some((word) => word.length > 8) ? ' long' : '')
+const rows = (value) => list(value).filter((item) => item && typeof item === 'object')
 const logo = (name) => `<span class="logo">${logoImages[name] ? `<img src="${logoImages[name]}" alt="${name}">` : String(name ?? '?')[0]}</span>`
 const tiles = (items) => `<div class="tiles r">${items.filter(([value]) => value).map(([value, label]) => `<div><strong data-fit>${value}</strong><span>${label}</span></div>`).join('')}</div>`
 const chips = (items) => `<div class="chips r">${items.map((item) => `<span>${item.name} <small>×${full(item.count)}</small></span>`).join('')}</div>`
@@ -244,7 +247,7 @@ const starRow = (stars) => {
 }
 
 const fallbackArchetype = data.fallback ?? { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.' }
-const pickVoices = (source) => [...(source.ai ? [{ platform: source.history?.sources?.[0]?.name ?? 'Claude Code', ...source.ai }] : []), ...list(source.chat)]
+const pickVoices = (source) => [...(source.ai ? [{ platform: source.history?.sources?.[0]?.name ?? 'Claude Code', ...source.ai }] : []), ...rows(source.chat)]
 const voices = pickVoices(data)
 const mainVoice = voices[0] ?? {}
 const archetype = mainVoice.archetype ?? fallbackArchetype
@@ -252,8 +255,8 @@ const rawArchetype = pickVoices(rawData)[0]?.archetype ?? rawData.fallback ?? fa
 const rawProfile = rawData.profile ?? {}
 const profileHandle = /^[A-Za-z0-9-]{1,39}$/.test(rawProfile.handle ?? '') ? rawProfile.handle : ''
 const profileAvatar = /^https:\/\/avatars\.githubusercontent\.com\/u\/\d+(\?[\w=&]*)?$/.test(rawProfile.avatar ?? '') ? Object.assign(new Image(), { crossOrigin: 'anonymous', src: rawProfile.avatar }) : null
-const sources = list(stats?.sources)
-const platforms = [...new Set([...sources.map((source) => source.name), ...list(data.chat).map((voice) => voice.platform)])].filter(Boolean)
+const sources = rows(stats?.sources)
+const platforms = [...new Set([...sources.map((source) => source.name), ...rows(data.chat).map((voice) => voice.platform)])].filter(Boolean)
 const award = typeof mainVoice.award === 'string' ? mainVoice.award : mainVoice.award?.title
 
 const slides = []
@@ -274,7 +277,7 @@ addSlide('navy', sheet('folder', `
 if (stats) {
   const promptTotal = sources.reduce((total, source) => total + number(source.count), 0) || 1
   const share = (count) => Math.max(1, Math.round((number(count) / promptTotal) * 100))
-  const opener = list(stats.openers)[0]
+  const opener = rows(stats.openers)[0]
 
   addSlide('blue', sheet('receipt mid', `
     <h2>Prompt-Mart</h2>
@@ -335,16 +338,16 @@ if (stats) {
     ${item('Active days', full(stats.activeDays))}
     ${stats.busiestDay ? item(`Worst day, ${shortDay(stats.busiestDay.date + 'T12:00')}`, `${full(stats.busiestDay.count)} prompts`) : ''}`, -1.5))
 
-  const projects = list(stats.topProjects)
+  const projects = rows(stats.topProjects)
   addSlide('wood', sheet('', `
     <p class="fine">${full(stats.projectCount)} projects · the leaderboard</p>
-    <p class="mega${String(projects[0]?.name).length > 12 ? ' long' : ''}">${projectLabel(projects[0]?.name)}</p>
+    <p class="mega${megaClass(projects[0]?.name)}">${projectLabel(projects[0]?.name)}</p>
     <p class="fine">#1 with ${full(projects[0]?.count)} prompts</p>
     <div class="rows">${projects.slice(1, 5).map((project, index) => `<div class="row"><span class="place">${index + 2}</span><span class="name">${projectLabel(project.name)}</span><b>${full(project.count)}</b></div>`).join('')}</div>
     ${stats.ghosted ? item(`🪦 R.I.P. ${stats.ghosted.name}`, `${full(stats.ghosted.count)} prompts`) : ''}`, 1.5),
     projects.length > 0)
 
-  const typos = list(stats.topTypos)
+  const typos = rows(stats.topTypos)
   addSlide('wood', sheet('lined', `
     <h2 style="font-size:8.6cqw;padding-right:20cqw">Spelling test</h2>
     <p class="grade">${verdicts?.grades?.spelling ?? 'F'}</p>
@@ -353,7 +356,7 @@ if (stats) {
     ${typos.slice(0, 5).map((typo) => `<div class="spell"><s class="hand">${typo.name}</s><b class="hand red">×${full(typo.count)}</b></div>`).join('')}`, 1.5),
     number(stats.typoCount) > 0)
 
-  const cursedAt = list(stats.perSource).filter((source) => number(source.swears) > 0).sort((left, right) => number(right.swears) - number(left.swears)).slice(0, 3)
+  const cursedAt = rows(stats.perSource).filter((source) => number(source.swears) > 0).sort((left, right) => number(right.swears) - number(left.swears)).slice(0, 3)
   addSlide('charcoal', sheet('notice', `
     <h2>Violation notice</h2>
     <div class="duel" style="margin-top:2cqw">
@@ -363,7 +366,7 @@ if (stats) {
     ${cursedAt.length ? `<p class="fine">Primary victims</p><div class="rows">${cursedAt.map((source) => `<div class="row">${logo(source.name)}<span class="name">${source.name}</span><b>${full(source.swears)}</b></div>`).join('')}</div>` : ''}
     ${item('Typed in all caps', full(stats.shouted))}
     ${item('"It still doesn\'t work"', full(stats.stillBroken))}
-    <div class="chips">${list(stats.swearWords).slice(0, 4).map((word) => `<span>${word.name} <small>×${full(word.count)}</small></span>`).join('')}</div>`, -1))
+    <div class="chips">${rows(stats.swearWords).slice(0, 4).map((word) => `<span>${word.name} <small>×${full(word.count)}</small></span>`).join('')}</div>`, -1))
 
   addSlide('green', sheet('mid', `
     <p class="fine">Robot uprising · survival permit</p>
@@ -376,7 +379,7 @@ if (stats) {
     Boolean(verdicts))
 }
 
-const chatMessages = list(mainVoice.group_chat).slice(0, 4)
+const chatMessages = rows(mainVoice.group_chat).slice(0, 4)
 const chatSpeakers = [...new Set(chatMessages.map((message) => message.speaker))]
 const chatClock = new Date(number(stats?.latestNight?.timestamp) || Date.UTC(year, 0, 1, 3, 47)).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })
 addSlide('navy', sheet('phone', `
@@ -388,8 +391,8 @@ addSlide('navy', sheet('phone', `
 
 addSlide('green', sheet('', `
   <h2>What you say <span style="color:var(--accent)">what you mean</span></h2>
-  ${list(mainVoice.translations).slice(0, 3).map((pair) => `<div class="pair"><p class="says">${pair.says}</p><p class="means">${pair.means}</p></div>`).join('')}`, -1.5),
-  list(mainVoice.translations).length > 0)
+  ${rows(mainVoice.translations).slice(0, 3).map((pair) => `<div class="pair"><p class="says">${pair.says}</p><p class="means">${pair.means}</p></div>`).join('')}`, -1.5),
+  rows(mainVoice.translations).length > 0)
 
 const reviews = voices.filter((voice) => voice.review?.text).slice(0, 3)
 addSlide('pink', sheet('', `
@@ -409,7 +412,7 @@ const typeMeanings = { N: 'Night owl', D: 'Daywalker', P: 'Polite', F: 'Feral', 
 addSlide('wood', sheet('poster', `
   <h2 style="font-size:25cqw">Wanted</h2>
   <p class="fine">${award ? award : 'For crimes against the context window'}</p>
-  <p class="mega${String(archetype.name).length > 18 ? ' long' : ''}">${archetype.name}</p>
+  <p class="mega${megaClass(archetype.name)}">${archetype.name}</p>
   <p class="line">${archetype.tagline ?? ''}</p>
   ${verdicts?.typeCode ? `<div class="code" style="align-self:stretch">${[...verdicts.typeCode].map((letter) => `<div><strong>${letter}</strong><span>${typeMeanings[letter] ?? ''}</span></div>`).join('')}</div>` : ''}
   ${verdicts?.promptingAge ? `<div style="align-self:stretch">${item('Prompting age', `${number(verdicts.promptingAge)} years old`)}</div>` : ''}`, -1))
@@ -561,7 +564,7 @@ const headlineFacts = rawStats
       ['Survival odds', `${number(rawVerdicts?.survivalOdds)}%`],
     ]
   : []
-const rawPlatforms = [...new Set([...list(rawStats?.sources).map((source) => source.name), ...list(rawData.chat).map((voice) => voice.platform)])].filter((name) => logoImages[name]).slice(0, 6)
+const rawPlatforms = [...new Set([...rows(rawStats?.sources).map((source) => source.name), ...rows(rawData.chat).map((voice) => voice.platform)])].filter((name) => logoImages[name]).slice(0, 6)
 const logoBitmaps = Object.fromEntries(rawPlatforms.map((name) => [name, Object.assign(new Image(), { src: logoImages[name] })]))
 
 const ink = '#1c1b18'
@@ -607,7 +610,7 @@ const drawCard = () => {
         fitted(value, 28, 208, 128, 244, '#fff')
       }))
 
-    const rawSources = list(rawStats.sources).slice(0, 5)
+    const rawSources = rows(rawStats.sources).slice(0, 5)
     const sourceTotal = rawSources.reduce((total, source) => total + number(source.count), 0) || 1
     text('MY AIS', 60, 1062, 28, ink, labelFont)
     let barLeft = 60
@@ -631,6 +634,7 @@ const drawCard = () => {
       fitted(String(rawArchetype.name).toUpperCase(), 924, 96, 76, 700, '#f1ede2', 'right')
     })
 
+    const totalTokens = number(rawData.usage?.totalTokens)
     const rawDays = rawStats.dayCounts ?? {}
     const busiestDayCount = Math.max(1, ...Object.values(rawDays).map(number))
     for (let month = 0; month < 12; month++) {
@@ -639,9 +643,13 @@ const drawCard = () => {
         const heat = Math.sqrt(number(rawDays[`${year}-${String(month + 1).padStart(2, '0')}-${String(day + 1).padStart(2, '0')}`]) / busiestDayCount)
         context.fillStyle = heat > 0.75 ? '#d3212d' : `rgba(28,27,24,${heat ? 0.25 + 0.75 * heat : 0.08})`
         context.beginPath()
-        context.roundRect(60 + day * 31, 1385 + month * 33, 25, 27, 6)
+        context.roundRect(60 + day * 31, 1385 + month * (totalTokens ? 22 : 33), 25, totalTokens ? 17 : 27, 5)
         context.fill()
       }
+    }
+    if (totalTokens) {
+      text('TOTAL TOKENS BURNED', 60, 1684, 28, ink, labelFont)
+      fitted(full(totalTokens), 60, 1810, 126, 960, '#d3212d')
     }
     const byline = profileHandle ? `@${profileHandle}` : String(rawProfile.name ?? '').slice(0, 24)
     text(byline, headerLeft + 4, 238, 34, ink, labelFont)
@@ -687,7 +695,7 @@ const drawPreview = () => {
         text(label, 26, 46, 24, color, labelFont)
         fitted(value, 26, 148, 104, 290, color)
       }))
-    const rawSources = list(rawStats.sources).slice(0, 5)
+    const rawSources = rows(rawStats.sources).slice(0, 5)
     const sourceTotal = rawSources.reduce((total, source) => total + number(source.count), 0) || 1
     let barLeft = 50
     let legendLeft = 50
@@ -722,7 +730,8 @@ document.getElementById('save').addEventListener('click', () =>
   }),
 )
 
-if (served) {
+const startSlide = (Number(location.hash.slice(1)) || 1) - 1
+if (served) (async () => {
   const shareUrl = `${rawData.served.origin}/w/${rawData.served.id}`
   const copyButton = document.getElementById('copy')
   copyButton.addEventListener('click', async () => {
@@ -736,24 +745,26 @@ if (served) {
       copyButton.textContent = shareUrl.replace(/^https?:\/\//, '')
     }
   })
-  const claim = location.hash.match(/^#claim=([A-Za-z0-9_-]{24,64})$/)
-  if (claim) {
-    localStorage.setItem('aiwrapped-token', claim[1])
-    history.replaceState(null, '', location.pathname)
+  const idFor = async (token) => {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, rawData.served.id.length)
   }
+  // A claim link is only honored when the key really opens this page, so a crafted link cannot swap a visitor's key.
+  const claim = location.hash.match(/^#claim=([A-Za-z0-9_-]{24,64})$/)
+  const claimed = claim && (await idFor(claim[1]).catch(() => '')) === rawData.served.id
+  if (claimed) localStorage.setItem('aiwrapped-token', claim[1])
+  if (claim) history.replaceState(null, '', location.pathname)
   const uploadPreview = async () => {
     const token = localStorage.getItem('aiwrapped-token')
     if (!token) return
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
-    const ownId = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
-    if (ownId !== rawData.served.id) return
+    if ((await idFor(token)) !== rawData.served.id) return
     await cardReady
     drawPreview().toBlob((blob) => fetch(`/api/card/${token}`, { method: 'PUT', body: blob }), 'image/jpeg', 0.86)
   }
   uploadPreview().catch(() => {})
-}
+})()
 
-show((Number(location.hash.slice(1)) || 1) - 1)
+show(startSlide)
 </script>
 </body>
 </html>

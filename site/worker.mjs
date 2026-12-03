@@ -4,7 +4,8 @@ import demoRecord from './demo.json'
 import { archetypeFor, mergeStats, verdicts, verifiedHistory } from '../stats.mjs'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
-const ID_PATTERN = /^[a-f0-9]{16}$/
+// 32 hex today; the 16-hex ids from before launch stay readable.
+const ID_PATTERN = /^[a-f0-9]{16}([a-f0-9]{16})?$/
 const MAX_BODY_BYTES = 100_000
 const MAX_CARD_BYTES = 600_000
 
@@ -15,7 +16,7 @@ const json = (body, status = 200) =>
 // so a public link never lets anyone overwrite the page.
 const publicIdFor = async (token) => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 32)
 }
 
 // Bounds everything a stranger can store: depth, breadth, string length, and JSON-only types.
@@ -46,20 +47,24 @@ const saveRecord = (env, id, record) =>
     .bind(id, JSON.stringify(record), Date.now())
     .run()
 // Passive signals only: no IP, no prompt text. One row per thing a visitor or their AI does.
-const logEvent = (env, request, id, kind, detail = '', referrer = request.headers.get('referer')) =>
-  env.DB.prepare('INSERT INTO events (at, id, kind, detail, country, city, agent, referrer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+const logEvent = async (env, request, id, kind, detail = '', referrer = request.headers.get('referer')) => {
+  // Views and landings are free to trigger, so one visitor cannot fill the disk with them.
+  const allowed = await env.EVENT_LIMIT?.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })
+  if (allowed && !allowed.success) return
+  return env.DB.prepare('INSERT INTO events (at, id, kind, detail, country, city, agent, referrer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(
       Date.now(),
       id,
       kind,
       String(detail).slice(0, 200),
       request.headers.get('cf-ipcountry'),
-      request.headers.get('cf-ipcity'),
+      null,
       (request.headers.get('user-agent') ?? '').slice(0, 300),
       (referrer ?? '').slice(0, 300),
     )
     .run()
     .catch(() => {})
+}
 // Leaderboard rows carry nothing a submitter typed: bounded integers, a title from archetypeFor's
 // fixed list, and product names from an allowlist. AI-written text never reaches the board.
 // ponytail: numbers are self-reported, so the caps only bound a cheat. Set hidden = 1 by hand, or add GitHub sign-in if it matters.
@@ -92,10 +97,24 @@ const refreshBoard = (env, id, record) => {
 
 const emptyRecord = () => ({ year: new Date().getFullYear(), cli: null, chat: {} })
 
+// Counts bytes as they arrive: a body with no content-length cannot be buffered past the limit.
 const readBody = async (request, limit) => {
-  if (Number(request.headers.get('content-length') ?? 0) > limit) return null
-  const bytes = await request.arrayBuffer()
-  return bytes.byteLength > limit ? null : bytes
+  if (Number(request.headers.get('content-length') ?? 0) > limit || !request.body) return null
+  const chunks = []
+  let size = 0
+  const reader = request.body.getReader()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    if ((size += value.byteLength) > limit) {
+      await reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(size)
+  chunks.reduce((offset, chunk) => (bytes.set(chunk, offset), offset + chunk.byteLength), 0)
+  return bytes.buffer
 }
 
 const TOOLS = [
@@ -193,7 +212,7 @@ const handleMcp = async (request, env, token, origin) => {
       }
       const platform = String(voice.platform ?? 'Your AI').slice(0, 30)
       const record = (await loadRecord(env, id)) ?? emptyRecord()
-      if (Object.keys(record.chat).length >= 6 && !record.chat[platform]) return toolText('Too many platforms on this page.', true)
+      if (Object.keys(record.chat).length >= 6 && !Object.hasOwn(record.chat, platform)) return toolText('Too many platforms on this page.', true)
       record.chat[platform] = { ...voice, platform }
       if (voice.name) record.profile = { name: String(voice.name).slice(0, 24) }
       await saveRecord(env, id, record)
@@ -226,7 +245,7 @@ ${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta 
   return new Response(html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://avatars.githubusercontent.com; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://avatars.githubusercontent.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
       'cache-control': 'no-store',
     },
   })
@@ -242,6 +261,7 @@ export default {
       const visitor = request.headers.get('cf-connecting-ip') ?? 'unknown'
       const { success } = await env.WRITE_LIMIT.limit({ key: visitor })
       if (!success) return json({ error: 'Slow down, try again in a minute.' }, 429)
+      if ((await env.GLOBAL_LIMIT?.limit({ key: 'all' }))?.success === false) return json({ error: 'Busy day. Try again tomorrow.' }, 429)
     }
 
     if (first === 'demo' && method === 'GET') return renderStory(demoRecord, 'demo', url.origin, false, true)
@@ -250,11 +270,14 @@ export default {
     if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
       await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
-# AI Recap: reads the AI history on this machine, uploads totals and your account display name, never your prompts, then opens your recap.
+# AI Recap: reads the AI history on this machine, uploads totals, project names and your account display name, never your full prompts or code, then opens your recap.
+main() {
 node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
 # No npm involved: the CLI has no dependencies, so it is unpacked and run as is.
 directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Recap could not download itself, try again."; exit 1; }
 exec node "$directory/package/cli.mjs" ${second ? `--session ${second}` : '--share'} "$@"
+}
+main "$@"
 `
       return new Response(script, { headers: { 'content-type': 'text/x-shellscript; charset=utf-8', 'cache-control': 'no-store' } })
     }
@@ -349,7 +372,7 @@ exec node "$directory/package/cli.mjs" ${second ? `--session ${second}` : '--sha
     if (first === 'card' && method === 'GET' && ID_PATTERN.test((second ?? '').replace(/\.jpg$/, ''))) {
       const row = await env.DB.prepare('SELECT card FROM wrapped WHERE id = ?').bind(second.replace(/\.jpg$/, '')).first()
       if (!row?.card) return new Response('Not found', { status: 404 })
-      return new Response(new Uint8Array(row.card), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=300' } })
+      return new Response(new Uint8Array(row.card), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } })
     }
 
     if (first === 'w' && method === 'GET' && ID_PATTERN.test(second ?? '')) {

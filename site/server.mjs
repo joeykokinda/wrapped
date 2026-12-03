@@ -41,6 +41,8 @@ const env = {
   DB: { prepare: (sql) => statement(sql) },
   WRITE_LIMIT: limiter(40, 60_000),
   JOIN_LIMIT: limiter(5, 3_600_000),
+  EVENT_LIMIT: limiter(120, 60_000),
+  GLOBAL_LIMIT: limiter(30_000, 86_400_000),
 }
 
 const STATIC = {
@@ -53,11 +55,14 @@ const STATIC = {
 
 createServer(async (incoming, outgoing) => {
   try {
-    const host = incoming.headers.host ?? 'localhost'
-    const url = new URL(incoming.url, `${incoming.headers['cf-connecting-ip'] ? 'https' : 'http'}://${host}`)
+    // The origin ends up in the install script, share links and redirects, so it is never taken from the path:
+    // "//evil.com/go" resolved against a base would become evil.com's origin. Concatenation keeps ours.
+    const host = /^[a-z0-9.-]+(:\d+)?$/i.test(incoming.headers.host ?? '') ? incoming.headers.host : 'localhost'
+    if (!incoming.url.startsWith('/')) return outgoing.writeHead(400).end('Bad request')
+    const url = new URL(`${incoming.headers['cf-connecting-ip'] ? 'https' : 'http'}://${host}${incoming.url}`)
     const asset = incoming.method === 'GET' && STATIC[url.pathname]
     if (asset) {
-      outgoing.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' })
+      outgoing.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "frame-ancestors 'none'" })
       return outgoing.end(readFileSync(new URL(asset[0], import.meta.url)))
     }
     const hasBody = incoming.method !== 'GET' && incoming.method !== 'HEAD'
@@ -69,7 +74,8 @@ createServer(async (incoming, outgoing) => {
     outgoing.end(Buffer.from(await response.arrayBuffer()))
   } catch (error) {
     console.error(error)
-    outgoing.writeHead(500).end('Server error')
+    if (!outgoing.headersSent) outgoing.writeHead(500)
+    outgoing.end('Server error')
   }
 }).listen(Number(process.env.PORT ?? 8630), '127.0.0.1', function () {
   console.log(`AI Recap on http://127.0.0.1:${this.address().port}`)

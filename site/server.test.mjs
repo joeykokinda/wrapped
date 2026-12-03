@@ -12,7 +12,7 @@ process.env.PORT = '18630'
 await import('./server.mjs')
 const site = 'http://127.0.0.1:18630'
 const token = 'test_token_abcdefghijklmnopqrstuv'
-const id = createHash('sha256').update(token).digest('hex').slice(0, 16)
+const id = createHash('sha256').update(token).digest('hex').slice(0, 32)
 const mcp = async (method, params) =>
   (await (await fetch(`${site}/mcp/${token}`, { method: 'POST', headers: { 'user-agent': 'test-agent' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json()).result
 

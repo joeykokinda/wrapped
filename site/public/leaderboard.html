@@ -235,7 +235,7 @@ const metrics = {
 }
 const token = localStorage.getItem('aiwrapped-token')
 const publicId = token
-  ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 32)
   : ''
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')

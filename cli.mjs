@@ -32,7 +32,7 @@ const parseLine = (line) => {
 }
 const entries = readPrompts(homedir(), year)
 if (entries.length === 0) {
-  console.error(`No Claude Code, Codex, or Grok prompts found for ${year}. Try --year ${year - 1}.`)
+  console.error(`No Claude Code, Codex, Cursor, Grok or Antigravity prompts found for ${year}. Try --year ${year - 1}.`)
   process.exit(1)
 }
 
@@ -62,7 +62,7 @@ if (cached && transcripts?.usage.totalTokens) {
 const askClaude = (prompt) =>
   new Promise((resolve) => {
     // No tools and no MCP: the sampled prompts are untrusted text and must stay inert.
-    const child = spawn('claude', ['-p', '--no-session-persistence', '--strict-mcp-config', '--tools', ''], {
+    const child = spawn('claude', ['-p', '--no-session-persistence', '--strict-mcp-config', '--tools', platform() === 'win32' ? '""' : ''], {
       cwd: tmpdir(),
       shell: platform() === 'win32',
       stdio: ['pipe', 'pipe', 'ignore'],
@@ -144,6 +144,11 @@ if (session) {
   delete shared.history.latestNight?.text
   delete shared.history.busiestDay?.samples
   delete shared.history.firstPrompt?.text
+  // Whole short prompts, slash commands, file names and shell commands are not shown anywhere, so they are not sent.
+  delete shared.history.repeated
+  delete shared.history.slashCommands
+  delete shared.transcripts?.editedFiles
+  delete shared.transcripts?.commands
   const site = flagValue('--site') ?? process.env.AIWRAPPED_SITE ?? SITE
   const response = await fetch(`${site}/api/submit/${session}`, {
     method: 'POST',
