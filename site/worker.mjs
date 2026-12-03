@@ -246,7 +246,7 @@ export default {
     if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
       await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
-# AI Recap: reads the AI history on this machine, uploads totals only, opens your recap.
+# AI Recap: reads the AI history on this machine, uploads totals and your GitHub name, never your prompts, then opens your recap.
 node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
 # No npm involved: the CLI has no dependencies, so it is unpacked and run as is.
 directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Recap could not download itself, try again."; exit 1; }

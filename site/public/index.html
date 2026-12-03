@@ -187,6 +187,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <li>Totals, like prompt counts, tokens and streaks</li>
         <li>The jokes and review your AI writes about you</li>
         <li>Your top project folder names</li>
+        <li>Your git name, plus your GitHub username and avatar if the gh CLI is signed in</li>
         <li>Your share card image</li>
         <li>Basic visit info: country, browser, which AI connected</li>
       </ul>
@@ -225,7 +226,7 @@ const connectorUrl = `${location.origin}/mcp/${token}`
 
 document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`
 document.getElementById('agentprompt').textContent =
-  `Make my AI Recap. Run this command, it reads the AI coding history on this machine and uploads totals only, never my prompts: curl -fsSL ${location.origin}/go/${token} | sh -s -- --no-open  (on Windows: npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token} --no-open) When it finishes, give me the link it prints.`
+  `Make my AI Recap. Run this command, it reads the AI coding history on this machine and uploads totals and my GitHub name for the card, never my prompts or code: curl -fsSL ${location.origin}/go/${token} | sh -s -- --no-open  (on Windows: npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token} --no-open) When it finishes, give me the link it prints.`
 document.getElementById('command').textContent = `npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('go-link').href = `/go/${token}`
