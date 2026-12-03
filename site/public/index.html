@@ -86,6 +86,15 @@ section .lede{max-width:30em;margin:14px auto 0;text-align:center;font-size:18px
 #sample{background:var(--night);color:var(--fg)}
 #sample .lede{color:#dedcd1}
 .phone{width:min(320px,80vw);aspect-ratio:9/16;margin:40px auto 0;border-radius:40px;padding:9px;background:#000;rotate:-2deg;box-shadow:0 40px 90px -30px #000}
+.lede a{color:inherit}
+#sample{overflow:hidden}
+.reel{display:flex;gap:26px;width:max-content;padding:44px 26px 20px;animation:reel 70s linear infinite alternate}
+.reel:hover{animation-play-state:paused}
+.reel .phone{flex:none;width:236px;margin:0;border-radius:32px;padding:7px}
+.reel .phone:nth-child(even){rotate:2deg;translate:0 18px}
+.reel .phone iframe{border-radius:26px;pointer-events:none}
+@keyframes reel{to{transform:translateX(calc(100vw - 100%))}}
+@media (prefers-reduced-motion:reduce){.reel{animation:none;width:auto;overflow-x:auto}}
 .phone iframe{width:100%;height:100%;border:0;border-radius:32px;display:block}
 
 /* privacy */
@@ -173,8 +182,8 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
 
 <section id="sample">
   <h2>Here's one we made <span class="serif">earlier.</span></h2>
-  <p class="lede">Tap the right side to skip ahead, hold to pause.</p>
-  <div class="phone"><iframe src="/demo" title="Sample AI Wrapped story" loading="lazy"></iframe></div>
+  <p class="lede">Every screen you get, with someone else's numbers. <a href="/demo" target="_blank" rel="noopener">Play it with sound →</a></p>
+  <div class="reel" id="reel" aria-label="Sample AI Wrapped screens"></div>
 </section>
 
 <section id="privacy">
@@ -222,6 +231,12 @@ const publicIdFor = async (token) => {
 
 let token = localStorage.getItem('aiwrapped-token')
 if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
+// Sample reel: one still phone per story screen, drifting across.
+document.getElementById('reel').append(...Array.from({ length: 16 }, (unused, index) => {
+  const phone = Object.assign(document.createElement('div'), { className: 'phone' })
+  phone.append(Object.assign(document.createElement('iframe'), { src: `/demo?still#${index + 1}`, title: `Sample screen ${index + 1}`, loading: 'lazy', tabIndex: -1 }))
+  return phone
+}))
 const connectorUrl = `${location.origin}/mcp/${token}`
 
 document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`

@@ -15,18 +15,19 @@ body{display:grid;place-items:center}
 #stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;container-type:size;overflow:hidden;user-select:none;cursor:pointer;touch-action:manipulation}
 @media (min-width:600px){#stage{height:min(96dvh,940px);border-radius:28px;box-shadow:0 30px 120px #000}}
 
-.night{--bg:#0d0b1f;--fg:#f5f0e6;--accent:#ff5a3c}
-.coral{--bg:#ff5a3c;--fg:#1a0b2e;--accent:#fff2c9}
-.lime{--bg:#c8f04b;--fg:#14213d;--accent:#ff3d81}
-.violet{--bg:#5b2bff;--fg:#fff;--accent:#c8f04b}
-.pink{--bg:#ff3d81;--fg:#fff8e7;--accent:#2b1055}
-.teal{--bg:#00c2a8;--fg:#0d0b1f;--accent:#fff2c9}
+.night{--bg:#0d0b1f;--accent:#ff5a3c}
+.coral{--bg:#24100f;--accent:#ff6a4d}
+.lime{--bg:#111f17;--accent:#c8f04b}
+.violet{--bg:#150f38;--accent:#a78bff}
+.pink{--bg:#260b20;--accent:#ff4d8d}
+.teal{--bg:#06232a;--accent:#35e0c6}
+.slide{--fg:#f5f0e6}
 
 .deco{position:absolute!important;pointer-events:none}
-.rings{width:150cqw;aspect-ratio:1;top:-55cqw;right:-70cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6cqw,color-mix(in srgb,var(--accent) 45%,transparent) 6cqw 9cqw);animation:spin 40s linear infinite,pulse 3.2s ease-in-out infinite alternate}
-.blob{width:95cqw;aspect-ratio:1;bottom:-32cqw;left:-30cqw;background:var(--accent);opacity:.38;border-radius:43% 57% 62% 38%/45% 40% 60% 55%;animation:morph 7s ease-in-out infinite alternate}
-.stripes{inset:-30%;background:repeating-linear-gradient(-35deg,transparent 0 9cqw,color-mix(in srgb,var(--accent) 20%,transparent) 9cqw 18cqw);animation:drift 6s linear infinite}
-.burst{width:230cqw;aspect-ratio:1;top:50%;left:50%;margin:-115cqw;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--accent) 22%,transparent) 0 9deg,transparent 9deg 18deg);animation:spin 45s linear infinite}
+.rings{width:150cqw;aspect-ratio:1;top:-55cqw;right:-70cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6cqw,color-mix(in srgb,var(--accent) 26%,transparent) 6cqw 9cqw);animation:spin 40s linear infinite,pulse 3.2s ease-in-out infinite alternate}
+.blob{width:95cqw;aspect-ratio:1;bottom:-32cqw;left:-30cqw;background:var(--accent);opacity:.22;border-radius:43% 57% 62% 38%/45% 40% 60% 55%;animation:morph 7s ease-in-out infinite alternate}
+.stripes{inset:-30%;background:repeating-linear-gradient(-35deg,transparent 0 9cqw,color-mix(in srgb,var(--accent) 11%,transparent) 9cqw 18cqw);animation:drift 6s linear infinite}
+.burst{width:230cqw;aspect-ratio:1;top:50%;left:50%;margin:-115cqw;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--accent) 14%,transparent) 0 9deg,transparent 9deg 18deg);animation:spin 45s linear infinite}
 .slide.active .deco{animation-name:var(--move),decoIn;animation-duration:var(--speed),.9s;animation-timing-function:linear,cubic-bezier(.2,1.2,.3,1);animation-iteration-count:infinite,1;animation-fill-mode:none,both}
 .rings,.burst{--move:spin;--speed:40s}.blob{--move:morph;--speed:7s}.stripes{--move:drift;--speed:6s}
 .slide.active .blob{animation-direction:alternate,normal;animation-timing-function:ease-in-out,cubic-bezier(.2,1.2,.3,1)}
@@ -228,6 +229,11 @@ body{display:grid;place-items:center}
 #post svg{background:#000;box-shadow:0 0 0 .4cqw #ffffff40}
 #toast{min-height:3.4cqw;font-size:3cqw;font-weight:700;color:#fff;text-align:center}
 [hidden],.off{display:none!important}
+#sound{position:absolute;bottom:1.2cqh;left:4cqw;z-index:6;width:8.4cqw;height:8.4cqw;padding:2cqw;border-radius:50%;background:#ffffff24;color:#fff}
+#sound svg{display:block;width:100%;height:100%;fill:currentColor}
+#sound.muted{opacity:.55}
+#sound.muted .waves{display:none}
+.still #progress,.still #pill,.still #sound,.still .nav{display:none!important}
 a.more{font-size:3.4cqw;font-weight:800;color:#fff;opacity:.8}
 a.cta{font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border-radius:99cqw;background:var(--accent);color:#111;text-decoration:none}
 #pill{position:absolute;top:5cqh;right:4cqw;z-index:6;font-size:3.2cqw;padding:1.6cqw 3.6cqw;background:#fff;box-shadow:0 .6cqh 2cqh #0005}
@@ -252,7 +258,7 @@ body{grid-auto-flow:column;justify-content:center;gap:clamp(24px,4vw,56px)}
 </head>
 <body>
 <button class="nav" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-<main id="stage"><div id="progress"></div></main>
+<main id="stage"><div id="progress"></div><button id="sound" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path class="waves" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button></main>
 <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <script>
 const rawData = "__WRAPPED_DATA__"
@@ -290,6 +296,7 @@ const starRow = (stars) => {
   return `<p class="stars">${'★'.repeat(filled)}<i>${'★'.repeat(5 - filled)}</i></p>`
 }
 
+const modelLabel = (name) => String(name ?? '').replace(/^claude-/, '').replace(/-\d{8}$/, '').replace(/(\d)-(\d)/g, '$1.$2').replace(/-/g, ' ').slice(0, 24)
 const fallbackArchetype = data.fallback ?? { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.' }
 const pickVoices = (source) => [...(source.ai ? [{ platform: source.history?.sources?.[0]?.name ?? 'Claude Code', ...source.ai }] : []), ...rows(source.chat)]
 const voices = pickVoices(data)
@@ -346,6 +353,7 @@ if (stats) {
 
   const tokens = number(usage?.totalTokens)
   const toolCalls = number(transcripts?.toolCalls)
+  const topModel = modelLabel(rows(usage?.models)[0]?.name)
   addSlide('lime stripes', `
     <p class="kicker r">The robots burned</p>
     <p class="hero" data-fit>${counter(tokens || toolCalls)}</p>
@@ -356,6 +364,7 @@ if (stats) {
       ${item('Tool calls', tokens && toolCalls && compact(toolCalls))}
       ${item('Lines written', number(transcripts?.linesAdded) && compact(transcripts.linesAdded))}
       ${item('Rage escapes', number(transcripts?.interrupts) && full(transcripts.interrupts))}
+      ${item('Top model', topModel)}
       ${item('War and Peaces', tokens && full(tokens / 780000))}`, -1.5)}`,
     tokens + toolCalls > 0)
 
@@ -541,6 +550,88 @@ const nextButton = document.getElementById('next')
 prevButton.addEventListener('click', () => show(current - 1))
 nextButton.addEventListener('click', () => show(current + 1))
 
+// ?still shows one screen with no controls, for the landing page reel.
+const still = new URLSearchParams(location.search).has('still')
+document.body.classList.toggle('still', still)
+
+// Soundtrack: a small synthesized loop that changes key and pattern per screen. No audio files, nothing to license.
+const sound = { context: null, master: null, hiss: null, step: 0, nextAt: 0, on: !still && localStorage.getItem('aiwrapped-sound') !== 'off' }
+const soundButton = document.getElementById('sound')
+const roots = [45, 48, 43, 50, 41, 46, 44]
+const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12)
+const tone = (type, frequency, at, length, level, glideTo) => {
+  const oscillator = sound.context.createOscillator()
+  const envelope = sound.context.createGain()
+  oscillator.type = type
+  oscillator.frequency.setValueAtTime(frequency, at)
+  if (glideTo) oscillator.frequency.exponentialRampToValueAtTime(glideTo, at + length)
+  envelope.gain.setValueAtTime(level, at)
+  envelope.gain.exponentialRampToValueAtTime(0.001, at + length)
+  oscillator.connect(envelope).connect(sound.master)
+  oscillator.start(at)
+  oscillator.stop(at + length)
+}
+const hiss = (at, length, level, cutoff, sweepTo) => {
+  const source = sound.context.createBufferSource()
+  const filter = sound.context.createBiquadFilter()
+  const envelope = sound.context.createGain()
+  source.buffer = sound.hiss
+  filter.type = sweepTo ? 'bandpass' : 'highpass'
+  filter.frequency.setValueAtTime(cutoff, at)
+  if (sweepTo) filter.frequency.exponentialRampToValueAtTime(sweepTo, at + length)
+  envelope.gain.setValueAtTime(level, at)
+  envelope.gain.exponentialRampToValueAtTime(0.001, at + length)
+  source.connect(filter).connect(envelope).connect(sound.master)
+  source.start(at)
+  source.stop(at + length)
+}
+const melodies = [[0, 7, 10, 7, 3, 7, 10, 12], [12, 10, 7, 3, 0, 3, 7, 10], [0, 3, 7, 12, 10, 7, 3, 7]]
+const scheduleSound = () => {
+  if (sound.context?.state !== 'running') return
+  while (sound.nextAt < sound.context.currentTime + 0.25) {
+    const step = sound.step++ % 16
+    const at = sound.nextAt
+    const root = roots[current % roots.length]
+    const busy = current % 2 === 1
+    if (step % 4 === 0) tone('sine', 150, at, 0.24, 0.8, 42)
+    if (step % 4 === 2 || (busy && step % 2 === 1)) hiss(at, 0.04, 0.16, 7500)
+    if (step === 4 || step === 12) hiss(at, 0.13, 0.22, 1700)
+    if ([0, 3, 6, 10, 13].includes(step)) tone('triangle', hertz(root - 12 + (step === 10 ? 7 : 0)), at, 0.22, 0.42)
+    if (step === 0 || step === 8) for (const interval of [0, 3, 7, 10]) tone('sine', hertz(root + 12 + interval), at, 1, 0.055)
+    if (step % 2 === 0) tone('square', hertz(root + 24 + melodies[current % melodies.length][step / 2]), at, 0.11, 0.022)
+    sound.nextAt += 60 / 104 / 4
+  }
+}
+const swoosh = () => {
+  if (sound.context?.state !== 'running') return
+  const now = sound.context.currentTime
+  hiss(now, 0.4, 0.3, 500, 6000)
+  tone('sine', 110, now + 0.3, 0.35, 0.7, 38)
+}
+const paintSound = () => soundButton.classList.toggle('muted', !sound.on)
+const startSound = () => {
+  if (!sound.on || sound.context) return sound.on && sound.context.resume()
+  const AudioEngine = window.AudioContext ?? window.webkitAudioContext
+  if (!AudioEngine) return
+  sound.context = new AudioEngine()
+  sound.master = sound.context.createGain()
+  sound.master.gain.value = 0.2
+  sound.master.connect(sound.context.destination)
+  sound.hiss = sound.context.createBuffer(1, sound.context.sampleRate, sound.context.sampleRate)
+  sound.hiss.getChannelData(0).forEach((unused, index, samples) => (samples[index] = Math.random() * 2 - 1))
+  sound.nextAt = sound.context.currentTime + 0.05
+  setInterval(scheduleSound, 60)
+}
+soundButton.addEventListener('click', () => {
+  sound.on = !sound.on
+  localStorage.setItem('aiwrapped-sound', sound.on ? 'on' : 'off')
+  paintSound()
+  if (sound.on) startSound()
+  else sound.context?.suspend()
+})
+document.addEventListener('visibilitychange', () => sound.context && (document.hidden || !sound.on ? sound.context.suspend() : sound.context.resume()))
+paintSound()
+
 let current = 0
 const show = (index) => {
   const previous = slideElements[current]
@@ -551,6 +642,7 @@ const show = (index) => {
     element.classList.toggle('leaving', element === previous && position !== current)
   })
   setTimeout(() => previous.classList.remove('leaving'), 600)
+  if (previous !== slideElements[current]) swoosh()
   const isLast = current === slides.length - 1
   document.getElementById('pill')?.classList.toggle('off', isLast)
   segments.forEach((segment, position) => {
@@ -567,6 +659,7 @@ Promise.allSettled([document.fonts?.load('40px Anton'), document.fonts?.load('70
 let pressedAt = 0
 stage.addEventListener('pointerdown', (event) => {
   if (event.target.closest('button,a')) return
+  startSound()
   pressedAt = performance.now()
   stage.classList.add('paused')
 })
@@ -729,18 +822,24 @@ const drawCard = () => {
     })
 
     const totalTokens = number(rawData.usage?.totalTokens)
-    const rawDays = rawStats.dayCounts ?? {}
-    const busiestDayCount = Math.max(1, ...Object.values(rawDays).map(number))
-    for (let month = 0; month < 12; month++) {
-      const daysInMonth = new Date(year, month + 1, 0).getDate()
-      for (let day = 0; day < daysInMonth; day++) {
-        const heat = Math.sqrt(number(rawDays[`${year}-${String(month + 1).padStart(2, '0')}-${String(day + 1).padStart(2, '0')}`]) / busiestDayCount)
-        context.fillStyle = heat > 0.75 ? '#d3212d' : `rgba(28,27,24,${heat ? 0.25 + 0.75 * heat : 0.08})`
-        context.beginPath()
-        context.roundRect(60 + day * 31, 1385 + month * (totalTokens ? 22 : 33), 25, totalTokens ? 17 : 27, 5)
-        context.fill()
-      }
-    }
+    const topTypo = rows(rawStats.topTypos)[0]
+    const specs = [
+      ['TOP MODEL', modelLabel(rows(rawData.usage?.models)[0]?.name)],
+      ['TOP PROJECT', projectLabel(rows(rawStats.topProjects)[0]?.name ?? '')],
+      ['SIGNATURE TYPO', topTypo ? `"${topTypo.name}" ×${full(topTypo.count)}` : ''],
+      ['TYPE', rawVerdicts?.typeCode ? `${rawVerdicts.typeCode} · AGE ${number(rawVerdicts.promptingAge)}` : ''],
+      ['LINES WRITTEN', number(rawData.transcripts?.linesAdded) ? full(rawData.transcripts.linesAdded) : ''],
+      ['ACTIVE DAYS', full(rawStats.activeDays)],
+    ].filter(([, value]) => value).slice(0, 4)
+    const specGap = totalTokens ? 132 : 190
+    specs.forEach(([label, value], index) => {
+      const left = 60 + (index % 2) * 495
+      const top = 1400 + Math.floor(index / 2) * specGap
+      context.fillStyle = ink
+      context.fillRect(left, top, 465, 5)
+      text(label, left, top + 42, 24, ink, labelFont)
+      fitted(String(value).toUpperCase(), left, top + 108, 62, 465, index === 0 ? '#d3212d' : ink)
+    })
     if (totalTokens) {
       text('TOTAL TOKENS BURNED', 60, 1684, 28, ink, labelFont)
       fitted(full(totalTokens), 60, 1810, 126, 960, '#d3212d')
