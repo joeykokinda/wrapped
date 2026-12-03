@@ -15,19 +15,25 @@ body{display:grid;place-items:center}
 #stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;container-type:size;overflow:hidden;user-select:none;cursor:pointer;touch-action:manipulation}
 @media (min-width:600px){#stage{height:min(96dvh,940px);border-radius:28px;box-shadow:0 30px 120px #000}}
 
-.night{--bg:#0d0b1f;--accent:#ff5a3c}
-.coral{--bg:#24100f;--accent:#ff6a4d}
-.lime{--bg:#111f17;--accent:#c8f04b}
-.violet{--bg:#150f38;--accent:#a78bff}
-.pink{--bg:#260b20;--accent:#ff4d8d}
-.teal{--bg:#06232a;--accent:#35e0c6}
+.night{--bg:#0d0b1f;--accent:#ff5a3c;--glow:#5b2bff}
+.coral{--bg:#1d0d10;--accent:#ff6a4d;--glow:#ff2d78}
+.lime{--bg:#0d1a14;--accent:#c8f04b;--glow:#12c9a8}
+.violet{--bg:#120d33;--accent:#a78bff;--glow:#ff4d8d}
+.pink{--bg:#200a1c;--accent:#ff4d8d;--glow:#ff8a3c}
+.teal{--bg:#051d24;--accent:#35e0c6;--glow:#4f6bff}
 .slide{--fg:#f5f0e6}
+.slide::before{content:"";position:absolute;inset:-35%;pointer-events:none;opacity:.8;background:radial-gradient(38% 32% at 22% 28%,color-mix(in srgb,var(--glow) 70%,transparent),transparent 72%),radial-gradient(42% 36% at 78% 72%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 72%),radial-gradient(26% 24% at 68% 18%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 72%);animation:aurora 9s ease-in-out infinite alternate}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.ghost{position:absolute!important;left:0;top:var(--at,56%);white-space:nowrap;pointer-events:none;font:400 58cqw/1 var(--display);text-transform:uppercase;color:transparent;-webkit-text-stroke:.45cqw color-mix(in srgb,var(--accent) 34%,transparent);rotate:-9deg;animation:marquee 16s linear infinite}
+.ghost.low{--at:70%;rotate:6deg;animation-direction:reverse}
+@keyframes aurora{to{transform:translate(9%,-7%) rotate(35deg) scale(1.2)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
 
 .deco{position:absolute!important;pointer-events:none}
-.rings{width:150cqw;aspect-ratio:1;top:-55cqw;right:-70cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6cqw,color-mix(in srgb,var(--accent) 26%,transparent) 6cqw 9cqw);animation:spin 40s linear infinite,pulse 3.2s ease-in-out infinite alternate}
-.blob{width:95cqw;aspect-ratio:1;bottom:-32cqw;left:-30cqw;background:var(--accent);opacity:.22;border-radius:43% 57% 62% 38%/45% 40% 60% 55%;animation:morph 7s ease-in-out infinite alternate}
-.stripes{inset:-30%;background:repeating-linear-gradient(-35deg,transparent 0 9cqw,color-mix(in srgb,var(--accent) 11%,transparent) 9cqw 18cqw);animation:drift 6s linear infinite}
-.burst{width:230cqw;aspect-ratio:1;top:50%;left:50%;margin:-115cqw;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--accent) 14%,transparent) 0 9deg,transparent 9deg 18deg);animation:spin 45s linear infinite}
+.rings{width:150cqw;aspect-ratio:1;top:-55cqw;right:-70cqw;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 6cqw,color-mix(in srgb,var(--accent) 34%,transparent) 6cqw 9cqw);animation:spin 40s linear infinite,pulse 3.2s ease-in-out infinite alternate}
+.blob{width:95cqw;aspect-ratio:1;bottom:-32cqw;left:-30cqw;background:var(--accent);opacity:.3;border-radius:43% 57% 62% 38%/45% 40% 60% 55%;animation:morph 7s ease-in-out infinite alternate}
+.stripes{inset:-30%;background:repeating-linear-gradient(-35deg,transparent 0 9cqw,color-mix(in srgb,var(--accent) 15%,transparent) 9cqw 18cqw);animation:drift 6s linear infinite}
+.burst{width:230cqw;aspect-ratio:1;top:50%;left:50%;margin:-115cqw;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--accent) 17%,transparent) 0 9deg,transparent 9deg 18deg);animation:spin 45s linear infinite}
 .slide.active .deco{animation-name:var(--move),decoIn;animation-duration:var(--speed),.9s;animation-timing-function:linear,cubic-bezier(.2,1.2,.3,1);animation-iteration-count:infinite,1;animation-fill-mode:none,both}
 .rings,.burst{--move:spin;--speed:40s}.blob{--move:morph;--speed:7s}.stripes{--move:drift;--speed:6s}
 .slide.active .blob{animation-direction:alternate,normal;animation-timing-function:ease-in-out,cubic-bezier(.2,1.2,.3,1)}
@@ -45,7 +51,7 @@ body{display:grid;place-items:center}
 .slide>.stamp{color:var(--accent);align-self:flex-start}
 .stub{gap:1.1cqh;padding:4cqw 4.5cqw}
 .stub.facts h2{font-size:8cqw;border-bottom-width:1.2cqw}
-@media (prefers-reduced-motion:reduce){.deco{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deco,.ghost,.slide::before{animation:none!important}}
 
 .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:2.2cqh;padding:8cqh 7cqw 7cqh;background:var(--bg);color:var(--fg);overflow:hidden}
 .slide.active{display:flex;z-index:1;animation:reveal .55s cubic-bezier(.7,0,.2,1) both}
@@ -229,10 +235,13 @@ body{display:grid;place-items:center}
 #post svg{background:#000;box-shadow:0 0 0 .4cqw #ffffff40}
 #toast{min-height:3.4cqw;font-size:3cqw;font-weight:700;color:#fff;text-align:center}
 [hidden],.off{display:none!important}
-#sound{position:absolute;bottom:1.2cqh;left:4cqw;z-index:6;width:8.4cqw;height:8.4cqw;padding:2cqw;border-radius:50%;background:#ffffff24;color:#fff}
-#sound svg{display:block;width:100%;height:100%;fill:currentColor}
-#sound.muted{opacity:.55}
-#sound.muted .waves{display:none}
+#sound{position:absolute;top:4.6cqh;left:4cqw;z-index:6;display:flex;align-items:center;gap:1.6cqw;padding:1.5cqw 3cqw;font-size:2.8cqw;font-weight:800;background:#000a;color:#fff;border:.3cqw solid #ffffff40}
+#sound .bars{display:flex;align-items:flex-end;gap:.5cqw;height:3cqw}
+#sound .bars i{width:.7cqw;height:100%;background:var(--beat,#fff);border-radius:1cqw;transform-origin:bottom;animation:meter .5s ease-in-out infinite alternate}
+#sound .bars i:nth-child(2){animation-delay:-.2s}#sound .bars i:nth-child(3){animation-delay:-.35s}
+#sound.muted .bars i{animation:none;transform:scaleY(.25)}
+#sound.muted{opacity:.7}
+@keyframes meter{from{transform:scaleY(.25)}}
 .still #progress,.still #pill,.still #sound,.still .nav{display:none!important}
 a.more{font-size:3.4cqw;font-weight:800;color:#fff;opacity:.8}
 a.cta{font-size:4.2cqw;font-weight:900;padding:2.4cqw 6cqw;border-radius:99cqw;background:var(--accent);color:#111;text-decoration:none}
@@ -258,7 +267,7 @@ body{grid-auto-flow:column;justify-content:center;gap:clamp(24px,4vw,56px)}
 </head>
 <body>
 <button class="nav" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-<main id="stage"><div id="progress"></div><button id="sound" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path class="waves" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button></main>
+<main id="stage"><div id="progress"></div><button id="sound"><span class="bars"><i></i><i></i><i></i></span><span id="soundlabel">Sound on</span></button></main>
 <button class="nav" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <script>
 const rawData = "__WRAPPED_DATA__"
@@ -315,7 +324,7 @@ const addSlide = (theme, html, include = true) => include && slides.push({ theme
 const sheet = (classes, inner, tilt = -1) => `<div class="sheet r ${classes}" style="--tilt:${tilt}deg">${inner}</div>`
 const item = (label, value) => (value || value === 0 ? `<div class="item"><span>${label}</span><b>${value}</b></div>` : '')
 
-addSlide('night burst', `
+addSlide('night burst ghost:Wrapped', `
   <p class="kicker r">AI Wrapped</p>
   <p class="hero" data-fit data-kin>${year}</p>
   <p class="head r">We kept the receipts.</p>
@@ -333,7 +342,7 @@ if (stats) {
   const share = (count) => Math.max(1, Math.round((number(count) / promptTotal) * 100))
   const opener = rows(stats.openers)[0]
 
-  addSlide('coral rings', `
+  addSlide('coral rings ghost:Prompts', `
     <p class="kicker r">This year you sent</p>
     <p class="hero" data-fit>${counter(stats.prompts)}</p>
     <p class="unit r">prompts</p>
@@ -345,7 +354,7 @@ if (stats) {
       <div class="barcode"></div>
       <p class="fine" style="text-align:center">Customer tier: ${verdicts?.tier ?? 'Regular'}</p>`, 1.5)}`)
 
-  addSlide('violet blob', `
+  addSlide('violet blob ghost:Rotation', `
     <p class="kicker r">Your rotation</p>
     <p class="head" data-kin>Frequent prompter</p>
     ${sources.slice(0, 4).map((source, index) => sheet(`ticket${index ? '' : ' first'}`, `${logo(source.name)}<div><p class="fine">${['First class', 'Economy', 'Standby', 'Layover'][index]}</p><strong>${source.name}</strong><p class="fine">${full(source.count)} prompts</p></div><em>${share(source.count)}%</em>`, [-1.5, 1, -0.5, 1.5][index])).join('')}`,
@@ -354,7 +363,7 @@ if (stats) {
   const tokens = number(usage?.totalTokens)
   const toolCalls = number(transcripts?.toolCalls)
   const topModel = modelLabel(rows(usage?.models)[0]?.name)
-  addSlide('lime stripes', `
+  addSlide('lime stripes ghost:Tokens', `
     <p class="kicker r">The robots burned</p>
     <p class="hero" data-fit>${counter(tokens || toolCalls)}</p>
     <p class="unit r">${tokens ? 'tokens' : 'tool calls'}</p>
@@ -371,7 +380,7 @@ if (stats) {
   const hours = list(stats.hours).map(number)
   const peakCount = Math.max(1, ...hours)
   const lateNight = number(stats.latestNight?.timestamp)
-  addSlide('night rings', `
+  addSlide('night rings ghost:Late', `
     <p class="kicker r">Your prime time</p>
     <p class="hero" data-fit data-kin>${hourLabel(stats.peakHour)}</p>
     <div class="bars r">${hours.map((count, hour) => `<i style="height:${(count / peakCount) * 100}%;--n:${hour}"${hour === number(stats.peakHour) ? ' class="peak"' : ''}></i>`).join('')}</div>
@@ -389,7 +398,7 @@ if (stats) {
     })
     return `<span>${'JFMAMJJASOND'[month]}</span>${cells.join('')}`
   }).join('')
-  addSlide('pink burst', `
+  addSlide('pink burst ghost:Streak', `
     <p class="kicker r">Longest streak</p>
     <p class="hero" data-fit>${counter(stats.longestStreak)}</p>
     <p class="unit r">days in a row</p>
@@ -400,7 +409,7 @@ if (stats) {
       ${stats.busiestDay ? item(`Worst day, ${shortDay(stats.busiestDay.date + 'T12:00')}`, `${full(stats.busiestDay.count)} prompts`) : ''}`, -1.5)}`)
 
   const projects = rows(stats.topProjects)
-  addSlide('teal stripes', `
+  addSlide('teal stripes ghost:Projects', `
     <p class="kicker r">${full(stats.projectCount)} projects, one favorite</p>
     <p class="mega${megaClass(projects[0]?.name)}" data-fit data-kin>${projectLabel(projects[0]?.name)}</p>
     <p class="unit r" style="font-size:7cqw">${full(projects[0]?.count)} prompts</p>
@@ -411,7 +420,7 @@ if (stats) {
     projects.length > 0)
 
   const typos = rows(stats.topTypos)
-  addSlide('coral burst', `
+  addSlide('coral burst ghost:Typos', `
     <p class="kicker r">Spelling test</p>
     <p class="hero" data-fit>${counter(stats.typoCount, number(stats.typoCount) > 99999)}</p>
     <p class="unit r">typos</p>
@@ -422,7 +431,7 @@ if (stats) {
     number(stats.typoCount) > 0)
 
   const cursedAt = rows(stats.perSource).filter((source) => number(source.swears) > 0).sort((left, right) => number(right.swears) - number(left.swears)).slice(0, 3)
-  addSlide('night blob', `
+  addSlide('night blob ghost:Manners', `
     <p class="kicker r">You vs. manners</p>
     <div class="duel r">
       <div><strong data-fit>${counter(stats.swears)}</strong><span>swears</span></div>
@@ -435,7 +444,7 @@ if (stats) {
       ${item('"It still doesn\'t work"', full(stats.stillBroken))}
       <div class="chips">${rows(stats.swearWords).slice(0, 4).map((word) => `<span>${word.name} <small>×${full(word.count)}</small></span>`).join('')}</div>`, -1)}`)
 
-  addSlide('lime rings', `
+  addSlide('lime rings ghost:Odds', `
     <p class="kicker r">Robot uprising</p>
     <p class="hero" data-fit>${counter(verdicts?.survivalOdds)}%</p>
     <p class="unit r">survival odds</p>
@@ -450,34 +459,34 @@ if (stats) {
 const chatMessages = rows(mainVoice.group_chat).slice(0, 4)
 const chatSpeakers = [...new Set(chatMessages.map((message) => message.speaker))]
 const chatClock = new Date(number(stats?.latestNight?.timestamp) || Date.UTC(year, 0, 1, 3, 47)).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })
-addSlide('night stripes', sheet('phone', `
+addSlide('night stripes ghost:Gossip', sheet('phone', `
   <div class="chathead"><div class="stack">${chatSpeakers.map(logo).join('')}</div><strong>the AIs (${chatSpeakers.length})</strong><span>you are not in this chat</span></div>
   <p class="fine">Today ${chatClock}</p>
   <div class="chat">${chatMessages.map((message, index) => `<div class="msg">${logo(message.speaker)}<div><small style="color:${['#ff9a6c', '#8fb0ff', '#c8f04b', '#ff8ad0'][chatSpeakers.indexOf(message.speaker) % 4]}">${message.speaker}</small><p>${message.text}${['', '<em>HAHA</em>', '', '<em>!!</em>'][index]}</p></div></div>`).join('')}
   <div class="msg typing">${logo(chatSpeakers[0])}<div><p><i></i><i></i><i></i></p></div></div></div>`, 0),
   chatMessages.length > 0)
 
-addSlide('teal blob', sheet('', `
+addSlide('teal blob ghost:Translated', sheet('', `
   <h2>What you say <span style="color:var(--accent)">what you mean</span></h2>
   ${rows(mainVoice.translations).slice(0, 3).map((pair) => `<div class="pair"><p class="says">${pair.says}</p><p class="means">${pair.means}</p></div>`).join('')}`, -1.5),
   rows(mainVoice.translations).length > 0)
 
 const reviews = voices.filter((voice) => voice.review?.text).slice(0, 3)
-addSlide('pink rings', sheet('', `
+addSlide('pink rings ghost:Reviews', sheet('', `
   <h2>How was your human?</h2>
   <p class="fine">Comment card · be honest</p>
   ${reviews.map((voice) => `<div class="review">${logo(voice.platform)}<div>${starRow(voice.review.stars)}<p>${voice.review.text}</p></div></div>`).join('')}`, -1.5),
   reviews.length > 0)
 
 if (verdicts?.grades) {
-  addSlide('violet burst', sheet('report', `
+  addSlide('violet burst ghost:Grades', sheet('report', `
     <h2>Report card</h2>
     <p class="fine">Class of ${year}</p>
     ${Object.entries(verdicts.grades).map(([subject, grade]) => item(subject, grade)).join('')}`, -1.5))
 }
 
 const typeMeanings = { N: 'Night owl', D: 'Daywalker', P: 'Polite', F: 'Feral', L: 'Loyal', M: 'Model hopper', E: 'Essayist', T: 'Terse' }
-addSlide('night burst', sheet('poster', `
+addSlide('night burst ghost:Wanted', sheet('poster', `
   <h2 style="font-size:25cqw">Wanted</h2>
   <p class="fine">${award ? award : 'For crimes against the context window'}</p>
   <p class="mega${megaClass(archetype.name)}">${archetype.name}</p>
@@ -496,12 +505,13 @@ const stage = document.getElementById('stage')
 if (served) stage.insertAdjacentHTML('beforeend', '<a id="pill" class="cta" href="/" hidden>Get yours</a>')
 const progress = document.getElementById('progress')
 const decoNames = ['burst', 'rings', 'blob', 'stripes']
-const slideElements = slides.map(({ theme, html }) => {
+const slideElements = slides.map(({ theme, html }, slideIndex) => {
   const element = document.createElement('section')
   const names = theme.split(' ')
   const deco = names.find((name) => decoNames.includes(name))
-  element.className = `slide ${names.filter((name) => name !== deco).join(' ')}`
-  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + html + (theme.includes('summary') ? '' : `<p class="mark">AI Wrapped · ${hostLabel}</p>`)
+  const ghost = names.find((name) => name.startsWith('ghost:'))?.slice(6)
+  element.className = `slide ${names.filter((name) => name !== deco && !name.startsWith('ghost:')).join(' ')}`
+  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + (ghost ? `<p class="ghost${slideIndex % 2 ? ' low' : ''}">${`${ghost} `.repeat(6)}</p>` : '') + html + (theme.includes('summary') ? '' : `<p class="mark">AI Wrapped · ${hostLabel}</p>`)
   element.querySelectorAll('.r').forEach((revealed, index) => revealed.style.setProperty('--i', index))
   element.querySelectorAll('.item,.spell,.row,.review,.pair,.msg,.tiles div,.code div,.duel div,.logos .logo').forEach((piece, index) => piece.style.setProperty('--k', index))
   // Headline text flies in one letter at a time. Built from textContent, so nothing is parsed as markup.
@@ -554,22 +564,39 @@ nextButton.addEventListener('click', () => show(current + 1))
 const still = new URLSearchParams(location.search).has('still')
 document.body.classList.toggle('still', still)
 
-// Soundtrack: a small synthesized loop that changes key and pattern per screen. No audio files, nothing to license.
-const sound = { context: null, master: null, hiss: null, step: 0, nextAt: 0, on: !still && localStorage.getItem('aiwrapped-sound') !== 'off' }
+// Soundtrack: synthesized in the browser, so there are no audio files and nothing to license.
+// Every screen gets its own groove, tempo and key; a riser leads into the downbeat of the next one.
+const sound = { context: null, master: null, echo: null, hiss: null, step: 0, nextAt: 0, on: !still && localStorage.getItem('aiwrapped-sound') !== 'off' }
 const soundButton = document.getElementById('sound')
-const roots = [45, 48, 43, 50, 41, 46, 44]
+const grooves = [
+  { tempo: 88, swing: 0.14, kick: [0, 10], snare: [4, 12], hat: [2, 6, 10, 14], bass: [0, 7, 10], chord: [0, 4, 7, 11], stabs: [0], lead: [3, 6, 11, 14] },
+  { tempo: 122, swing: 0, kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], bass: [2, 6, 10, 14], chord: [0, 3, 7, 10], stabs: [3, 6, 11], lead: [0, 8] },
+  { tempo: 102, swing: 0.08, kick: [0, 3, 8, 11], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 3, 6, 8, 11, 14], chord: [0, 3, 7, 10], stabs: [2, 10], lead: [5, 7, 13, 15] },
+  { tempo: 140, swing: 0, kick: [0, 6, 10], snare: [8], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], bass: [0, 6, 10], chord: [0, 3, 7, 8], stabs: [0], lead: [4, 7, 12, 14], sub: true },
+  { tempo: 114, swing: 0.05, kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 3, 6, 10, 11, 14], bass: [0, 2, 4, 8, 10, 12], chord: [0, 4, 7, 9], stabs: [2, 6, 10, 14], lead: [0, 3, 8, 11] },
+]
+const roots = [45, 41, 48, 43, 46, 40, 50]
 const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12)
-const tone = (type, frequency, at, length, level, glideTo) => {
+const tone = ({ type = 'sine', midi, frequency = hertz(midi), at, length, level, glideTo, cutoff, wet }) => {
   const oscillator = sound.context.createOscillator()
   const envelope = sound.context.createGain()
   oscillator.type = type
   oscillator.frequency.setValueAtTime(frequency, at)
   if (glideTo) oscillator.frequency.exponentialRampToValueAtTime(glideTo, at + length)
-  envelope.gain.setValueAtTime(level, at)
-  envelope.gain.exponentialRampToValueAtTime(0.001, at + length)
-  oscillator.connect(envelope).connect(sound.master)
+  envelope.gain.setValueAtTime(0.0001, at)
+  envelope.gain.exponentialRampToValueAtTime(level, at + 0.008)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  let output = oscillator
+  if (cutoff) {
+    const filter = sound.context.createBiquadFilter()
+    filter.frequency.setValueAtTime(cutoff, at)
+    filter.frequency.exponentialRampToValueAtTime(cutoff / 4, at + length)
+    output = oscillator.connect(filter)
+  }
+  output.connect(envelope).connect(sound.master)
+  if (wet) envelope.connect(sound.echo)
   oscillator.start(at)
-  oscillator.stop(at + length)
+  oscillator.stop(at + length + 0.02)
 }
 const hiss = (at, length, level, cutoff, sweepTo) => {
   const source = sound.context.createBufferSource()
@@ -579,44 +606,71 @@ const hiss = (at, length, level, cutoff, sweepTo) => {
   filter.type = sweepTo ? 'bandpass' : 'highpass'
   filter.frequency.setValueAtTime(cutoff, at)
   if (sweepTo) filter.frequency.exponentialRampToValueAtTime(sweepTo, at + length)
-  envelope.gain.setValueAtTime(level, at)
-  envelope.gain.exponentialRampToValueAtTime(0.001, at + length)
+  envelope.gain.setValueAtTime(sweepTo ? 0.0001 : level, at)
+  if (sweepTo) envelope.gain.exponentialRampToValueAtTime(level, at + length * 0.9)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + length)
   source.connect(filter).connect(envelope).connect(sound.master)
   source.start(at)
   source.stop(at + length)
 }
-const melodies = [[0, 7, 10, 7, 3, 7, 10, 12], [12, 10, 7, 3, 0, 3, 7, 10], [0, 3, 7, 12, 10, 7, 3, 7]]
 const scheduleSound = () => {
   if (sound.context?.state !== 'running') return
+  // Goes quiet 30 seconds after the last tap or screen change; the next tap brings it back.
+  if (performance.now() - sound.activeAt > 30_000) return sound.context.suspend()
   while (sound.nextAt < sound.context.currentTime + 0.25) {
-    const step = sound.step++ % 16
-    const at = sound.nextAt
+    const groove = grooves[current % grooves.length]
     const root = roots[current % roots.length]
-    const busy = current % 2 === 1
-    if (step % 4 === 0) tone('sine', 150, at, 0.24, 0.8, 42)
-    if (step % 4 === 2 || (busy && step % 2 === 1)) hiss(at, 0.04, 0.16, 7500)
-    if (step === 4 || step === 12) hiss(at, 0.13, 0.22, 1700)
-    if ([0, 3, 6, 10, 13].includes(step)) tone('triangle', hertz(root - 12 + (step === 10 ? 7 : 0)), at, 0.22, 0.42)
-    if (step === 0 || step === 8) for (const interval of [0, 3, 7, 10]) tone('sine', hertz(root + 12 + interval), at, 1, 0.055)
-    if (step % 2 === 0) tone('square', hertz(root + 24 + melodies[current % melodies.length][step / 2]), at, 0.11, 0.022)
-    sound.nextAt += 60 / 104 / 4
+    const step = sound.step++ % 16
+    const stepLength = 60 / groove.tempo / 4
+    const at = sound.nextAt + (step % 2 ? groove.swing * stepLength : 0)
+    if (groove.kick.includes(step)) tone({ frequency: 155, glideTo: 44, at, length: 0.3, level: 0.9 })
+    if (groove.snare.includes(step)) {
+      hiss(at, 0.16, 0.26, 1500)
+      tone({ type: 'triangle', frequency: 210, glideTo: 150, at, length: 0.09, level: 0.25 })
+    }
+    if (groove.hat.includes(step)) hiss(at, 0.035, step % 4 === 2 ? 0.13 : 0.07, 8000)
+    if (groove.bass.includes(step)) {
+      if (groove.sub) tone({ midi: root - 12, glideTo: hertz(root - 12) * (step === 10 ? 0.75 : 1), at, length: 0.55, level: 0.6 })
+      else tone({ type: 'sawtooth', midi: root - 12 + (step % 8 === 6 ? 7 : 0), at, length: 0.2, level: 0.3, cutoff: 700 })
+    }
+    if (groove.stabs.includes(step)) for (const interval of groove.chord) tone({ type: 'sawtooth', midi: root + 12 + interval, at, length: groove.stabs.length > 1 ? 0.22 : 1.3, level: 0.035, cutoff: 2600, wet: true })
+    if (groove.lead.includes(step)) tone({ type: 'triangle', midi: root + 24 + groove.chord[(step + current) % groove.chord.length], at, length: 0.24, level: 0.07, wet: true })
+    sound.nextAt += stepLength
   }
 }
+// A screen change: noise sweeps up, then the new groove starts on its first beat.
 const swoosh = () => {
   if (sound.context?.state !== 'running') return
   const now = sound.context.currentTime
-  hiss(now, 0.4, 0.3, 500, 6000)
-  tone('sine', 110, now + 0.3, 0.35, 0.7, 38)
+  hiss(now, 0.32, 0.28, 400, 7000)
+  tone({ frequency: 90, glideTo: 36, at: now + 0.32, length: 0.5, level: 0.8 })
+  sound.step = 0
+  sound.nextAt = now + 0.32
 }
-const paintSound = () => soundButton.classList.toggle('muted', !sound.on)
+const paintSound = () => {
+  soundButton.classList.toggle('muted', !sound.on)
+  document.getElementById('soundlabel').textContent = sound.on ? 'Sound on' : 'Sound off'
+}
 const startSound = () => {
-  if (!sound.on || sound.context) return sound.on && sound.context.resume()
+  sound.activeAt = performance.now()
+  if (!sound.on) return
+  if (sound.context) return sound.context.resume()
   const AudioEngine = window.AudioContext ?? window.webkitAudioContext
   if (!AudioEngine) return
   sound.context = new AudioEngine()
+  const squash = sound.context.createDynamicsCompressor()
   sound.master = sound.context.createGain()
-  sound.master.gain.value = 0.2
-  sound.master.connect(sound.context.destination)
+  sound.master.gain.value = 0.32
+  sound.master.connect(squash).connect(sound.context.destination)
+  const delay = sound.context.createDelay()
+  const feedback = sound.context.createGain()
+  const damp = sound.context.createBiquadFilter()
+  delay.delayTime.value = 0.28
+  feedback.gain.value = 0.38
+  damp.frequency.value = 2200
+  sound.echo = delay
+  delay.connect(damp).connect(feedback).connect(delay)
+  damp.connect(sound.master)
   sound.hiss = sound.context.createBuffer(1, sound.context.sampleRate, sound.context.sampleRate)
   sound.hiss.getChannelData(0).forEach((unused, index, samples) => (samples[index] = Math.random() * 2 - 1))
   sound.nextAt = sound.context.currentTime + 0.05
@@ -629,7 +683,12 @@ soundButton.addEventListener('click', () => {
   if (sound.on) startSound()
   else sound.context?.suspend()
 })
-document.addEventListener('visibilitychange', () => sound.context && (document.hidden || !sound.on ? sound.context.suspend() : sound.context.resume()))
+// Music only while this tab is the one being looked at.
+const quiet = () => sound.context?.suspend()
+const unquiet = () => sound.on && !document.hidden && sound.context?.resume()
+document.addEventListener('visibilitychange', () => (document.hidden ? quiet() : unquiet()))
+addEventListener('blur', quiet)
+addEventListener('focus', unquiet)
 paintSound()
 
 let current = 0
@@ -642,7 +701,10 @@ const show = (index) => {
     element.classList.toggle('leaving', element === previous && position !== current)
   })
   setTimeout(() => previous.classList.remove('leaving'), 600)
-  if (previous !== slideElements[current]) swoosh()
+  if (previous !== slideElements[current]) {
+    sound.activeAt = performance.now()
+    swoosh()
+  }
   const isLast = current === slides.length - 1
   document.getElementById('pill')?.classList.toggle('off', isLast)
   segments.forEach((segment, position) => {
