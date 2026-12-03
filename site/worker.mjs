@@ -94,26 +94,20 @@ const TOOLS = [
           properties: {
             name: { type: 'string' },
             tagline: { type: 'string' },
-            traits: { type: 'array', items: { type: 'string' } },
           },
         },
-        topics: {
+        group_chat: {
           type: 'array',
-          items: {
-            type: 'object',
-            required: ['name', 'percent'],
-            properties: { name: { type: 'string' }, percent: { type: 'number' }, quip: { type: 'string' } },
-          },
+          items: { type: 'object', properties: { speaker: { type: 'string' }, text: { type: 'string' } } },
         },
-        weirdest: { type: 'object', properties: { prompt: { type: 'string' }, comment: { type: 'string' } } },
-        genre: { type: 'string' },
-        review: { type: 'object', properties: { stars: { type: 'number' }, text: { type: 'string' } } },
         translations: {
           type: 'array',
           items: { type: 'object', properties: { says: { type: 'string' }, means: { type: 'string' } } },
         },
-        award: { type: 'object', properties: { title: { type: 'string' }, reason: { type: 'string' } } },
-        prediction: { type: 'string' },
+        charges: { type: 'array', items: { type: 'string' } },
+        exhibit: { type: 'object', properties: { quote: { type: 'string' }, title: { type: 'string' } } },
+        review: { type: 'object', properties: { stars: { type: 'number' }, text: { type: 'string' } } },
+        award: { type: 'string' },
       },
     },
   },
