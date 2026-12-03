@@ -65,6 +65,52 @@ const calendarStats = (dayCounts) => {
   return { activeDays: sortedDays.length, longestStreak, busiestDay: busiest && { date: busiest[0], count: busiest[1] } }
 }
 
+// Trust boundary: stats arrive from a stranger's machine. Everything the calendar implies is recomputed here
+// and anything that does not add up is refused, so a page can only show numbers that agree with each other.
+// ponytail: the per-day counts themselves are self-reported and cannot be proven; this bounds a forger, it does not stop one.
+export function verifiedHistory(history, year, today = new Date()) {
+  const whole = (value) => Number.isInteger(value) && value >= 0
+  const days = history?.dayCounts
+  if (!days || typeof days !== 'object' || !Array.isArray(history.hours) || history.hours.length !== 24 || !history.hours.every(whole)) return null
+  const latestDay = dayNumber(dayKey(today)) + 1
+  const weekdays = Array(7).fill(0)
+  const months = Array(12).fill(0)
+  let prompts = 0
+  for (const [key, count] of Object.entries(days)) {
+    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)
+    const date = parts && new Date(Date.UTC(parts[1], parts[2] - 1, parts[3]))
+    const realDate = date && date.toISOString().startsWith(key) && Number(parts[1]) === year && dayNumber(key) <= latestDay
+    if (!realDate || !whole(count) || count < 1 || count > 5000) return null
+    weekdays[date.getUTCDay()] += count
+    months[date.getUTCMonth()] += count
+    prompts += count
+  }
+  const total = (list) => list.reduce((sum, value) => sum + value, 0)
+  const sources = Array.isArray(history.sources) ? history.sources : []
+  if (prompts < 1 || total(history.hours) !== prompts || total(sources.map((source) => Number(source?.count) || 0)) > prompts) return null
+  const atMost = (value, limit) => Math.max(0, Math.min(Math.floor(Number(value) || 0), limit))
+  const words = atMost(history.words, prompts * 5000)
+  const capped = Object.fromEntries(
+    ['questions', 'oneWordPrompts', 'shouted', 'stillBroken'].map((key) => [key, atMost(history[key], prompts)]),
+  )
+  return {
+    ...history,
+    ...capped,
+    ...calendarStats(days),
+    prompts,
+    words,
+    typoCount: atMost(history.typoCount, words),
+    polite: atMost(history.polite, words),
+    swears: atMost(history.swears, words),
+    weekdays,
+    months,
+    peakHour: history.hours.indexOf(Math.max(...history.hours)),
+    nightPrompts: total(history.hours.slice(0, 5)),
+    weekendShare: (weekdays[0] + weekdays[6]) / prompts,
+    habits: Object.fromEntries(Object.entries(history.habits ?? {}).map(([habit, count]) => [habit, atMost(count, prompts)])),
+  }
+}
+
 const sumLists = (left = [], right = [], limit) => {
   const totals = new Map()
   for (const { name, count } of [...left, ...right]) increment(totals, name, Number(count) || 0)

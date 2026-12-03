@@ -5,7 +5,7 @@ Live at https://airecap.pyras.org
 Spotify Wrapped, but for your year of talking to AI coding agents. Unofficial.
 
 ```
-npx --allow-git=all github:joeykokinda/wrapped
+npx --allow-remote=all https://airecap.pyras.org/cli.tgz
 ```
 
 One command. It reads your local history, has your own Claude roast you, and opens a tap-through story in your browser with a shareable card at the end.

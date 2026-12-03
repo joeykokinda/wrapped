@@ -4,7 +4,7 @@ import { homedir, platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { archetypeFor, historyStats, verdicts } from './stats.mjs'
+import { archetypeFor, historyStats, increment, top, verdicts } from './stats.mjs'
 import { cacheUsage, readPrompts, transcriptStats } from './local.mjs'
 import { ROAST_RULES, ROAST_SHAPE, SITE } from './roast.mjs'
 
@@ -40,17 +40,24 @@ console.log(`\n  AI Recap ${year}\n`)
 const history = historyStats(entries, homedir())
 console.log(`  ✓ ${history.prompts.toLocaleString()} prompts across ${history.activeDays} days (${history.sources.map((source) => `${source.name} ${source.count}`).join(', ')})`)
 
+const statsCachePath = join(claudeDirectory, 'stats-cache.json')
+const cached = existsSync(statsCachePath) ? parseLine(readFileSync(statsCachePath, 'utf8')) : null
 const projectsDirectory = join(claudeDirectory, 'projects')
 const transcripts = existsSync(projectsDirectory)
   ? await transcriptStats(projectsDirectory, year, (done, total) => {
       if (process.stdout.isTTY) process.stdout.write(`\r  … reading transcripts ${done}/${total}`)
-    })
+    }, cached?.lastComputedDate ?? '')
   : null
 if (transcripts) console.log(`\r  ✓ ${transcripts.toolCalls.toLocaleString()} tool calls in recent transcripts   `)
 
-const statsCachePath = join(claudeDirectory, 'stats-cache.json')
-const cached = existsSync(statsCachePath) ? parseLine(readFileSync(statsCachePath, 'utf8')) : null
+// The stats cache stops at the day Claude Code last rebuilt it; transcripts fill in everything since.
 const usage = cached ? cacheUsage(cached, year) : (transcripts?.usage ?? null)
+if (cached && transcripts?.usage.totalTokens) {
+  const models = new Map(usage.models.map((model) => [model.name, model.count]))
+  for (const model of transcripts.usage.models) increment(models, model.name, model.count)
+  usage.totalTokens += transcripts.usage.totalTokens
+  usage.models = top(models, 4)
+}
 
 const askClaude = (prompt) =>
   new Promise((resolve) => {
@@ -61,7 +68,7 @@ const askClaude = (prompt) =>
       stdio: ['pipe', 'pipe', 'ignore'],
     })
     let output = ''
-    const timer = setTimeout(() => child.kill(), 180000)
+    const timer = setTimeout(() => child.kill(), 75000)
     child.stdout.on('data', (chunk) => (output += chunk))
     child.on('error', () => resolve(null))
     child.on('close', () => {
@@ -144,7 +151,7 @@ if (session) {
     body: JSON.stringify(shared),
   }).catch((error) => ({ ok: false, status: error.message }))
   if (!response.ok) {
-    console.error(`\n  Upload failed (${response.status}). Run again without --session for a local-only Wrapped.\n`)
+    console.error(`\n  Upload failed (${response.status}). ${(await response.json?.()?.catch(() => null))?.error ?? 'Run again without --session for a local-only recap.'}\n`)
     process.exit(1)
   }
   const { url } = await response.json()

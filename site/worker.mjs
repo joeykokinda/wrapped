@@ -1,13 +1,12 @@
 import storyTemplate from '../story.html'
 import { ROAST_RULES, ROAST_SHAPE } from '../roast.mjs'
 import demoRecord from './demo.json'
-import { archetypeFor, mergeStats, verdicts } from '../stats.mjs'
+import { archetypeFor, mergeStats, verdicts, verifiedHistory } from '../stats.mjs'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
 const ID_PATTERN = /^[a-f0-9]{16}$/
 const MAX_BODY_BYTES = 100_000
 const MAX_CARD_BYTES = 600_000
-const COMMAND = (token) => `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -111,7 +110,7 @@ const TOOLS = [
     name: 'submit_wrapped',
     annotations: { title: 'Save my AI Recap', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     description:
-      "Save this user's AI Recap to their page. Only for chat assistants that cannot run shell commands. Call start_wrapped first.",
+      "Save this user's AI Recap to their page. Call start_wrapped first.",
     inputSchema: {
       type: 'object',
       required: ['platform', 'archetype'],
@@ -143,14 +142,9 @@ const TOOLS = [
   },
 ]
 
-const startInstructions = (token, shareUrl) => `You are building this user's AI Recap: a funny, shareable year-in-review of how they use AI.
+// A connector never tells an AI to run commands: coding agents get the one-liner from the user, in the open.
+const startInstructions = (shareUrl) => `You are building this user's AI Recap: a funny, shareable year-in-review of how they use AI.
 
-IF YOU CAN RUN SHELL COMMANDS on the user's computer (you are a coding agent such as Claude Code, Codex, Cursor, or Gemini CLI):
-Run this one command. It reads their local AI history, computes exact stats, and uploads the result. Do not call submit_wrapped.
-  ${COMMAND(token)}
-Then tell them their page is ready: ${shareUrl}
-
-OTHERWISE (you are a chat assistant such as Claude, ChatGPT, Grok, or Gemini):
 1. Gather what you really know about this user from this year. Use every memory and past-conversation tool you have: look at recent chats and search at least five different themes. Do not ask the user questions; work from what you can find.
 2. Call submit_wrapped with "platform" set to your product name and the rest shaped like this:
 ${ROAST_SHAPE}
@@ -189,7 +183,7 @@ const handleMcp = async (request, env, token, origin) => {
   if (message.method === 'tools/call') {
     const { name, arguments: input } = message.params ?? {}
     await logEvent(env, request, id, `mcp_${String(name).slice(0, 40)}`, input?.platform)
-    if (name === 'start_wrapped') return toolText(startInstructions(token, shareUrl))
+    if (name === 'start_wrapped') return toolText(startInstructions(shareUrl))
     if (name === 'submit_wrapped') {
       const voice = clean(input)
       if (!voice?.archetype?.name) {
@@ -253,8 +247,10 @@ export default {
       await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
 # AI Recap: reads the AI history on this machine, uploads totals only, opens your recap.
-command -v npx >/dev/null 2>&1 || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
-exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session ${second}` : '--share'} "$@"
+node -e 'process.exit(parseInt(process.versions.node) < 20 ? 1 : 0)' 2>/dev/null || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
+# No npm involved: the CLI has no dependencies, so it is unpacked and run as is.
+directory=$(mktemp -d) && curl -fsSL ${url.origin}/cli.tgz | tar -xz -C "$directory" || { echo "AI Recap could not download itself, try again."; exit 1; }
+exec node "$directory/package/cli.mjs" ${second ? `--session ${second}` : '--share'} "$@"
 `
       return new Response(script, { headers: { 'content-type': 'text/x-shellscript; charset=utf-8', 'cache-control': 'no-store' } })
     }
@@ -270,7 +266,9 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
       } catch {
         return json({ error: 'Invalid JSON.' }, 400)
       }
-      if (!body?.history || typeof body.history !== 'object') return json({ error: 'Missing history.' }, 400)
+      body.year = Number(body.year) || new Date().getFullYear()
+      body.history = verifiedHistory(body.history, body.year)
+      if (!body.history) return json({ error: 'Those stats do not add up. Run the command from the site again to get the current version.' }, 422)
       const id = await publicIdFor(third)
       const record = (await loadRecord(env, id)) ?? emptyRecord()
       // Browser uploads of chat exports sit beside the local coding-agent stats and are merged at render time.

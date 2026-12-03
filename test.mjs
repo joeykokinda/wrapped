@@ -71,4 +71,19 @@ assert.equal(mergeStats(null, chatStats), chatStats)
 assert.equal(archetypeFor({ prompts: 100, swears: 40, words: 900 }).name, 'The Sailor')
 assert.equal(archetypeFor({ prompts: 100, words: 900 }).name, 'The Vibe Architect')
 
+// Server-side check: honest stats pass untouched, forged ones are refused or recomputed.
+const { verifiedHistory } = await import('./stats.mjs')
+const honest = JSON.parse(JSON.stringify(stats))
+const checked = verifiedHistory(honest, 2026)
+for (const key of ['prompts', 'activeDays', 'longestStreak', 'weekdays', 'months', 'peakHour', 'nightPrompts', 'weekendShare', 'words', 'typoCount']) {
+  assert.deepEqual(checked[key], stats[key], key)
+}
+assert.equal(verifiedHistory({ ...honest, prompts: 999999, longestStreak: 300, activeDays: 365 }, 2026).prompts, stats.prompts)
+assert.equal(verifiedHistory({ ...honest, prompts: 999999, longestStreak: 300 }, 2026).longestStreak, stats.longestStreak)
+assert.equal(verifiedHistory({ ...honest, hours: honest.hours.map((count) => count * 2) }, 2026), null)
+assert.equal(verifiedHistory({ ...honest, dayCounts: { '2026-02-30': 5 } }, 2026), null)
+assert.equal(verifiedHistory({ ...honest, dayCounts: { '2031-01-01': 5 } }, 2031), null)
+assert.equal(verifiedHistory({ ...honest, dayCounts: { ...honest.dayCounts, '2026-03-09': 900000 } }, 2026), null)
+assert.equal(verifiedHistory({ prompts: 5 }, 2026), null)
+
 console.log('ok')

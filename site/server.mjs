@@ -47,6 +47,7 @@ const STATIC = {
   '/': ['public/index.html', 'text/html; charset=utf-8'],
   '/leaderboard': ['public/leaderboard.html', 'text/html; charset=utf-8'],
   '/import.mjs': ['public/import.mjs', 'text/javascript; charset=utf-8'],
+  '/cli.tgz': ['cli.tgz', 'application/gzip'],
   '/stats.mjs': ['../stats.mjs', 'text/javascript; charset=utf-8'],
 }
 
@@ -56,7 +57,7 @@ createServer(async (incoming, outgoing) => {
     const url = new URL(incoming.url, `${incoming.headers['cf-connecting-ip'] ? 'https' : 'http'}://${host}`)
     const asset = incoming.method === 'GET' && STATIC[url.pathname]
     if (asset) {
-      outgoing.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-cache' })
+      outgoing.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' })
       return outgoing.end(readFileSync(new URL(asset[0], import.meta.url)))
     }
     const hasBody = incoming.method !== 'GET' && incoming.method !== 'HEAD'

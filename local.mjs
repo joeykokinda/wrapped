@@ -124,7 +124,8 @@ const commandName = (command) => {
 }
 const lineCount = (text) => (typeof text === 'string' && text ? text.split('\n').length : 0)
 
-export async function transcriptStats(projectsDirectory, year, onProgress = () => {}) {
+// usageAfter: a YYYY-MM-DD day already covered by Claude Code's stats cache; tokens are only counted past it.
+export async function transcriptStats(projectsDirectory, year, onProgress = () => {}, usageAfter = '') {
   const files = readdirSync(projectsDirectory, { recursive: true }).filter((file) => file.endsWith('.jsonl'))
   const tools = new Map()
   const commands = new Map()
@@ -158,7 +159,7 @@ export async function transcriptStats(projectsDirectory, year, onProgress = () =
       if (!earliest || record.timestamp < earliest) earliest = record.timestamp
 
       const usage = record.message.usage
-      if (usage && record.message.id) {
+      if (usage && record.message.id && String(record.timestamp).slice(0, 10) > usageAfter) {
         const tokens =
           (usage.input_tokens ?? 0) +
           (usage.output_tokens ?? 0) +

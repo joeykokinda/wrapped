@@ -155,7 +155,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <button role="tab" data-way="chat">Grok / Gemini</button>
         <button role="tab" data-way="export">Chat export</button>
       </div>
-      <div data-panel="terminal"><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Paste it into your terminal, or hand it to your coding agent. Your recap opens by itself.</p></div>
+      <div data-panel="terminal"><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Paste it into your terminal. Your recap opens by itself. Or copy this and give it to your coding agent:</p><div class="copy"><code id="agentprompt"></code><button data-copy="agentprompt">Copy</button></div></div>
       <div data-panel="windows" hidden><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Paste it into PowerShell or your coding agent. Needs Node 20 or newer.</p></div>
       <div data-panel="claude" hidden><a class="btn" id="claude-link" target="_blank" rel="noopener">Add to Claude ↗</a><p>Click <b>Add</b>, then start a new chat and say <b>Make my AI Recap</b>.</p></div>
       <div data-panel="chat" hidden><div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div><p>Add it as a custom connector, then say <b>Make my AI Recap</b>.</p></div>
@@ -224,7 +224,9 @@ if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
 const connectorUrl = `${location.origin}/mcp/${token}`
 
 document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`
-document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
+document.getElementById('agentprompt').textContent =
+  `Make my AI Recap. Run this command, it reads the AI coding history on this machine and uploads totals only, never my prompts: curl -fsSL ${location.origin}/go/${token} | sh -s -- --no-open  (on Windows: npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token} --no-open) When it finishes, give me the link it prints.`
+document.getElementById('command').textContent = `npx --yes --allow-remote=all ${location.origin}/cli.tgz --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('go-link').href = `/go/${token}`
 document.getElementById('claude-link').href =
