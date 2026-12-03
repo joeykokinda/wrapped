@@ -61,6 +61,36 @@ const logEvent = (env, request, id, kind, detail = '', referrer = request.header
     )
     .run()
     .catch(() => {})
+// Leaderboard rows carry nothing a submitter typed: bounded integers, a title from archetypeFor's
+// fixed list, and product names from an allowlist. AI-written text never reaches the board.
+// ponytail: numbers are self-reported, so the caps only bound a cheat. Set hidden = 1 by hand, or add GitHub sign-in if it matters.
+const BOARD_METRICS = ['prompts', 'tokens', 'streak']
+const KNOWN_SOURCES = ['Claude Code', 'Codex', 'Cursor', 'Grok', 'Antigravity', 'Claude', 'ChatGPT', 'Gemini']
+const boardEntry = (record) => {
+  const history = mergeStats(record?.cli?.history, record?.uploads?.history)
+  if (!history) return null
+  const whole = (value) => Math.floor(Number(value) || 0)
+  const activeDays = whole(history.activeDays)
+  const streak = whole(history.longestStreak)
+  const prompts = whole(history.prompts)
+  const tokens = whole(record.cli?.usage?.totalTokens)
+  const plausible =
+    activeDays >= 1 && activeDays <= 366 && streak >= 1 && streak <= activeDays &&
+    prompts >= 1 && prompts <= activeDays * 2000 && tokens >= 0 && tokens <= prompts * 2_000_000
+  if (!plausible) return null
+  const used = new Set((Array.isArray(history.sources) ? history.sources : []).map((source) => source?.name))
+  return { title: archetypeFor(history).name, via: KNOWN_SOURCES.filter((name) => used.has(name)).join(' · '), prompts, tokens, streak }
+}
+// Keeps an already-listed row in step with its recap; a recap that stops being plausible drops off.
+const refreshBoard = (env, id, record) => {
+  const entry = boardEntry(record)
+  return entry
+    ? env.DB.prepare('UPDATE leaderboard SET title = ?2, via = ?3, prompts = ?4, tokens = ?5, streak = ?6 WHERE id = ?1')
+        .bind(id, entry.title, entry.via, entry.prompts, entry.tokens, entry.streak)
+        .run()
+    : env.DB.prepare('DELETE FROM leaderboard WHERE id = ?').bind(id).run()
+}
+
 const emptyRecord = () => ({ year: new Date().getFullYear(), cli: null, chat: {} })
 
 const readBody = async (request, limit) => {
@@ -248,6 +278,7 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
       else record.cli = body
       record.year = Number(body.year) || record.year
       await saveRecord(env, id, record)
+      await refreshBoard(env, id, record)
       await logEvent(env, request, id, 'submit', body.part ?? (body.history.sources ?? []).map((source) => source.name).join(','))
       return json({ url: `${url.origin}/w/${id}` })
     }
@@ -265,9 +296,42 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
     if (first === 'api' && second === 'wrapped' && method === 'DELETE' && TOKEN_PATTERN.test(third ?? '')) {
       const id = await publicIdFor(third)
       await env.DB.prepare('DELETE FROM wrapped WHERE id = ?').bind(id).run()
+      await env.DB.prepare('DELETE FROM leaderboard WHERE id = ?').bind(id).run()
       // "Delete my data" means all of it: only an anonymous tally of the deletion survives.
       await env.DB.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
       await logEvent(env, new Request(request.url), '', 'delete')
+      return json({ ok: true })
+    }
+
+    if (first === 'api' && second === 'leaderboard' && method === 'GET' && !third) {
+      const metric = BOARD_METRICS.includes(url.searchParams.get('metric')) ? url.searchParams.get('metric') : 'prompts'
+      const me = ID_PATTERN.test(url.searchParams.get('me') ?? '') ? url.searchParams.get('me') : ''
+      // metric is one of three literals above, never request text.
+      const { results } = await env.DB.prepare(
+        `SELECT title, via, prompts, tokens, streak, id = ?1 AS mine FROM leaderboard WHERE hidden = 0 AND ${metric} > 0 ORDER BY ${metric} DESC, joined_at LIMIT 100`,
+      )
+        .bind(me)
+        .all()
+      const joined = Boolean(me && (await env.DB.prepare('SELECT 1 FROM leaderboard WHERE id = ?').bind(me).first()))
+      return json({ joined, rows: results.map((row) => ({ ...row, mine: Boolean(row.mine) })) })
+    }
+
+    // Opt-in: only the page's owner (the token holder) can list or unlist it.
+    if (first === 'api' && second === 'leaderboard' && TOKEN_PATTERN.test(third ?? '') && (method === 'POST' || method === 'DELETE')) {
+      const id = await publicIdFor(third)
+      if (method === 'DELETE') {
+        await env.DB.prepare('DELETE FROM leaderboard WHERE id = ?').bind(id).run()
+        await logEvent(env, request, id, 'board_leave')
+        return json({ ok: true })
+      }
+      const { success } = await env.JOIN_LIMIT.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })
+      if (!success) return json({ error: 'Too many leaderboard entries from here, try again later.' }, 429)
+      const entry = boardEntry(await loadRecord(env, id))
+      if (!entry) return json({ error: 'Make your recap with real numbers first (the one command or a chat export).' }, 422)
+      await env.DB.prepare('INSERT INTO leaderboard (id, title, via, prompts, tokens, streak, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING')
+        .bind(id, entry.title, entry.via, entry.prompts, entry.tokens, entry.streak, Date.now())
+        .run()
+      await logEvent(env, request, id, 'board_join')
       return json({ ok: true })
     }
 

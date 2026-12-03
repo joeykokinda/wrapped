@@ -52,6 +52,8 @@ nav .links a:hover{color:var(--night)}
 .board .score small{display:block;font-size:12px}
 .lb-note{margin-top:14px;font-size:14px;color:#5e5d59}
 .cta{display:inline-block;margin-top:34px;padding:14px 26px;border-radius:99px;background:var(--clay);color:var(--night);font-weight:900;text-decoration:none}
+button.cta{border:0;margin-right:10px}
+.cta[hidden]{display:none}
 
 footer{background:var(--night);padding:36px 0 50px;font-size:14px;line-height:1.6;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
@@ -75,16 +77,17 @@ footer a{color:var(--fg);font-weight:700}
 
 <main id="leaderboard">
   <div class="wrap">
-    <p class="kicker">Leaderboard <span class="demo-tag">DEMO</span></p>
+    <p class="kicker">Leaderboard</p>
     <h1>Who talked to AI the <span class="serif">most?</span></h1>
-    <p class="lede">Sample data for now. The real leaderboard is coming soon.</p>
+    <p class="lede">Opt-in. Shown by personality, never by name, and never linked to your recap.</p>
     <div class="lb-tabs" id="lb-tabs">
       <button data-metric="prompts" aria-pressed="true">Most prompts</button>
       <button data-metric="tokens" aria-pressed="false">Most tokens</button>
       <button data-metric="streak" aria-pressed="false">Longest streak</button>
     </div>
     <ol class="board" id="board"></ol>
-    <p class="lb-note">These names and numbers are made up.</p>
+    <p class="lb-note" id="lb-note"></p>
+    <button class="cta" id="join" hidden></button>
     <a class="cta" href="/">Make your AI Recap →</a>
   </div>
 </main>
@@ -97,42 +100,53 @@ footer a{color:var(--fg);font-weight:700}
   </div>
 </footer>
 
-<script>
-// Demo leaderboard. TODO(joey): replace DEMO_LEADERBOARD with real data from the worker.
-const DEMO_LEADERBOARD = [
-  { name: 'The 3am Debugger', via: 'Claude Code · Codex', prompts: 18420, tokens: 412_000_000, streak: 211 },
-  { name: 'Prompt Goblin', via: 'Claude Code', prompts: 15233, tokens: 288_000_000, streak: 164 },
-  { name: 'Vibe Architect', via: 'Cursor · Claude', prompts: 12907, tokens: 351_000_000, streak: 98 },
-  { name: 'Mr. "Fix It"', via: 'Codex', prompts: 11654, tokens: 190_000_000, streak: 187 },
-  { name: 'Polite Menace', via: 'Claude · Grok', prompts: 9871, tokens: 143_000_000, streak: 122 },
-  { name: 'Semicolon Whisperer', via: 'Gemini CLI', prompts: 8302, tokens: 226_000_000, streak: 75 },
-  { name: 'Ctrl+Z Enthusiast', via: 'Claude Code', prompts: 7419, tokens: 98_000_000, streak: 143 },
-]
+<script type="module">
 const metrics = {
   prompts: { label: 'prompts', format: (n) => n.toLocaleString() },
-  tokens: { label: 'tokens', format: (n) => `${Math.round(n / 1e6)}M` },
+  tokens: { label: 'tokens', format: (n) => (n >= 1e6 ? `${Math.round(n / 1e6)}M` : n.toLocaleString()) },
   streak: { label: 'day streak', format: (n) => String(n) },
 }
-const renderBoard = (metric) => {
-  const board = document.getElementById('board')
-  board.replaceChildren(
-    ...[...DEMO_LEADERBOARD]
-      .sort((a, b) => b[metric] - a[metric])
-      .map((entry, index) => {
-        const item = document.createElement('li')
-        item.innerHTML = '<span class="rank"></span><div><strong></strong><small></small></div><span class="score"><span></span><small></small></span>'
-        item.querySelector('.rank').textContent = index + 1
-        item.querySelector('strong').textContent = entry.name
-        item.querySelector('div small').textContent = entry.via
-        item.querySelector('.score span').textContent = metrics[metric].format(entry[metric])
-        item.querySelector('.score small').textContent = metrics[metric].label
-        return item
-      }),
+const token = localStorage.getItem('aiwrapped-token')
+const publicId = token
+  ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  : ''
+const joinButton = document.getElementById('join')
+const note = document.getElementById('lb-note')
+let metric = 'prompts'
+
+const renderBoard = async () => {
+  const { rows, joined } = await (await fetch(`/api/leaderboard?metric=${metric}&me=${publicId}`)).json()
+  // Rows are numbers, a fixed title and allowlisted product names; still written with textContent only.
+  document.getElementById('board').replaceChildren(
+    ...rows.map((entry, index) => {
+      const item = document.createElement('li')
+      item.innerHTML = '<span class="rank"></span><div><strong></strong><small></small></div><span class="score"><span></span><small></small></span>'
+      item.querySelector('.rank').textContent = index + 1
+      item.querySelector('strong').textContent = entry.title
+      item.querySelector('div small').textContent = [entry.mine && 'You', entry.via].filter(Boolean).join(' · ')
+      item.querySelector('.score span').textContent = metrics[metric].format(entry[metric])
+      item.querySelector('.score small').textContent = metrics[metric].label
+      return item
+    }),
   )
+  if (!rows.length) note.textContent = 'Nobody here yet. Be the first.'
   document.querySelectorAll('#lb-tabs button').forEach((button) => button.setAttribute('aria-pressed', button.dataset.metric === metric))
+  joinButton.hidden = !token
+  joinButton.dataset.joined = joined ? 'yes' : ''
+  joinButton.textContent = joined ? 'Take me off the board' : 'Put me on the board'
 }
-document.querySelectorAll('#lb-tabs button').forEach((button) => button.addEventListener('click', () => renderBoard(button.dataset.metric)))
-renderBoard('prompts')
+joinButton.addEventListener('click', async () => {
+  const response = await fetch(`/api/leaderboard/${token}`, { method: joinButton.dataset.joined ? 'DELETE' : 'POST' })
+  note.textContent = response.ok ? '' : (await response.json()).error
+  await renderBoard()
+})
+document.querySelectorAll('#lb-tabs button').forEach((button) =>
+  button.addEventListener('click', () => {
+    metric = button.dataset.metric
+    renderBoard()
+  }),
+)
+renderBoard()
 </script>
 </body>
 </html>

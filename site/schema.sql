@@ -15,3 +15,14 @@ CREATE TABLE IF NOT EXISTS events (
   referrer TEXT
 );
 CREATE INDEX IF NOT EXISTS events_by_id ON events (id);
+-- Opt-in public leaderboard. No free text: title is one of a fixed list, via is allowlisted product names.
+CREATE TABLE IF NOT EXISTS leaderboard (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  via TEXT NOT NULL,
+  prompts INTEGER NOT NULL,
+  tokens INTEGER NOT NULL,
+  streak INTEGER NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  joined_at INTEGER NOT NULL
+);

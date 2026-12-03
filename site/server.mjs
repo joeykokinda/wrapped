@@ -27,15 +27,20 @@ const statement = (sql, values = []) => {
     bind: (...next) => statement(sql, next),
     first: async () => prepared.get(...bound) ?? null,
     run: async () => prepared.run(...bound),
+    all: async () => ({ results: prepared.all(...bound) }),
   }
 }
 
 // ponytail: in-memory fixed window, resets on restart; fine for one process.
-const hits = new Map()
-setInterval(() => hits.clear(), 60_000).unref()
+const limiter = (most, windowMilliseconds) => {
+  const hits = new Map()
+  setInterval(() => hits.clear(), windowMilliseconds).unref()
+  return { limit: async ({ key }) => ({ success: hits.set(key, (hits.get(key) ?? 0) + 1).get(key) <= most }) }
+}
 const env = {
   DB: { prepare: (sql) => statement(sql) },
-  WRITE_LIMIT: { limit: async ({ key }) => ({ success: hits.set(key, (hits.get(key) ?? 0) + 1).get(key) <= 40 }) },
+  WRITE_LIMIT: limiter(40, 60_000),
+  JOIN_LIMIT: limiter(5, 3_600_000),
 }
 
 const STATIC = {
