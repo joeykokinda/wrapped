@@ -28,6 +28,15 @@ export const typoTarget = (word) => {
 
 const POLITE = /\b(please|pls|plz|thanks|thank you|thx|ty)\b/gi
 const SWEARS = /\b(fuck\w*|shit\w*|damn\w*|wtf|crap|dumb\w*|stupid|idiot\w*|garbage|trash)\b/gi
+const SWEAR_ROOTS = ['fuck', 'shit', 'damn', 'dumb', 'idiot']
+const HABITS = {
+  mindChanges: /\b(wait|actually|nvm|never ?mind|scratch that)\b/i,
+  undos: /\b(undo|revert|go back|roll ?back|put it back)\b/i,
+  laughs: /\b(lol|lmao|lmfao|haha+|rofl)\b/i,
+  apologies: /\b(sorry|my bad|apologies)\b/i,
+  celebrations: /\b(it works|works now|working now|perfect|let'?s go+|goated|amazing)\b/i,
+  bros: /\b(bro|bruh|dude)\b/i,
+}
 const STILL_BROKEN = /\bstill\b.{0,25}\b(doesn'?t|does not|not|isn'?t|broken|fail\w*|wrong|error\w*)\b/i
 
 const pad = (number) => String(number).padStart(2, '0')
@@ -69,6 +78,13 @@ export function historyStats(entries, homeDirectory) {
   let stillBroken = 0
   let longestPrompt = 0
   let latestNight = null
+  const swearWords = new Map()
+  const perSource = new Map()
+  const habits = Object.fromEntries(Object.keys(HABITS).map((habit) => [habit, 0]))
+  let questions = 0
+  let oneWordPrompts = 0
+  let exclamations = 0
+  let nightPrompts = 0
 
   for (const { display: rawDisplay, timestamp, project, source } of prompts) {
     const display = rawDisplay.replace(/\[(Pasted text|Image) #\d+[^\]]*\]/gi, '').trim()
@@ -85,7 +101,12 @@ export function historyStats(entries, homeDirectory) {
       latestNight = { minutes: minutesPastMidnight, timestamp, text: display.slice(0, 160) }
     }
 
-    increment(sources, source ?? 'Claude Code')
+    const sourceName = source ?? 'Claude Code'
+    increment(sources, sourceName)
+    if (!perSource.has(sourceName)) perSource.set(sourceName, { name: sourceName, prompts: 0, words: 0, swears: 0, polite: 0, typos: 0 })
+    const sourceTotals = perSource.get(sourceName)
+    sourceTotals.prompts++
+    if (date.getHours() < 5) nightPrompts++
     if (project) {
       const projectName = project === homeDirectory ? '~' : project.split(/[\\/]/).filter(Boolean).pop()
       const record = projects.get(projectName) ?? { count: 0, first: timestamp, last: timestamp, longestGap: 0 }
@@ -101,14 +122,28 @@ export function historyStats(entries, homeDirectory) {
     if (promptWords.length >= 3) increment(openers, promptWords.slice(0, 2).join(' '))
     const normalized = display.trim().toLowerCase()
     if (normalized && normalized.length <= 60) increment(repeated, normalized)
+    sourceTotals.words += promptWords.length
     for (const word of promptWords) {
       if (typoTarget(word)) {
         typoCount++
+        sourceTotals.typos++
         increment(typos, word)
       }
     }
-    polite += display.match(POLITE)?.length ?? 0
-    swears += display.match(SWEARS)?.length ?? 0
+    const politeHits = display.match(POLITE)?.length ?? 0
+    const swearHits = display.match(SWEARS) ?? []
+    polite += politeHits
+    swears += swearHits.length
+    sourceTotals.polite += politeHits
+    sourceTotals.swears += swearHits.length
+    for (const hit of swearHits) {
+      const lowered = hit.toLowerCase()
+      increment(swearWords, SWEAR_ROOTS.find((root) => lowered.startsWith(root)) ?? lowered)
+    }
+    for (const [habit, pattern] of Object.entries(HABITS)) if (pattern.test(display)) habits[habit]++
+    if (display.includes('?')) questions++
+    if (promptWords.length === 1) oneWordPrompts++
+    exclamations += display.split('!').length - 1
     if (STILL_BROKEN.test(display)) stillBroken++
     const letters = display.replace(/[^a-zA-Z]/g, '')
     if (letters.length >= 8 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.7) shouted++
@@ -168,6 +203,16 @@ export function historyStats(entries, homeDirectory) {
     shouted,
     stillBroken,
     longestPrompt,
+    swearWords: top(swearWords, 6),
+    perSource: [...perSource.values()].sort((left, right) => right.prompts - left.prompts),
+    habits,
+    questions,
+    oneWordPrompts,
+    exclamations,
+    nightPrompts,
+    weekendShare: prompts.length ? (weekdays[0] + weekdays[6]) / prompts.length : 0,
+    firstPrompt: prompts[0] && { timestamp: prompts[0].timestamp, text: prompts[0].display.slice(0, 160) },
+    dayCounts: Object.fromEntries([...days.entries()].map(([key, items]) => [key, items.length])),
     sample,
   }
 }

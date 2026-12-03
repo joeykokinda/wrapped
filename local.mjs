@@ -3,6 +3,9 @@ import { createInterface } from 'node:readline'
 import { basename, join } from 'node:path'
 import { increment, top } from './stats.mjs'
 
+// node:sqlite only exists on Node 22.5+; older Nodes simply skip Cursor.
+const sqlite = await import('node:sqlite').catch(() => null)
+
 const readJsonLines = (path) =>
   !existsSync(path)
     ? []
@@ -43,9 +46,54 @@ export const promptReaders = {
   },
 }
 
+const cursorDatabasePath = (homeDirectory) =>
+  ({
+    darwin: join(homeDirectory, 'Library', 'Application Support', 'Cursor'),
+    win32: join(process.env.APPDATA ?? homeDirectory, 'Cursor'),
+  })[process.platform] ?? join(homeDirectory, '.config', 'Cursor')
+
+// Cursor keeps chats in a SQLite key-value table; user messages are "bubbles" of type 1.
+promptReaders.Cursor = (homeDirectory) => {
+  const path = join(cursorDatabasePath(homeDirectory), 'User', 'globalStorage', 'state.vscdb')
+  if (!existsSync(path) || !sqlite) return []
+  const database = new sqlite.DatabaseSync(path, { readOnly: true })
+  try {
+    return database
+      .prepare("SELECT value FROM cursorDiskKV WHERE key LIKE 'bubbleId:%'")
+      .all()
+      .flatMap(({ value }) => {
+        try {
+          const bubble = JSON.parse(value)
+          if (bubble.type !== 1 || !bubble.text || !bubble.createdAt) return []
+          const workspace = bubble.workspaceUris?.[0]
+          return [{ display: bubble.text, timestamp: Date.parse(bubble.createdAt), project: workspace && decodeURIComponent(workspace.replace(/^file:\/\//, '')) }]
+        } catch {
+          return []
+        }
+      })
+  } finally {
+    database.close()
+  }
+}
+
+promptReaders.Antigravity = (homeDirectory) =>
+  readJsonLines(join(homeDirectory, '.gemini', 'antigravity-cli', 'history.jsonl')).map((entry) => ({
+    display: entry.display,
+    timestamp: entry.timestamp,
+    project: entry.workspace,
+  }))
+
+const safely = (read) => {
+  try {
+    return read()
+  } catch {
+    return []
+  }
+}
+
 export const readPrompts = (homeDirectory, year) =>
   Object.entries(promptReaders).flatMap(([source, read]) =>
-    read(homeDirectory)
+    safely(() => read(homeDirectory))
       .filter((entry) => typeof entry.display === 'string' && new Date(entry.timestamp).getFullYear() === year)
       .map((entry) => ({ ...entry, source })),
   )

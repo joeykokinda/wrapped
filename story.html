@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Wrapped</title>
+<title>AI Recap</title>
 <!--META-->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -148,7 +148,7 @@ const slides = []
 const addSlide = (theme, deco, html, include = true) => include && slides.push({ theme, deco, html })
 
 addSlide('night', 'burst', `
-  <p class="kicker r">AI Wrapped</p>
+  <p class="kicker r">AI Recap</p>
   <h1 class="big r">${year}</h1>
   <p class="head r">${stats ? 'You talked to robots a lot this year.' : 'Your AI has been taking notes on you.'}</p>
   <p class="sub r">Let's review the damage. Tap to continue, hold to pause.</p>`)
@@ -307,7 +307,7 @@ const progress = document.getElementById('progress')
 const slideElements = slides.map(({ theme, deco, html }) => {
   const element = document.createElement('section')
   element.className = `slide ${theme}`
-  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + html + (deco ? `<p class="mark">AI Wrapped · ${hostLabel}</p>` : '')
+  element.innerHTML = (deco ? `<div class="deco ${deco}"></div>` : '') + html + (deco ? `<p class="mark">AI Recap · ${hostLabel}</p>` : '')
   element.querySelectorAll('.r').forEach((revealed, index) => revealed.style.setProperty('--i', index))
   stage.append(element)
   return element
@@ -414,7 +414,7 @@ const drawCard = () => {
   const context = document.getElementById('card').getContext('2d')
   const { text, wrapped } = painter(context)
   paintBackground(context, 1080, 1920)
-  text('AI WRAPPED', 80, 150, 44)
+  text('AI RECAP', 80, 150, 44)
   text(String(year), 70, 380, 250, '#c8f04b')
   text('MY AI PERSONALITY', 80, 500, 34, 'rgba(255,255,255,.8)', 800)
   const nameSize = String(rawArchetype.name).length > 22 ? 72 : 92
@@ -459,7 +459,7 @@ const drawPreview = () => {
   const context = canvas.getContext('2d')
   const { text, wrapped } = painter(context)
   paintBackground(context, 1200, 630)
-  text(`AI WRAPPED ${year}`, 70, 110, 36)
+  text(`AI RECAP ${year}`, 70, 110, 36)
   text('MY AI PERSONALITY', 70, 200, 26, 'rgba(255,255,255,.8)', 800)
   const bottom = wrapped(rawArchetype.name, 70, 300, 100, 1000, '#c8f04b', 2)
   const factLine = rawStats
@@ -488,6 +488,11 @@ if (served) {
     await navigator.clipboard.writeText(shareUrl)
     copyButton.textContent = 'Copied!'
   })
+  const claim = location.hash.match(/^#claim=([A-Za-z0-9_-]{24,64})$/)
+  if (claim) {
+    localStorage.setItem('aiwrapped-token', claim[1])
+    history.replaceState(null, '', location.pathname)
+  }
   const uploadPreview = async () => {
     const token = localStorage.getItem('aiwrapped-token')
     if (!token) return

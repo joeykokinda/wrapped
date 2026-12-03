@@ -57,13 +57,13 @@ const TOOLS = [
   {
     name: 'start_wrapped',
     description:
-      "Start here. Returns the steps for building this user's AI Wrapped (their year-in-review of AI usage). Call it when the user asks for their AI Wrapped.",
+      "Start here. Returns the steps for building this user's AI Recap (their year-in-review of AI usage). Call it when the user asks for their AI Recap.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'submit_wrapped',
     description:
-      "Save this user's AI Wrapped to their page. Only for chat assistants that cannot run shell commands. Call start_wrapped first.",
+      "Save this user's AI Recap to their page. Only for chat assistants that cannot run shell commands. Call start_wrapped first.",
     inputSchema: {
       type: 'object',
       required: ['platform', 'archetype', 'topics'],
@@ -100,7 +100,7 @@ const TOOLS = [
   },
 ]
 
-const startInstructions = (token, shareUrl) => `You are building this user's AI Wrapped: a funny, shareable year-in-review of how they use AI.
+const startInstructions = (token, shareUrl) => `You are building this user's AI Recap: a funny, shareable year-in-review of how they use AI.
 
 IF YOU CAN RUN SHELL COMMANDS on the user's computer (you are a coding agent such as Claude Code, Codex, Cursor, or Gemini CLI):
 Run this one command. It reads their local AI history, computes exact stats, and uploads the result. Do not call submit_wrapped.
@@ -135,8 +135,8 @@ const handleMcp = async (request, env, token, origin) => {
     return reply({
       protocolVersion: message.params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'ai-wrapped', title: 'AI Wrapped', version: '1.0.0' },
-      instructions: 'When the user asks for their AI Wrapped, call start_wrapped and follow what it returns.',
+      serverInfo: { name: 'ai-recap', title: 'AI Recap', version: '1.0.0' },
+      instructions: 'When the user asks for their AI Recap, call start_wrapped and follow what it returns.',
     })
   }
   if (message.method === 'ping') return reply({})
@@ -154,7 +154,7 @@ const handleMcp = async (request, env, token, origin) => {
       if (Object.keys(record.chat).length >= 6 && !record.chat[platform]) return toolText('Too many platforms on this page.', true)
       record.chat[platform] = { ...voice, platform }
       await saveRecord(env, id, record)
-      return toolText(`Saved. Tell the user their AI Wrapped is ready at ${shareUrl}`)
+      return toolText(`Saved. Tell the user their AI Recap is ready at ${shareUrl}`)
     }
     return toolText(`Unknown tool: ${name}`, true)
   }
@@ -167,7 +167,7 @@ const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
   const data = { year: record.year, ...(record.cli ?? {}), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
-  const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Wrapped ${data.year}` : `AI Wrapped ${data.year}`)
+  const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
 <meta property="og:description" content="My year of talking to robots, roasted by the robots. Get yours.">
 <meta property="og:url" content="${origin}/w/${id}">
@@ -175,7 +175,7 @@ ${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta 
   const nonce = crypto.randomUUID()
   const html = storyTemplate
     .replace('<!--META-->', () => meta)
-    .replace('<title>AI Wrapped</title>', () => `<title>${title}</title>`)
+    .replace('<title>AI Recap</title>', () => `<title>${title}</title>`)
     .replace('<script>', () => `<script nonce="${nonce}">`)
     .replace('"__WRAPPED_DATA__"', () => JSON.stringify(data).replace(/</g, '\\u003c'))
   return new Response(html, {
@@ -201,11 +201,14 @@ export default {
 
     if (first === 'demo' && method === 'GET') return renderStory(demoRecord, 'demo', url.origin, false, true)
 
-    // One line a user pastes into any agent: the agent fetches this and follows it.
-    if (first === 'go' && method === 'GET' && TOKEN_PATTERN.test(second ?? '')) {
-      const shareUrl = `${url.origin}/w/${await publicIdFor(second)}`
-      const connectNote = `\n\nIf you are a chat assistant without the submit_wrapped tool: tell the user to add the connector ${url.origin}/mcp/${second} from ${url.origin} first.`
-      return new Response(startInstructions(second, shareUrl) + connectNote, { headers: { 'content-type': 'text/markdown; charset=utf-8', 'cache-control': 'no-store' } })
+    // The one command on the landing page: curl -fsSL <site>/go/<token> | sh
+    if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
+      const script = `#!/bin/sh
+# AI Recap: reads the AI history on this machine, uploads totals only, opens your recap.
+command -v npx >/dev/null 2>&1 || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
+exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session ${second}` : '--share'} "$@"
+`
+      return new Response(script, { headers: { 'content-type': 'text/x-shellscript; charset=utf-8', 'cache-control': 'no-store' } })
     }
 
     if (first === 'mcp' && TOKEN_PATTERN.test(second ?? '')) return handleMcp(request, env, second, url.origin)

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Wrapped 2026: your year with AI, roasted by your AI</title>
+<title>AI Recap 2026: your year with AI, roasted by your AI</title>
 <meta name="description" content="Give one line to your agent and get your year with AI as a story: real numbers, a brutally honest review, and a card worth screenshotting.">
-<meta property="og:title" content="AI Wrapped 2026">
+<meta property="og:title" content="AI Recap 2026">
 <meta property="og:description" content="Your year with AI, roasted by your AI. Get yours in seconds.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -87,7 +87,7 @@ footer a{cursor:pointer;text-decoration:underline}
 <body>
 <div id="typos" aria-hidden="true"></div>
 <nav>
-  <a class="brand" href="/">AI Wrapped <b>✳</b></a>
+  <a class="brand" href="/">AI Recap <b>✳</b></a>
   <div>
     <a href="#demo">Demo</a>
     <a href="#connect">Chat apps</a>
@@ -99,12 +99,12 @@ footer a{cursor:pointer;text-decoration:underline}
 <header class="hero" id="top">
   <span class="badge"><i></i>2026 edition · live</span>
   <h1>Your year with AI, <em>roasted</em> by your AI.</h1>
-  <p class="give">Give this to your agent
+  <p class="give">Paste this in your terminal
     <span class="agents"><span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Grok</span></span>
   </p>
   <div class="command"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div>
-  <p class="then">and it takes it from there.</p>
-  <p class="hint">No agent? Paste <a href="#connect">the terminal command</a>, or <a href="#connect">connect a chat app</a>.</p>
+  <p class="then">and your recap opens by itself.</p>
+  <p class="hint">Or hand that line to your agent. On Windows use <a href="#connect">the npx command</a>. Only chat apps? <a href="#connect">Connect one</a>.</p>
 </header>
 
 <section id="demo">
@@ -116,7 +116,7 @@ footer a{cursor:pointer;text-decoration:underline}
       <div><span>02</span><h3>A review of you</h3><p>Your AI rates you out of five stars and does not hold back.</p></div>
       <div><span>03</span><h3>The translation guide</h3><p>What you say versus what you actually mean.</p></div>
     </div>
-    <div class="phone"><iframe src="/demo" title="Sample AI Wrapped story" loading="lazy"></iframe></div>
+    <div class="phone"><iframe src="/demo" title="Sample AI Recap story" loading="lazy"></iframe></div>
     <div class="notes">
       <div><span>04</span><h3>Every AI in one story</h3><p>Connect more than one and they compare notes on you.</p></div>
       <div><span>05</span><h3>Awards and forecasts</h3><p>The title you earned this year and what you will do next year.</p></div>
@@ -140,14 +140,14 @@ footer a{cursor:pointer;text-decoration:underline}
       <h3>Claude</h3>
       <ol>
         <li>Add the connector. The link is filled in for you.</li>
-        <li>In a new chat, say <b>Make my AI Wrapped</b>.</li>
+        <li>In a new chat, say <b>Make my AI Recap</b>.</li>
       </ol>
       <a class="pill-button" id="claude-link" target="_blank" rel="noopener">Add to Claude →</a>
     </div>
     <div class="way">
       <p class="tag">Grok · Gemini · ChatGPT Business</p>
       <h3>Other chat apps</h3>
-      <p>Add your personal link as a <b>custom connector</b> (Grok: grok.com/connectors, Gemini: Settings → Connected Apps), then say <b>Make my AI Wrapped</b>.</p>
+      <p>Add your personal link as a <b>custom connector</b> (Grok: grok.com/connectors, Gemini: Settings → Connected Apps), then say <b>Make my AI Recap</b>.</p>
       <div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div>
     </div>
   </div>
@@ -174,11 +174,11 @@ let token = localStorage.getItem('aiwrapped-token')
 if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
 const connectorUrl = `${location.origin}/mcp/${token}`
 
-document.getElementById('oneliner').textContent = `make my AI Wrapped: ${location.origin}/go/${token}`
+document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`
 document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('claude-link').href =
-  `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Wrapped')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
+  `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Recap')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
 
 document.querySelectorAll('[data-copy]').forEach((button) =>
   button.addEventListener('click', async () => {
