@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { historyStats, typoTarget } from './stats.mjs'
+import { archetypeFor, historyStats, mergeStats, typoTarget } from './stats.mjs'
 import { cacheUsage } from './local.mjs'
 
 assert.equal(typoTarget('liek'), 'like')
@@ -44,5 +44,22 @@ const usage = cacheUsage(
 assert.equal(usage.totalTokens, 12)
 assert.equal(usage.sessions, 2)
 assert.equal(usage.models[0].name, 'opus')
+
+const chatStats = historyStats(
+  [
+    { display: 'what is the capital of France?', timestamp: at(4, 10), source: 'ChatGPT' },
+    { display: 'ok so plan my week', timestamp: at(8, 10), source: 'ChatGPT' },
+  ],
+  '',
+)
+const merged = mergeStats(stats, chatStats)
+assert.equal(merged.prompts, 6)
+assert.equal(merged.activeDays, 6)
+assert.equal(merged.longestStreak, 4)
+assert.equal(merged.sources.find((source) => source.name === 'ChatGPT').count, 2)
+assert.equal(merged.topProjects[0].name, 'alpha')
+assert.equal(mergeStats(null, chatStats), chatStats)
+assert.equal(archetypeFor({ prompts: 100, swears: 40, words: 900 }).name, 'The Sailor')
+assert.equal(archetypeFor({ prompts: 100, words: 900 }).name, 'The Vibe Architect')
 
 console.log('ok')

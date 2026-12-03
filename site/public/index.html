@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Wrapped 2026</title>
+<title>AI Recap 2026</title>
 <meta name="description" content="Your year with AI as a story you can share: every prompt, every 3am session, every &quot;wait no&quot;.">
-<meta property="og:title" content="AI Wrapped 2026">
+<meta property="og:title" content="AI Recap 2026">
 <meta property="og:description" content="Your AI kept receipts. See your year with AI as a story.">
 <meta name="theme-color" content="#f0eee6">
 <style>
@@ -67,6 +67,15 @@ h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spaci
 .ready .play{display:inline-block}
 .ready .dot{background:var(--olive);animation:none}
 .ready .wait{color:var(--fg)}
+.drop{display:flex;flex-direction:column;gap:4px;padding:22px;border-radius:16px;border:2px dashed #faf9f540;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--clay);background:#d977571a}
+.drop strong{font-size:16px;font-weight:900}
+.drop span{font-size:13px;color:var(--mute)}
+.drop-note:empty{display:none}
+.drop-note{color:var(--fg)!important;font-weight:700}
+.howto{margin:10px 4px 0;font-size:13px;color:var(--mute)}
+.howto summary{cursor:pointer;font-weight:700}
+.howto p{margin:6px 0 0!important}
 .scroll{display:block;width:max-content;margin:24px auto 0;font-size:14px;font-weight:800;color:#5e5d59;text-decoration:none}
 .scroll:hover{color:var(--night)}
 
@@ -121,7 +130,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
 </head>
 <body>
 <nav>
-  <a class="brand" href="/"><i>✳</i><span>AI Wrapped</span></a>
+  <a class="brand" href="/"><i>✳</i><span>AI Recap</span></a>
   <a class="center" href="/leaderboard">Leaderboard</a>
   <div class="links"><a href="#sample">Sample</a><a href="#privacy">Privacy</a></div>
 </nav>
@@ -140,16 +149,23 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
 
     <div class="how">
       <div class="ways" role="tablist" aria-label="Where you use AI">
-        <button role="tab" data-way="agent">Coding agent</button>
+        <button role="tab" data-way="terminal">Mac / Linux</button>
+        <button role="tab" data-way="windows">Windows</button>
         <button role="tab" data-way="claude">Claude app</button>
         <button role="tab" data-way="chat">Grok / Gemini</button>
-        <button role="tab" data-way="terminal">Terminal</button>
+        <button role="tab" data-way="export">Chat export</button>
       </div>
-      <div data-panel="agent"><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Paste it into Claude Code, Codex or Cursor. Say <b>yes</b> when it asks to run a command.</p></div>
-      <div data-panel="claude" hidden><a class="btn" id="claude-link" target="_blank" rel="noopener">Add to Claude ↗</a><p>Click <b>Add</b>, then start a new chat and say <b>Make my AI Wrapped</b>.</p></div>
-      <div data-panel="chat" hidden><div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div><p>Add it as a custom connector, then say <b>Make my AI Wrapped</b>.</p></div>
-      <div data-panel="terminal" hidden><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Paste it into your terminal and press Enter.</p></div>
-      <div class="wait" aria-live="polite"><span class="dot"></span><span id="status">Waiting for your AI. Keep this tab open.</span><a class="play" id="play">Play my Wrapped →</a></div>
+      <div data-panel="terminal"><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Paste it into your terminal, or hand it to your coding agent. Your recap opens by itself.</p></div>
+      <div data-panel="windows" hidden><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Paste it into PowerShell or your coding agent. Needs Node 20 or newer.</p></div>
+      <div data-panel="claude" hidden><a class="btn" id="claude-link" target="_blank" rel="noopener">Add to Claude ↗</a><p>Click <b>Add</b>, then start a new chat and say <b>Make my AI Recap</b>.</p></div>
+      <div data-panel="chat" hidden><div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div><p>Add it as a custom connector, then say <b>Make my AI Recap</b>.</p></div>
+      <div data-panel="export" hidden>
+        <label class="drop" id="drop"><input type="file" id="file" multiple hidden accept=".zip,.json,.html"><strong>Drop your chat export here</strong><span>or click to choose files. ChatGPT, Claude, Grok or Gemini, several at once is fine.</span></label>
+        <p id="drop-note" class="drop-note"></p>
+        <details class="howto"><summary>How do I get my export?</summary><p><b>ChatGPT:</b> Settings → Data controls → Export data. <b>Claude:</b> Settings → Privacy → Export data. <b>Grok:</b> Settings → Data Controls → Download account data. <b>Gemini:</b> takeout.google.com → My Activity → Gemini Apps, format JSON.</p></details>
+        <p>It's read inside your browser. Only the totals are uploaded.</p>
+      </div>
+      <div class="wait" aria-live="polite"><span class="dot"></span><span id="status">Waiting for your AI. Keep this tab open.</span><a class="play" id="play">Play my recap →</a></div>
     </div>
     <a class="scroll" href="#sample">See a sample ↓</a>
   </div>
@@ -158,7 +174,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
 <section id="sample">
   <h2>Here's one we made <span class="serif">earlier.</span></h2>
   <p class="lede">Tap the right side to skip ahead, hold to pause.</p>
-  <div class="phone"><iframe src="/demo" title="Sample AI Wrapped story" loading="lazy"></iframe></div>
+  <div class="phone"><iframe src="/demo" title="Sample AI Recap story" loading="lazy"></iframe></div>
 </section>
 
 <section id="privacy">
@@ -184,7 +200,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
       </ul>
     </div>
   </div>
-  <p class="privacy-more">Your page is visible to anyone you send the link to, and isn't listed anywhere. The link you give your AI can write to your page, so keep that one to yourself. <button class="linkish" data-delete>Delete my Wrapped</button> any time. Curious what your agent runs? <a id="go-link" target="_blank" rel="noopener">Read its instructions</a> or the <a href="https://github.com/joeykokinda/wrapped" target="_blank" rel="noopener">source code</a>.</p>
+  <p class="privacy-more">Your page is visible to anyone you send the link to, and isn't listed anywhere. The link you give your AI can write to your page, so keep that one to yourself. <button class="linkish" data-delete>Delete my recap</button> any time. Curious what the command runs? <a id="go-link" target="_blank" rel="noopener">Read the script</a> or the <a href="https://github.com/joeykokinda/wrapped" target="_blank" rel="noopener">source code</a>.</p>
 </section>
 
 <footer>
@@ -206,12 +222,12 @@ let token = localStorage.getItem('aiwrapped-token')
 if (!token) localStorage.setItem('aiwrapped-token', (token = randomToken()))
 const connectorUrl = `${location.origin}/mcp/${token}`
 
-document.getElementById('oneliner').textContent = `make my AI Wrapped: ${location.origin}/go/${token}`
+document.getElementById('oneliner').textContent = `curl -fsSL ${location.origin}/go/${token} | sh`
 document.getElementById('command').textContent = `npx --yes --allow-git=all github:joeykokinda/wrapped --session ${token}`
 document.getElementById('connector').textContent = connectorUrl
 document.getElementById('go-link').href = `/go/${token}`
 document.getElementById('claude-link').href =
-  `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Wrapped')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
+  `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('AI Recap')}&connectorUrl=${encodeURIComponent(connectorUrl)}`
 
 // Picker: shows the instructions for the app you use.
 const ways = [...document.querySelectorAll('[data-way]')]
@@ -234,7 +250,7 @@ ways.forEach((button, index) => {
   })
 })
 const savedWay = localStorage.getItem('aiwrapped-way')
-choose(ways.some((button) => button.dataset.way === savedWay) ? savedWay : 'agent')
+choose(ways.some((button) => button.dataset.way === savedWay) ? savedWay : 'terminal')
 
 document.querySelectorAll('[data-copy]').forEach((button) =>
   button.addEventListener('click', async () => {
@@ -262,19 +278,74 @@ const poll = async () => {
   const { parts } = await (await fetch(`/api/status/${publicId}`)).json()
   if (parts.length === 0) return
   document.body.classList.add('ready')
-  document.getElementById('status').textContent = `${listParts(parts)} reported in. Your Wrapped is ready.`
+  document.getElementById('status').textContent = `${listParts(parts)} reported in. Your recap is ready.`
 }
 poll().catch(() => {})
 setInterval(() => document.visibilityState === 'visible' && poll().catch(() => {}), 3000)
 
 document.querySelectorAll('[data-delete]').forEach((button) =>
   button.addEventListener('click', async () => {
-    if (!confirm('Delete your AI Wrapped page and start over? This cannot be undone.')) return
+    if (!confirm('Delete your AI Recap page and start over? This cannot be undone.')) return
     await fetch(`/api/wrapped/${token}`, { method: 'DELETE' })
     localStorage.removeItem('aiwrapped-token')
     location.reload()
   }),
 )
+</script>
+<script type="module">
+import { parseExport } from '/import.mjs'
+import { historyStats } from '/stats.mjs'
+
+const dropZone = document.getElementById('drop')
+const note = document.getElementById('drop-note')
+const now = new Date()
+const year = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear()
+
+const addExports = async (files) => {
+  const entries = []
+  const products = new Set()
+  for (const file of files) {
+    note.textContent = `Reading ${file.name}…`
+    try {
+      const parsed = await parseExport(file)
+      entries.push(...parsed.entries)
+      products.add(parsed.source)
+    } catch (error) {
+      note.textContent = `${file.name}: ${error.message}`
+      return
+    }
+  }
+  const thisYear = entries.filter((entry) => new Date(entry.timestamp).getFullYear() === year)
+  if (thisYear.length === 0) {
+    note.textContent = `No ${year} messages found in that export.`
+    return
+  }
+  // Verbatim text never leaves the browser: only counts and short repeated phrases are sent.
+  const { sample, ...history } = historyStats(thisYear, '')
+  delete history.latestNight?.text
+  delete history.busiestDay?.samples
+  delete history.firstPrompt?.text
+  const response = await fetch(`/api/submit/${localStorage.getItem('aiwrapped-token')}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ part: 'uploads', year, history }),
+  })
+  note.textContent = response.ok
+    ? `${thisYear.length.toLocaleString()} prompts from ${[...products].join(', ')} added to your recap.`
+    : 'Upload failed, try again in a minute.'
+}
+
+document.getElementById('file').addEventListener('change', (event) => addExports([...event.target.files]))
+dropZone.addEventListener('dragover', (event) => {
+  event.preventDefault()
+  dropZone.classList.add('over')
+})
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'))
+dropZone.addEventListener('drop', (event) => {
+  event.preventDefault()
+  dropZone.classList.remove('over')
+  addExports([...event.dataTransfer.files])
+})
 </script>
 </body>
 </html>

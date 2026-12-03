@@ -1,4 +1,4 @@
-# AI Wrapped
+# AI Recap
 
 Live at https://airecap.pyras.org
 
@@ -43,9 +43,9 @@ Everything runs on your machine and the output is a single local HTML file. The 
 
 A Cloudflare Worker with a D1 table. Visitors get a personal token in their browser, then send their AI to it one of three ways:
 
-- **Any coding agent:** paste `make my AI Wrapped: https://airecap.pyras.org/go/<token>`. The agent fetches the instructions and runs the CLI with `--session`.
+- **Any coding agent:** paste `make my AI Recap: https://airecap.pyras.org/go/<token>`. The agent fetches the instructions and runs the CLI with `--session`.
 - **Terminal:** run the CLI with `--session <token>` directly.
-- **Chat apps:** add `https://airecap.pyras.org/mcp/<token>` as a custom MCP connector and say "Make my AI Wrapped". The assistant fills in the roast and calls `submit_wrapped`.
+- **Chat apps:** add `https://airecap.pyras.org/mcp/<token>` as a custom MCP connector and say "Make my AI Recap". The assistant fills in the roast and calls `submit_wrapped`.
 
 The token is the write key. The public page id is a hash of it, so a share link cannot overwrite the page. Uploads carry totals and AI-written jokes only; verbatim prompt quotes are stripped by the CLI before upload.
 
