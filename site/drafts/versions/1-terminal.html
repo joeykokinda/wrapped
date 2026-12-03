@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 — terminal</title>
+<style>
+:root{--bg:#0c0c0c;--a:#ffb000;--a2:#7a5608;--w:#f3efe6;--d:#6f6a60;--f:#2a2824}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050505}
+body{display:grid;place-items:center;overflow:hidden;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;-webkit-font-smoothing:antialiased}
+.card{position:relative;height:min(94dvh,900px);aspect-ratio:9/16;background:var(--bg);container-type:size;overflow:hidden;border-radius:10px;
+  box-shadow:0 0 0 1px #1c1a16,0 30px 90px rgba(0,0,0,.7);user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:default}
+@media (max-width:600px){.card{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;box-shadow:none}}
+/* CRT: faint glow, vignette, scanlines */
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(120% 70% at 50% 35%,rgba(255,176,0,.045),transparent 60%),radial-gradient(140% 100% at 50% 50%,transparent 62%,rgba(0,0,0,.55))}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.scr{position:absolute;inset:0;padding:6cqw 6cqw;font-size:4cqw;line-height:1.5;color:var(--a);text-shadow:0 0 .55em rgba(255,176,0,.33)}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:3cqw;color:var(--d);text-shadow:none;
+  padding-bottom:2.6cqw;margin-bottom:4.5cqw;border-bottom:1px solid var(--f);white-space:pre}
+.top .pg b{font-weight:400;color:var(--a);text-shadow:0 0 .5em rgba(255,176,0,.4)}
+.top .pg i{font-style:normal;color:var(--w)}
+.top .pg u{text-decoration:none;color:#3b3833}
+.line{white-space:pre;min-height:1.5em}
+.d{color:var(--d);text-shadow:none}
+.w{color:var(--w);text-shadow:0 0 .55em rgba(255,244,225,.22)}
+.f{color:#3d3a34;text-shadow:none}
+.inv{background:var(--a);color:#0c0c0c;text-shadow:none;padding:0 .3em}
+.new{animation:phos .5s ease-out}
+@keyframes phos{from{filter:brightness(2.3)}}
+.cur{display:inline-block;width:.6em;height:1.12em;vertical-align:-.2em;background:var(--a);box-shadow:0 0 .6em rgba(255,176,0,.55);animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.big{white-space:pre;line-height:1;margin:.12em 0 .3em;letter-spacing:0}
+.xl{font-size:7.6cqw;line-height:1.12;white-space:pre;color:var(--w);text-shadow:0 0 .4em rgba(255,244,225,.25)}
+.spark{font-size:6cqw;line-height:1;white-space:pre;margin-top:.5em}
+.spark span{color:var(--a2);text-shadow:none}
+.spark span.pk{color:var(--w);text-shadow:0 0 .4em rgba(255,244,225,.5)}
+.axis{position:relative;height:1.6em;font-size:2.9cqw;color:var(--d);text-shadow:none}
+.axis span{position:absolute;top:.35em}
+.axis .ca{color:var(--w)}
+.cal{font-size:2.6cqw;line-height:1.22;min-height:1.22em}
+.cal .c0{color:#2f2c27;text-shadow:none}
+.cal .c1{color:var(--a2);text-shadow:none}
+.cal .st.on{color:var(--a);text-shadow:0 0 .5em rgba(255,176,0,.6)}
+.cal .st.on.mx{color:var(--w)}
+.box{display:flex;gap:3.2cqw;align-items:flex-start;border:1px solid #3a2a06;padding:4cqw 3.6cqw;margin:.5em 0 .7em;font-size:3.05cqw;line-height:1.5;box-shadow:inset 0 0 4cqw rgba(255,176,0,.05)}
+.box .logo{font-size:4.6cqw;line-height:1;white-space:pre;margin-top:.6em}
+.box .logo .cur{width:auto;height:auto;background:none;box-shadow:none;vertical-align:0}
+.dl{font-size:6.6cqw;line-height:1.25}
+.box .line{min-height:1.5em}
+.k{color:var(--a);font-weight:700}
+.minus{color:var(--d);text-shadow:none}
+.minus s{text-decoration-thickness:1px}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="scr">
+    <div class="top"><span class="pg" id="pg"></span><span id="pn"></span></div>
+    <div id="term"></div>
+  </div>
+</div>
+<script>
+(() => {
+const term = document.getElementById('term'), pgEl = document.getElementById('pg'), pnEl = document.getElementById('pn'), card = document.getElementById('card');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => n.toLocaleString('en-US');
+const ease = t => 1 - Math.pow(1 - t, 3);
+let gen = 0;
+
+/* ---------- 3-row block font ---------- */
+const G = {
+ '0':['█▀█','█ █','█▄█'],'1':['▀█ ',' █ ','▄█▄'],'2':['▀▀█','█▀▀','█▄▄'],'3':['▀▀█',' ▀█','▄▄█'],'4':['█ █','▀▀█','  █'],
+ '5':['█▀▀','▀▀█','▄▄█'],'6':['█▀▀','█▀█','█▄█'],'7':['▀▀█','  █','  █'],'8':['█▀█','█▀█','█▄█'],'9':['█▀█','▀▀█','▄▄█'],
+ ' ':['  ','  ','  '],
+ 'A':['█▀█','█▀█','█ █'],'I':['█','█','█'],'R':['█▀█','█▀▄','█ █'],'E':['█▀▀','█▀▀','█▄▄'],'C':['█▀▀','█  ','█▄▄'],
+ 'P':['█▀█','█▀▀','█  '],'M':['█▄ ▄█','█ ▀ █','█   █'],'D':['█▀▄','█ █','█▄▀'],'Y':['█ █','▀█▀',' █ '],'S':['█▀▀','▀▀█','▄▄█']
+};
+const bigText = s => { const r = ['', '', '']; [...s].forEach((ch, i) => { const g = G[ch] || G[' ']; for (let k = 0; k < 3; k++) r[k] += (i ? ' ' : '') + g[k]; }); return r; };
+const E8 = ['', '▏', '▎', '▍', '▌', '▋', '▊', '▉'];
+const barStr = (v, max) => { const f = Math.floor(v), r = Math.round((v - f) * 8); let s = '█'.repeat(f) + (r === 8 ? '█' : E8[r]); return s.padEnd(max); };
+
+/* ---------- engine ---------- */
+function tween(g, dur, fn, I) {
+  if (I) { fn(1); return Promise.resolve(); }
+  fn(0);
+  return new Promise(res => { const t0 = performance.now();
+    const step = now => { if (g !== gen) return res(); const t = Math.min(1, (now - t0) / dur); fn(t); t < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step); });
+}
+function line(c, html, cls, parent) {
+  const el = document.createElement('div'); el.className = 'line' + (cls ? ' ' + cls : '') + (c.I ? '' : ' new');
+  el.innerHTML = html; (parent || c.box || term).appendChild(el); return el;
+}
+function anim(el, c) {
+  el.querySelectorAll('.ct').forEach(s => { const to = +s.dataset.to, pad = +s.dataset.pad || 0;
+    tween(c.g, 750, t => s.textContent = fmt(Math.round(to * ease(t))).padStart(pad), c.I); });
+  el.querySelectorAll('.bar').forEach((s, i) => { const v = +s.dataset.v, mx = +s.dataset.max || 12;
+    tween(c.g, 650, t => s.textContent = barStr(v * ease(t), mx), c.I); });
+}
+const PS = '<span class="d">~/recap</span> <span class="w">$</span> ';
+const cmd = text => async c => {
+  await c.wait(c.first ? 120 : 260); c.first = false;
+  const el = line(c, PS + '<span class="ty"></span><span class="cur"></span>');
+  const ty = el.firstElementChild.nextElementSibling.nextElementSibling, cur = el.querySelector('.cur');
+  if (c.I) { ty.textContent = text; cur.remove(); return; }
+  for (const ch of text) { ty.textContent += ch; await c.wait(ch === ' ' ? 45 : 18 + Math.random() * 26); }
+  await c.wait(170); cur.remove();
+};
+const ln = (html, o = {}) => async c => { await c.wait(o.d ?? 75); anim(line(c, html, o.cls), c); };
+const gap = () => async c => { await c.wait(40); line(c, ''); };
+const big = (text, o = {}) => async c => {
+  await c.wait(o.d ?? 90);
+  const el = document.createElement('div'); el.className = 'big' + (o.cls ? ' ' + o.cls : '') + (c.I ? '' : ' new');
+  el.style.fontSize = (o.size || 7) + 'cqw'; term.appendChild(el);
+  if (o.count != null) {
+    tween(c.g, o.dur || 950, t => el.textContent = bigText(o.f(Math.round(o.count * ease(t)))).join('\n'), c.I);
+  } else {
+    const rows = bigText(text), L = rows[0].length;
+    tween(c.g, o.dur || 520, t => { const n = Math.ceil(t * L); el.textContent = rows.map(r => r.slice(0, n)).join('\n'); }, c.I);
+  }
+  await c.wait(o.after ?? 260);
+};
+const end = hint => async c => { await c.wait(260); if (hint) line(c, hint, 'd'); line(c, PS + '<span class="cur"></span>'); };
+const boxOpen = () => async c => { const b = document.createElement('div'); b.className = 'box' + (c.I ? '' : ' new'); term.appendChild(b); c.box = b; };
+const boxClose = () => async c => { c.box = null; };
+
+/* ---------- data ---------- */
+const H = [61,44,30,12,4,2,3,20,88,190,260,310,280,300,340,372,330,250,210,280,350,410,300,140];
+const SPK = '▁▂▃▄▅▆▇█';
+
+/* calendar: 2026, Jan 1 = Thursday; streak Feb 26 → Mar 24 (idx 56..82); busiest Mar 14 (idx 72) */
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const CAL = (() => {
+  const r = rng(2026), lvl = new Array(365).fill(0);
+  for (let i = 56; i <= 82; i++) lvl[i] = r() < .55 ? 3 : 2;
+  lvl[72] = 4;
+  const pool = []; for (let i = 0; i < 365; i++) if (i < 55 || i > 83) pool.push(i);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  pool.slice(0, 199).forEach(i => { const x = r(); lvl[i] = x < .45 ? 1 : x < .82 ? 2 : 3; });
+  const ch = ['·', '░', '▒', '▓', '█'], rows = [];
+  for (let rr = 0; rr < 7; rr++) { let s = '';
+    for (let col = 0; col < 53; col++) { const i = col * 7 + rr - 4;
+      if (i < 0 || i >= 365) { s += ' '; continue; }
+      const st = i >= 56 && i <= 82;
+      s += `<span class="${lvl[i] ? 'c1' : 'c0'}${st ? ' st' : ''}${i === 72 ? ' mx' : ''}" data-i="${i}">${ch[lvl[i]]}</span>`; }
+    rows.push(s); }
+  const head = new Array(53).fill(' '), mdays = [31,28,31,30,31,30,31,31,30,31,30,31], mn = 'janfebmaraprmayjunjulaugsepoctnovdec';
+  let d = 0; for (let m = 0; m < 12; m++) { const col = Math.floor((d + 4) / 7); const nm = mn.substr(m * 3, 3);
+    if (head.slice(col, col + 4).every(x => x === ' ')) for (let k = 0; k < 3 && col + k < 53; k++) head[col + k] = nm[k]; d += mdays[m]; }
+  return { rows, head: head.join('') };
+})();
+
+const calFx = () => async c => {
+  await c.wait(60); line(c, CAL.head, 'cal d');
+  for (const r of CAL.rows) { await c.wait(55); line(c, r, 'cal'); }
+  await c.wait(80); line(c, '<span class="f">· </span><span class="c1">░▒▓</span> <span class="d">active</span>   <span style="color:var(--a)">▓▓▓</span> <span class="d">the streak</span>', 'cal');
+  await c.wait(120);
+  const cells = [...term.querySelectorAll('.st')].sort((a, b) => a.dataset.i - b.dataset.i);
+  await tween(c.g, 750, t => { const n = Math.ceil(t * 27); cells.forEach((e, k) => e.classList.toggle('on', k < n)); }, c.I);
+};
+
+const sparkFx = () => async c => {
+  await c.wait(60);
+  const R = 3, E = '▁▂▃▄▅▆▇';
+  const el = line(c, '', 'spark'); const rows = [];
+  for (let r = 0; r < R; r++) { const d = document.createElement('div'); d.innerHTML = H.map((v, i) => `<span${i === 21 ? ' class="pk"' : ''}></span>`).join(''); el.appendChild(d); rows.push([...d.children]); }
+  const lv = H.map(v => Math.max(1, Math.round(v / 410 * R * 8)));
+  const ax = line(c, '', 'axis'); const cw = 6 * .6;
+  [[0, '00'], [6, '06'], [12, '12'], [18, '18']].forEach(([i, s]) => ax.insertAdjacentHTML('beforeend', `<span style="left:${i * cw}cqw">${s}</span>`));
+  ax.insertAdjacentHTML('beforeend', `<span class="ca" style="left:${21 * cw + .4}cqw">▲</span>`);
+  await tween(c.g, 1000, t => H.forEach((v, i) => { const p = Math.max(0, Math.min(1, (t * 30 - i) / 5)); const L = p <= 0 ? 0 : Math.max(1, Math.round(lv[i] * ease(p)));
+    for (let r = 0; r < R; r++) { const seg = Math.max(0, Math.min(8, L - (R - 1 - r) * 8)); rows[r][i].textContent = seg === 0 ? ' ' : seg === 8 ? '█' : E[seg - 1]; } }), c.I);
+};
+
+const bar = (v, max = 9) => `<span class="bar" data-v="${v}" data-max="${max}"></span>`;
+const ct = (to, pad = 0, cls = 'w') => `<span class="ct ${cls}" data-to="${to}" data-pad="${pad}"></span>`;
+
+const LOGO = ['██▄       ','▀███▄     ','  ▀███▄   ','  ▄███▀   ','▄███▀     ','██▀  <span class="cur">▄▄▄▄▄</span>'];
+const INFO = [
+  '<span class="k">you</span><span class="d">@</span><span class="k">ai-recap</span>',
+  '<span class="d">───────────────</span>',
+  '<span class="k">type</span>    <span class="w">deadline negotiator</span>',
+  '<span class="k">prompts</span> <span class="w">6,204</span>',
+  '<span class="k">streak</span>  <span class="w">27 days</span>',
+  '<span class="k">peak</span>    <span class="w">9pm</span>',
+  '<span class="k">top</span>     <span class="w">invoice-thing</span>',
+  '<span class="k">tokens</span>  <span class="w">3.9B</span>'
+];
+const PAL = ['#3a2803','#6b4a05','#a87300','#ffb000','#ffd36b','#f3efe6'].map(c => `<span style="color:${c}">███</span>`).join('');
+
+const fetchFx = () => async c => {
+  await c.wait(120);
+  const b = document.createElement('div'); b.className = 'box' + (c.I ? '' : ' new'); term.appendChild(b);
+  const lg = document.createElement('div'); lg.className = 'logo'; b.appendChild(lg);
+  const info = document.createElement('div'); b.appendChild(info);
+  for (let i = 0; i < INFO.length; i++) {
+    await c.wait(60);
+    if (i < LOGO.length) lg.insertAdjacentHTML('beforeend', (i ? '\n' : '') + LOGO[i]);
+    line(c, INFO[i], '', info);
+  }
+  await c.wait(90); line(c, '', '', info); line(c, PAL, '', info);
+};
+
+/* ---------- the 8 screens ---------- */
+const SCREENS = [
+ { n: 'intro', ops: [
+   cmd('recap --year 2026'),
+   ln('<span class="d">reading prompts.log .......</span> ok', { d: 140 }),
+   ln('<span class="d">counting late nights .......</span> ok', { d: 140 }),
+   ln('<span class="d">compiling regrets ..........</span> ok', { d: 140 }),
+   gap(),
+   big('AI RECAP', { size: 4.7, dur: 480, after: 120 }),
+   big('2026', { size: 4.7, cls: 'w', dur: 300, after: 160 }),
+   gap(),
+   ln('<span class="d"># your year with AI, as a log file.</span>'),
+   ln('<span class="d"># let\'s read it back.</span>'),
+   gap(),
+   ln('tap or press <span class="w">[space]</span> to begin <span class="cur"></span>', { d: 200 })
+ ]},
+ { n: 'prompts', ops: [
+   cmd('recap --prompts'),
+   ln('<span class="d">prompts sent:</span>'),
+   big('', { size: 8.4, count: 6204, f: String, after: 280 }),
+   ln('<span class="d">┌──────────────┬──────────┐</span>'),
+   ln(`<span class="d">│</span> words typed  <span class="d">│</span> ${ct(188430, 8)} <span class="d">│</span>`),
+   ln(`<span class="d">│</span> active days  <span class="d">│</span> ${ct(226, 3)}<span class="d">/365</span> <span class="d">│</span>`),
+   ln(`<span class="d">│</span> words/prompt <span class="d">│</span> ${ct(30, 8)} <span class="d">│</span>`),
+   ln('<span class="d">└──────────────┴──────────┘</span>'),
+   gap(),
+   ln('<span class="d"># ~2 novels of words.</span>'),
+   ln('<span class="d"># most of them were "fix it".</span>'),
+   end()
+ ]},
+ { n: 'hours', ops: [
+   cmd('recap --hours'),
+   ln('<span class="d">you peak at</span>'),
+   big('9PM', { size: 10, after: 160 }),
+   sparkFx(),
+   ln('<span class="w">21:00</span> <span class="d">▸</span> 410 prompts <span class="d">in that hour</span>', { d: 120 }),
+   gap(),
+   ln('<span class="d"># everyone else was winding down.</span>'),
+   ln('<span class="d"># you were spinning up.</span>'),
+   end()
+ ]},
+ { n: 'streak', ops: [
+   cmd('recap --streak'),
+   ln('<span class="d">longest streak:</span>'),
+   big('', { size: 5.3, count: 27, f: n => n + ' DAYS', dur: 800, after: 120 }),
+   ln('<span class="d">feb 26 → mar 24, zero days off</span>'),
+   gap(),
+   calFx(),
+   gap(),
+   ln(`busiest day  <span class="w">mar 14</span> <span class="d">▸</span> ${ct(241, 0)} prompts`),
+   ln('<span class="d"># it was a saturday. we don\'t ask.</span>'),
+   end()
+ ]},
+ { n: 'projects', ops: [
+   cmd('recap --projects --top 5'),
+   ln('<span class="d">PROJECT              PROMPTS</span>'),
+   ln(`<span class="w">invoice-thing</span>        ${bar(9)} ${ct(1320, 5)}`),
+   ln(`~ <span class="d">(home)</span>             ${bar(9 * 870 / 1320)} ${ct(870, 5)}`),
+   ln(`portfolio-v7         ${bar(9 * 655 / 1320)} ${ct(655, 5)}`),
+   ln(`dog-tinder           ${bar(9 * 402 / 1320)} ${ct(402, 5)}`),
+   ln(`todo-app-final-FINAL ${bar(9 * 288 / 1320)} ${ct(288, 5)}`),
+   ln('<span class="d">… +36 more  (41 projects total)</span>'),
+   gap(),
+   ln('<span class="inv">WARN</span> <span class="w">learn-rust</span>: 9 prompts, 2 hours,', { d: 260 }),
+   ln('     then nothing. <span class="w">ghosted.</span>'),
+   gap(),
+   ln('<span class="d"># invoice-thing ate 21% of your year.</span>'),
+   end()
+ ]},
+ { n: 'catchphrase', ops: [
+   cmd('grep -c "ok so" prompts.log'),
+   big('', { size: 11, count: 412, f: String, dur: 800, after: 200 }),
+   ln('<span class="d">times you opened with</span> <span class="w">"ok so"</span>'),
+   gap(),
+   ln('<span class="d">runners-up:</span>'),
+   ln(`<span class="w">"ok so"  </span> ${bar(13, 13)} ${ct(412, 3)}`),
+   ln(`"can you"  ${bar(13 * 301 / 412, 13)} ${ct(301, 3)}`),
+   ln(`"why is"   ${bar(13 * 188 / 412, 13)} ${ct(188, 3)}`),
+   ln(`"wait no"  ${bar(13 * 120 / 412, 13)} ${ct(120, 3)}`),
+   gap(),
+   ln(`<span class="d"># called it</span> "bro" ${ct(63, 0)} <span class="d">times.</span>`),
+   ln('<span class="d"># it never called you bro back.</span>'),
+   end()
+ ]},
+ { n: 'habits', ops: [
+   cmd('diff typed.txt meant.txt'),
+   ln('<span class="d">typos found:</span>'),
+   big('', { size: 8.4, count: 2481, f: String, after: 220 }),
+   ln('<span class="d">--- what you typed</span>'),
+   ln('<span class="d">+++ what you meant</span>'),
+   ln('<span class="d">@@ top offender, ×611 @@</span>'),
+   ln('<span class="minus">- <s>teh</s></span>', { d: 160, cls: 'dl' }),
+   ln('<span class="w">+ the</span>', { d: 160, cls: 'dl' }),
+   gap(),
+   cmd('recap --manners'),
+   ln(`swears   ${bar(13, 13)} ${ct(388, 3)}`),
+   ln(`pleases  ${bar(13 * 212 / 388, 13)} ${ct(212, 3)}`),
+   ln('<span class="d"># 1.8 swears per please. noted.</span>'),
+   end()
+ ]},
+ { n: 'whoami', ops: [
+   cmd('recap --whoami'),
+   ln('<span class="d">you are</span>'),
+   ln('The Deadline', { cls: 'xl', d: 140 }),
+   ln('Negotiator.', { cls: 'xl', d: 140 }),
+   ln('<span class="d"># starts every project at 11pm</span>', { d: 160 }),
+   ln('<span class="d"># the night before.</span>'),
+   cmd('recapfetch'),
+   fetchFx(),
+   end('<span class="d"># screenshot this. you know where.</span>')
+ ]}
+];
+
+/* ---------- navigation, progress, autoplay ---------- */
+const N = SCREENS.length, DUR = 6000;
+let cur = 0, elapsed = 0, paused = false, last = 0, lastPg = '';
+
+function renderPg() {
+  const frac = RM ? 1 : Math.min(1, elapsed / DUR);
+  let s = '[';
+  for (let k = 0; k < N; k++) {
+    if (k) s += ' ';
+    if (k < cur) s += '<b>■■■</b>';
+    else if (k > cur) s += '<u>□□□</u>';
+    else { const n = cur === N - 1 ? 3 : Math.floor(frac * 3 + 1e-6); s += '<b>' + '■'.repeat(n) + '</b>' + '<u>' + '□'.repeat(3 - n) + '</u>'; }
+  }
+  s += ']';
+  if (s !== lastPg) { pgEl.innerHTML = s; lastPg = s; }
+  const p = paused ? '‖ paused' : `${cur + 1}/${N}`;
+  if (pnEl.textContent !== p) pnEl.textContent = p;
+}
+function go(i, instant) {
+  cur = Math.max(0, Math.min(N - 1, i)); elapsed = 0;
+  const g = ++gen; term.innerHTML = '';
+  const I = instant || RM;
+  const c = { g, I, first: true, box: null,
+    wait: ms => I ? Promise.resolve() : new Promise((res, rej) => setTimeout(() => g === gen ? res() : rej('x'), ms)) };
+  (async () => { try { for (const op of SCREENS[cur].ops) { if (g !== gen) return; await op(c); } } catch (e) { if (e !== 'x') console.error(e); } })();
+  renderPg();
+}
+function loop(now) {
+  const dt = last ? now - last : 0; last = now;
+  if (!paused && !RM && cur < N - 1) { elapsed += dt; if (elapsed >= DUR) go(cur + 1); }
+  renderPg(); requestAnimationFrame(loop);
+}
+let downAt = 0, downX = 0;
+card.addEventListener('pointerdown', e => { downAt = performance.now(); downX = e.clientX; paused = true; });
+const release = e => {
+  if (!downAt) return; const held = performance.now() - downAt; downAt = 0; paused = false;
+  if (e.type !== 'pointerup' || held > 280) return;
+  const r = card.getBoundingClientRect();
+  (downX - r.left) < r.width / 3 ? go(cur - 1) : go(cur + 1);
+};
+card.addEventListener('pointerup', release);
+card.addEventListener('pointercancel', release);
+card.addEventListener('pointerleave', e => { if (downAt) { downAt = 0; paused = false; } });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+});
+const q = parseInt(new URLSearchParams(location.search).get('s'), 10);
+go(q >= 1 && q <= N ? q - 1 : 0, q >= 1 && q <= N);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

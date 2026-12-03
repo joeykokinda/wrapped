@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 · particles</title>
+<style>
+:root{--ink:#03050d;--acc:#ff9a4d;--fg:#eef1ff;--dim:rgba(214,222,255,.66);
+  --sans:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#010207;color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{display:grid;place-items:center;font-family:var(--sans);font-weight:300}
+.card{position:relative;height:min(94dvh,900px);aspect-ratio:9/16;border-radius:14px;overflow:hidden;
+  container-type:size;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:radial-gradient(120% 70% at 50% 28%,#0d1638 0%,#070c22 45%,#03050d 100%);
+  box-shadow:0 0 0 1px #ffffff0d,0 40px 120px #000}
+@media (max-width:600px){.card{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;box-shadow:none}}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* progress: hairlines of light */
+.prog{position:absolute;left:5cqw;right:5cqw;top:2.2cqh;display:flex;gap:1.4cqw;z-index:3}
+.prog i{flex:1;height:1px;background:rgba(200,210,255,.18);position:relative}
+.prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--fg)}
+.prog b::after{content:"";position:absolute;right:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 8px 2px rgba(255,154,77,.6);opacity:0}
+.prog i.cur b::after{opacity:1}
+.meta{position:absolute;left:5cqw;right:5cqw;top:3.6cqh;display:flex;justify-content:space-between;z-index:3;
+  font-size:max(9px,1.15cqh);letter-spacing:.38em;text-transform:uppercase;color:var(--dim)}
+/* labels */
+.labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.scr{position:absolute;inset:0;visibility:hidden}
+.scr.on{visibility:visible}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;--ls:.34em;letter-spacing:var(--ls);opacity:0;will-change:opacity,filter}
+.a-c{transform:translate(-50%,-50%);text-align:center}
+.a-l{transform:translate(0,-50%);text-align:left}
+.a-r{transform:translate(-100%,-50%);text-align:right}
+.scr.on .lb{animation:lbIn 1s cubic-bezier(.16,.8,.2,1) var(--d,.8s) both}
+.instant .scr.on .lb{animation-duration:0s!important;animation-delay:0s!important}
+@keyframes lbIn{from{opacity:0;filter:blur(7px);letter-spacing:calc(var(--ls) + .55em)}to{opacity:1;filter:blur(0);letter-spacing:var(--ls)}}
+.k{font-size:max(9px,1.32cqh);text-transform:uppercase;color:var(--dim);font-weight:400}
+.k.acc{color:var(--acc)}
+.big{font-size:min(6.2cqh,13cqw);font-weight:200;--ls:.02em;line-height:1}
+.mid{font-size:min(3.4cqh,7.4cqw);font-weight:200;--ls:.06em;line-height:1.05}
+.body{font-size:min(1.85cqh,4.1cqw);font-weight:300;--ls:.05em;line-height:1.55;color:rgba(232,236,255,.82);white-space:normal;width:78cqw}
+.sm{font-size:max(9px,1.2cqh);text-transform:uppercase;color:var(--dim);--ls:.3em}
+.acc{color:var(--acc)}
+em{font-style:normal;color:var(--acc)}
+.hint{font-size:max(9px,1.2cqh);text-transform:uppercase;--ls:.5em;color:var(--dim)}
+.hint::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:.9em;
+  vertical-align:middle;box-shadow:0 0 10px 2px rgba(255,154,77,.55);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stack{display:flex;flex-direction:column;align-items:center;gap:.9cqh}
+.stack.l{align-items:flex-start}.stack.r{align-items:flex-end}
+.title{font-size:min(4.3cqh,9.2cqw);font-weight:200;--ls:.03em;line-height:1.08;white-space:normal;width:86cqw}
+.sub{font-size:min(1.7cqh,3.8cqw);font-weight:300;--ls:.04em;color:rgba(232,236,255,.75);white-space:normal;width:80cqw}
+.foot{font-size:max(9px,1.1cqh);text-transform:uppercase;--ls:.46em;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.scr.on .lb{animation-duration:0s!important;animation-delay:0s!important}.hint::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="card" role="region" aria-label="AI Recap 2026 story">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="prog" id="prog"></div>
+  <div class="meta"><span id="num">01 / 08</span><span>AI Recap</span></div>
+  <div class="labels" id="labels">
+    <!-- 1 intro -->
+    <section class="scr" aria-label="Intro">
+      <div class="lb k a-c" data-k="kick" style="--d:.5s">AI Recap</div>
+      <div class="lb body a-c" data-k="hook" style="--d:1.1s;text-align:center">a year of talking to machines,<br>pulled back together, point by point.</div>
+      <div class="lb hint a-c" data-k="hint" style="--d:1.7s">tap to begin</div>
+    </section>
+    <!-- 2 prompts -->
+    <section class="scr" aria-label="Prompts">
+      <div class="lb k a-c" data-k="kick" style="--d:.4s">Prompts sent</div>
+      <div class="lb stack a-c" data-k="w" style="--d:1.05s"><span class="mid" data-count="188430">188,430</span><span class="sm">words</span></div>
+      <div class="lb stack a-c" data-k="d" style="--d:1.25s"><span class="mid" data-count="226">226</span><span class="sm">active days</span></div>
+      <div class="lb body a-c" data-k="foot" style="--d:1.7s;text-align:center">roughly two novels of typing,<br>all of it to a chatbot.</div>
+    </section>
+    <!-- 3 peak -->
+    <section class="scr" aria-label="Peak hour">
+      <div class="lb k a-c" data-k="kick" style="--d:.3s">You peak at</div>
+      <div class="lb big a-c" data-k="c" style="--d:1.1s">9<span style="font-size:.5em;letter-spacing:.08em">PM</span></div>
+      <div class="lb sm a-c" data-k="h0" style="--d:.7s">midnight</div>
+      <div class="lb sm a-c" data-k="h12" style="--d:.8s">noon</div>
+      <div class="lb sm acc a-c" data-k="tip" style="--d:1.4s">410 prompts</div>
+      <div class="lb body a-c" data-k="foot" style="--d:1.7s;text-align:center">the night shift. your busiest hour<br>starts when everyone else logs off.</div>
+    </section>
+    <!-- 4 streak -->
+    <section class="scr" aria-label="Streak">
+      <div class="lb k a-c" data-k="kick" style="--d:.3s">Longest streak</div>
+      <div class="lb big a-c" data-k="big" style="--d:1.35s"><span data-count="27">27</span> <span style="font-size:.42em;letter-spacing:.16em">DAYS</span></div>
+      <div class="lb sm a-l" data-k="d1" style="--d:.9s">day 1</div>
+      <div class="lb sm a-r" data-k="d27" style="--d:1.5s">day 27</div>
+      <div class="lb stack l a-l" data-k="busy" style="--d:1.6s"><span class="k acc">Busiest day</span><span class="mid">Mar 14</span><span class="sm"><span data-count="241">241</span> prompts</span></div>
+    </section>
+    <!-- 5 projects -->
+    <section class="scr" aria-label="Top projects">
+      <div class="lb k a-c" data-k="kick" style="--d:.3s">Where it all went</div>
+      <div class="lb sm a-c" data-k="tot" style="--d:.6s"><span data-count="41" style="color:var(--fg)">41</span> projects · five that mattered</div>
+      <div class="lb stack a-c" data-k="p0" style="--d:1.0s"><span class="sm acc" style="--ls:.16em">invoice-thing</span><span class="sm" style="opacity:.7">1,320</span></div>
+      <div class="lb stack a-c" data-k="p1" style="--d:1.1s"><span class="sm" style="color:var(--fg);--ls:.16em">~ home folder</span><span class="sm" style="opacity:.7">870</span></div>
+      <div class="lb stack a-c" data-k="p2" style="--d:1.2s"><span class="sm" style="color:var(--fg);--ls:.16em">portfolio-v7</span><span class="sm" style="opacity:.7">655</span></div>
+      <div class="lb stack a-c" data-k="p3" style="--d:1.3s"><span class="sm" style="color:var(--fg);--ls:.16em">dog-tinder</span><span class="sm" style="opacity:.7">402</span></div>
+      <div class="lb stack a-c" data-k="p4" style="--d:1.4s"><span class="sm" style="color:var(--fg);--ls:.16em">todo-app-final-FINAL</span><span class="sm" style="opacity:.7">288</span></div>
+      <div class="lb stack l a-l" data-k="rust" style="--d:1.9s"><span class="sm" style="color:var(--fg);--ls:.2em">learn-rust</span><span class="sm" style="--ls:.2em">9 prompts · 2 hours</span><span class="sm acc" style="--ls:.2em">ghosted →</span></div>
+    </section>
+    <!-- 6 catchphrase -->
+    <section class="scr" aria-label="Catchphrase">
+      <div class="lb k a-c" data-k="kick" style="--d:.3s">Your opening line</div>
+      <div class="lb stack a-c" data-k="n" style="--d:1.2s"><span class="mid"><span data-count="412">412</span> times</span></div>
+      <div class="lb sm a-c" data-k="run" style="--d:1.45s">can you 301 &nbsp;·&nbsp; why is 188 &nbsp;·&nbsp; wait no 120</div>
+      <div class="lb body a-c" data-k="bro" style="--d:1.8s;text-align:center">and you called it <em>“bro”</em> 63 times.</div>
+    </section>
+    <!-- 7 habits -->
+    <section class="scr" aria-label="Bad habits">
+      <div class="lb stack a-c" data-k="ty" style="--d:.4s"><span class="mid" data-count="2481">2,481</span><span class="k">typos</span></div>
+      <div class="lb body a-c" data-k="teh" style="--d:1.2s;text-align:center">top offender: <em>teh</em>, 611 times</div>
+      <div class="lb sm a-l" data-k="sw" style="--d:1.3s"><span class="acc"><span data-count="388">388</span></span> &nbsp;swears</div>
+      <div class="lb sm a-l" data-k="pl" style="--d:1.5s"><span style="color:var(--fg)"><span data-count="212">212</span></span> &nbsp;pleases</div>
+      <div class="lb body a-c" data-k="foot" style="--d:1.9s;text-align:center">rude, but you meant well.</div>
+    </section>
+    <!-- 8 share -->
+    <section class="scr" aria-label="Personality and share card">
+      <div class="lb k a-c" data-k="kick" style="--d:.3s">Your AI personality</div>
+      <div class="lb title a-c" data-k="title" style="--d:.7s;text-align:center">The Deadline Negotiator</div>
+      <div class="lb sub a-c" data-k="sub" style="--d:1.0s;text-align:center">Starts every project at 11pm the night before.</div>
+      <div class="lb stack a-c" data-k="n0" style="--d:1.2s"><span class="mid acc">6,204</span><span class="sm">prompts</span></div>
+      <div class="lb stack a-c" data-k="n1" style="--d:1.3s"><span class="mid">27</span><span class="sm">day streak</span></div>
+      <div class="lb stack a-c" data-k="n2" style="--d:1.4s"><span class="mid">9pm</span><span class="sm">peak hour</span></div>
+      <div class="lb stack a-c" data-k="n3" style="--d:1.5s"><span class="mid" style="font-size:min(2.4cqh,5.2cqw)">invoice-thing</span><span class="sm">top project</span></div>
+      <div class="lb stack a-c" data-k="n4" style="--d:1.6s"><span class="mid">3.9B</span><span class="sm">tokens</span></div>
+      <div class="lb foot a-c" data-k="foot" style="--d:1.9s">AI Recap 2026 &nbsp;·&nbsp; constellation of a year</div>
+    </section>
+  </div>
+</div>
+<script>
+(()=>{
+'use strict';
+const card=document.getElementById('card'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SCR=[...document.querySelectorAll('.scr')],COUNT=SCR.length;
+const FONT='"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif';
+const DUR=6;
+// seeded rng for stable screenshots
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+
+// ---------- particles ----------
+const N=innerWidth<520?3200:4200;
+const px=new Float32Array(N),py=new Float32Array(N),vx=new Float32Array(N),vy=new Float32Array(N),
+      tx=new Float32Array(N),ty=new Float32Array(N),hx=new Float32Array(N),hy=new Float32Array(N),
+      del=new Float32Array(N),kk=new Float32Array(N),sz=new Float32Array(N),ph=new Float32Array(N);
+const cls=new Uint8Array(N); // 0 dust,1 white,2 accent,3 dim
+const perm=new Int32Array(N);
+let W=0,H=0,M=0,DPR=1;
+for(let i=0;i<N;i++){perm[i]=i;kk[i]=.75+rnd()*.5;sz[i]=1.05+rnd()*.85;ph[i]=rnd()*6.283;}
+
+function resize(){
+  const r=card.getBoundingClientRect();W=r.width;H=r.height;M=Math.min(W,H*.5625);
+  DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+
+// ---------- offscreen text sampler ----------
+const oc=document.createElement('canvas'),ox=oc.getContext('2d',{willReadFrequently:true});
+function sampleText(str,cx,cy,maxW,maxH,n,weight=800){
+  let fs=maxH;ox.font=`${weight} ${fs}px ${FONT}`;
+  const w0=ox.measureText(str).width;if(w0>maxW)fs*=maxW/w0;
+  ox.font=`${weight} ${fs}px ${FONT}`;const mt=ox.measureText(str);
+  const asc=mt.actualBoundingBoxAscent||fs*.72,des=mt.actualBoundingBoxDescent||0;
+  const bw=Math.ceil(mt.width+20),bh=Math.ceil(asc+des+20);
+  oc.width=bw;oc.height=bh;ox.font=`${weight} ${fs}px ${FONT}`;ox.fillStyle='#fff';ox.textBaseline='alphabetic';
+  ox.fillText(str,10,10+asc);
+  const d=ox.getImageData(0,0,bw,bh).data;let cnt=0;
+  for(let i=3;i<d.length;i+=4)if(d[i]>128)cnt++;
+  const s=Math.max(1,Math.sqrt(cnt/n));const pts=[];
+  const ox0=cx-bw/2,oy0=cy-(10+(asc+des)/2);
+  for(let y=s/2;y<bh;y+=s)for(let x=s/2;x<bw;x+=s){
+    const jx=x+(rnd()-.5)*s*.6,jy=y+(rnd()-.5)*s*.6;const ix=jx|0,iy=jy|0;
+    if(ix<0||iy<0||ix>=bw||iy>=bh)continue;
+    if(d[(iy*bw+ix)*4+3]>128)pts.push([ox0+jx,oy0+jy]);
+  }
+  for(let i=pts.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
+  if(pts.length>n)pts.length=n;
+  const base=pts.length;for(let i=0;pts.length<n&&base;i++){const p=pts[i%base];pts.push([p[0]+(rnd()-.5)*s,p[1]+(rnd()-.5)*s])}
+  return {pts,fs,w:mt.width,h:asc+des};
+}
+
+// ---------- builder ----------
+class B{constructor(){this.x=[];this.y=[];this.c=[];this.d=[];}
+  add(x,y,c=1,d=0){this.x.push(x);this.y.push(y);this.c.push(c);this.d.push(d);return this.x.length-1}
+  get n(){return this.x.length}}
+const els=SCR.map(s=>{const o={};s.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e);return o});
+const place=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
+function disc(b,cx,cy,r,n,c,d=0,dj=0){for(let i=0;i<n;i++){const a=rnd()*6.283,rr=r*Math.pow(rnd(),.85);b.add(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,c,d+rnd()*dj)}}
+function star(b,cx,cy,r,n,c,d=0){ // tight core + 4 faint spikes
+  const core=Math.round(n*.62);for(let i=0;i<core;i++){b.add(cx+gauss()*r*.35,cy+gauss()*r*.35,c,d+rnd()*.06)}
+  for(let i=core;i<n;i++){const k=i%4,t=Math.pow(rnd(),1.6)*r*2.6*(k<2?1:.8);const ax=k===0?1:k===1?-1:0,ay=k===2?1:k===3?-1:0;b.add(cx+ax*t,cy+ay*t,c,d+.05+rnd()*.06)}
+}
+function line(b,x0,y0,x1,y1,gap,c,d=0,dd=.4){const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/gap));
+  for(let i=0;i<=n;i++){const t=i/n;b.add(x0+(x1-x0)*t+(rnd()-.5)*.8,y0+(y1-y0)*t+(rnd()-.5)*.8,c,d+t*dd)}}
+
+const HOURS=[61,44,30,12,4,2,3,20,88,190,260,310,280,300,340,372,330,250,210,280,350,410,300,140];
+const PROJ=[1320,870,655,402,288];
+
+// each screen: build(b) -> optional tick(t,S)
+const screens=[
+// 1 intro
+{build(b){const E=els[0];const r=sampleText('2026',W/2,H*.47,W*.72,H*.2,Math.round(N*.62));
+  r.pts.forEach(p=>b.add(p[0],p[1],1,(p[0]/W)*.35));
+  // accent spark trailing the year
+  star(b,W/2+r.w/2+M*.05,H*.47-r.h*.42,M*.018,60,2,.6);
+  place(E.kick,W/2,H*.47-r.h/2-H*.07);place(E.hook,W/2,H*.47+r.h/2+H*.09);place(E.hint,W/2,H*.88);}},
+// 2 prompts
+{build(b){const E=els[1];const cy=H*.42;const r=sampleText('6,204',W/2,cy,W*.86,H*.2,Math.round(N*.66));
+  r.pts.forEach(p=>b.add(p[0],p[1],1,(p[0]/W)*.3));
+  const ly=cy+r.h/2+H*.07;line(b,W*.36,ly,W*.64,ly,3.2,2,.5,.3);
+  place(E.kick,W/2,cy-r.h/2-H*.07);place(E.w,W*.29,ly+H*.075);place(E.d,W*.71,ly+H*.075);place(E.foot,W/2,H*.82);}},
+// 3 peak hour radial wave
+{build(b,S){const E=els[2];const cx=W/2,cy=H*.48,R0=M*.16,L=M*.29,mx=410,sum=HOURS.reduce((a,c)=>a+c,0);
+  const budget=Math.round(N*.56);S.p=[];
+  const ang=h=>-Math.PI/2+h/24*Math.PI*2;
+  HOURS.forEach((v,h)=>{const n=Math.max(6,Math.round(v/sum*budget));for(let i=0;i<n;i++){const u=Math.pow(rnd(),.8);
+    const r=R0+u*L*(v/mx),a=ang(h)+(rnd()-.5)*(Math.PI/12)*.42*(1-u*.4);
+    const j=b.add(cx+Math.cos(a)*r,cy+Math.sin(a)*r,h===21?2:1,h*.028+u*.1);S.p[j]=[a,r,h]}});
+  // the wave outline through spoke tips (cosine-interpolated)
+  const on=420;for(let i=0;i<on;i++){const f=i/on*24,h0=Math.floor(f)%24,h1=(h0+1)%24,t=(1-Math.cos((f-Math.floor(f))*Math.PI))/2;
+    const v=HOURS[h0]*(1-t)+HOURS[h1]*t,r=R0+L*(v/mx)+3,a=-Math.PI/2+f/24*Math.PI*2;
+    const j=b.add(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,.5+f*.02);S.p[j]=[a,r,f]}
+  // inner ring
+  for(let i=0;i<150;i++){const a=i/150*6.283;b.add(cx+Math.cos(a)*R0*.86,cy+Math.sin(a)*R0*.86,3,.3+i/150*.4)}
+  S.cx=cx;S.cy=cy;S.R0=R0;
+  const lr=R0+L+M*.06;place(E.h0,cx,cy-lr);place(E.h12,cx,cy+lr);
+  const a21=ang(21),rt=R0+L+M*.06;place(E.tip,Math.max(W*.2,cx+Math.cos(a21)*rt),cy+Math.sin(a21)*rt-M*.03);
+  place(E.c,cx,cy);place(E.kick,cx,H*.15);place(E.foot,cx,H*.84);},
+ tick(t,S){const map=S.map;for(let j=0;j<map.length;j++){const q=S.p[j];if(!q)continue;const [a,r,h]=q;
+   const rr=S.R0+(r-S.R0)*(1+.07*Math.sin(t*2.4-h*.55));const p=map[j];tx[p]=S.cx+Math.cos(a)*rr;ty[p]=S.cy+Math.sin(a)*rr}}},
+// 4 streak
+{build(b){const E=els[3];const y=H*.45,x0=W*.09,x1=W*.91,sp=(x1-x0)/26;
+  for(let i=0;i<27;i++){const x=x0+i*sp;star(b,x,y,Math.min(sp*.22,M*.012),46,1,.15+i*.045)}
+  // faint baseline of the rest of the year
+  line(b,x0,y+M*.07,x1,y+M*.07,4.5,3,.2,.6);
+  const bx=W*.3,by=H*.64;star(b,bx,by,M*.03,420,2,1.25);
+  place(E.kick,W/2,H*.2);place(E.big,W/2,H*.3);place(E.d1,x0-4,y+M*.12);place(E.d27,x1+4,y+M*.12);
+  place(E.busy,bx+M*.15,by);}},
+// 5 projects: orbiting clusters + lonely learn-rust
+{build(b,S){const E=els[4];const cx=W/2,cy=H*.52,R=M*.33,budget=Math.round(N*.66),sum=PROJ.reduce((a,c)=>a+c,0);
+  S.cx=cx;S.cy=cy;S.R=R;S.p=[];S.cl=[];
+  PROJ.forEach((v,k)=>{const cr=R*.43*Math.sqrt(v/1320),base=-Math.PI/2+k/5*6.283;S.cl.push([base,cr]);
+    const n=Math.round(v/sum*budget);for(let i=0;i<n;i++){const rr=cr*Math.pow(rnd(),.9),a=rnd()*6.283;
+      const j=b.add(cx+Math.cos(base)*R+Math.cos(a)*rr,cy+Math.sin(base)*R+Math.sin(a)*rr,k===0?2:1,.1+k*.12+rnd()*.15);S.p[j]=[k,rr,a]}});
+  // orbit path, faint
+  for(let i=0;i<160;i++){const a=i/160*6.283;b.add(cx+Math.cos(a)*R,cy+Math.sin(a)*R,3,.4+i/160*.5)}
+  S.rust=[];for(let i=0;i<7;i++){S.rust.push(b.add(W*.72,H*.86,1,1.4))}
+  place(E.kick,cx,H*.11);place(E.tot,cx,H*.165);S.E=E;this.tick(0,S);},
+ tick(t,S){const map=S.map,E=S.E,om=RM?0:t*.07;
+   const cc=S.cl.map(([base,cr])=>[S.cx+Math.cos(base+om)*S.R,S.cy+Math.sin(base+om)*S.R,cr,base+om]);
+   if(map){for(let j=0;j<map.length;j++){const q=S.p[j];if(!q)continue;const [k,rr,a]=q,c=cc[k];
+     const aa=a+(RM?0:t*(1.1/(.35+rr/c[2])));const p=map[j];tx[p]=c[0]+Math.cos(aa)*rr;ty[p]=c[1]+Math.sin(aa)*rr}}
+   cc.forEach((c,k)=>{const e=E['p'+k],hw=(e.offsetWidth||80)/2,dy=Math.sin(c[3]),o=c[2]+M*.07;
+     let lx=Math.max(hw+8,Math.min(W-hw-8,c[0])),ly=c[1]+(k===0?-o:o);place(e,lx,ly)});
+   const tt=RM?3:Math.min(t,25),rx=W*.72+tt*7,ry=H*.86+tt*2.2;
+   if(map)S.rust.forEach((j,i)=>{const p=map[j];tx[p]=rx+Math.cos(i*.9)*1.3;ty[p]=ry+Math.sin(i*.9)*1.3});
+   place(E.rust,W*.08,H*.86);}},
+// 6 catchphrase
+{build(b){const E=els[5];const cy=H*.42;const r=sampleText('ok so',W/2,cy,W*.84,H*.2,Math.round(N*.64));
+  r.pts.forEach(p=>b.add(p[0],p[1],2,(p[0]/W)*.45));
+  place(E.kick,W/2,cy-r.h/2-H*.08);place(E.n,W/2,cy+r.h/2+H*.075);place(E.run,W/2,cy+r.h/2+H*.15);place(E.bro,W/2,H*.82);}},
+// 7 habits
+{build(b,S){const E=els[6];const cy=H*.34;const r=sampleText('teh',W/2,cy,W*.6,H*.16,Math.round(N*.42));
+  S.g=[];r.pts.forEach(p=>{const j=b.add(p[0],p[1],1,(p[0]/W)*.3);S.g[j]=[p[0],p[1]]});
+  const x0=W*.12,len=W*.76,bh=M*.028,y1=H*.62,y2=H*.72;
+  const bar=(y,frac,n,c,d0)=>{for(let i=0;i<n;i++){const u=rnd();b.add(x0+u*len*frac,y+(rnd()-.5)*bh,c,d0+u*.55)}};
+  bar(y1,1,560,2,.7);bar(y2,212/388,306,1,.9);
+  place(E.ty,W/2,H*.15);place(E.teh,W/2,cy+r.h/2+H*.06);place(E.sw,x0,y1-bh-H*.022);place(E.pl,x0,y2-bh-H*.022);place(E.foot,W/2,H*.84);},
+ tick(t,S){if(RM)return;const map=S.map,ph2=Math.floor(t*9);for(let j=0;j<map.length;j++){const q=S.g[j];if(!q)continue;const p=map[j];
+   // glitch: a band of the word jumps sideways for a frame or two
+   const band=Math.floor(q[1]/6),hit=((band*7+ph2*13)%23)===0;tx[p]=q[0]+(hit?((band%2)?7:-7):0);ty[p]=q[1]}}},
+// 8 share: constellation
+{build(b){const E=els[7];const nodes=[[.25,.36,2,190,.028],[.74,.33,1,120,.02],[.78,.56,1,110,.019],[.27,.62,1,130,.022],[.56,.76,1,140,.024]];
+  const P=nodes.map(n=>[W*n[0],H*n[1]]);
+  const edges=[[0,1],[1,2],[2,4],[4,3],[3,0],[0,2]];
+  edges.forEach(([a,c],i)=>line(b,P[a][0],P[a][1],P[c][0],P[c][1],5.5,3,.5+i*.12,.35));
+  nodes.forEach((n,i)=>star(b,P[i][0],P[i][1],M*n[4],n[3],n[2],.2+i*.1));
+  // scattered faint field stars
+  for(let i=0;i<34;i++)star(b,W*(.08+rnd()*.84),H*(.25+rnd()*.62),M*.004,6,3,.3+rnd()*.6);
+  const off=M*.1;
+  place(E.n0,P[0][0],P[0][1]-off);place(E.n1,P[1][0],P[1][1]-off);place(E.n2,P[2][0]-off*.2,P[2][1]+off*1.05);
+  place(E.n3,P[3][0],P[3][1]+off*1.05);place(E.n4,P[4][0],P[4][1]+off*1.05);
+  place(E.kick,W/2,H*.09);place(E.title,W/2,H*.15);place(E.sub,W/2,H*.222);place(E.foot,W/2,H*.93);}}
+];
+
+// ---------- state ----------
+let cur=0,ts=0,elapsed=0,paused=false,last=performance.now(),S={};
+let mx=-1e4,my=-1e4,mOn=false;
+const prog=document.getElementById('prog'),num=document.getElementById('num');
+for(let i=0;i<COUNT;i++){const s=document.createElement('i');s.appendChild(document.createElement('b'));prog.appendChild(s)}
+const bars=[...prog.children];
+
+function layout(i,mode){ // mode: 'explode' | 'snap' | 'soft'
+  seed=101+i*977;S={};
+  const b=new B();const sc=screens[i];sc.build.call(sc,b,S);
+  for(let k=N-1;k>0;k--){const j=(rnd()*(k+1))|0;const t=perm[k];perm[k]=perm[j];perm[j]=t}
+  const n=Math.min(b.n,N),map=new Int32Array(n);
+  for(let j=0;j<n;j++){const p=perm[j];tx[p]=b.x[j];ty[p]=b.y[j];cls[p]=b.c[j];del[p]=b.d[j];map[j]=p}
+  for(let j=n;j<N;j++){const p=perm[j];cls[p]=0;hx[p]=rnd()*W;hy[p]=rnd()*H;tx[p]=hx[p];ty[p]=hy[p];del[p]=rnd()*.4}
+  S.map=map;if(sc.tick)sc.tick.call(sc,0,S);
+  if(mode==='snap'){for(let p=0;p<N;p++){px[p]=tx[p];py[p]=ty[p];vx[p]=vy[p]=0;del[p]=0}}
+  else if(mode==='explode'){const cx=W/2,cy=H/2;
+    for(let p=0;p<N;p++){const dx=px[p]-cx,dy=py[p]-cy,d=Math.hypot(dx,dy)+1,f=260+rnd()*620;
+      vx[p]+=dx/d*f+(-dy/d)*f*.35+(rnd()-.5)*160;vy[p]+=dy/d*f+(dx/d)*f*.35+(rnd()-.5)*160;del[p]+=.22+rnd()*.16}}
+  else for(let p=0;p<N;p++)del[p]=0;
+}
+function counters(i,instant){
+  SCR[i].querySelectorAll('[data-count]').forEach(el=>{const target=+el.dataset.count,fmt=v=>Math.round(v).toLocaleString('en-US');
+    if(instant){el.textContent=fmt(target);return}
+    const lb=el.closest('.lb'),dl=parseFloat(getComputedStyle(lb).getPropertyValue('--d'))||.8,t0=performance.now()+dl*1000,dur=1100;
+    el.textContent='0';const step=now=>{if(cur!==i)return;const k=Math.min(1,Math.max(0,(now-t0)/dur));el.textContent=fmt(target*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+}
+function go(i,mode='explode'){
+  i=Math.max(0,Math.min(COUNT-1,i));cur=i;ts=0;elapsed=0;
+  const instant=mode==='snap'||RM;card.classList.toggle('instant',instant);
+  SCR.forEach(s=>s.classList.remove('on'));void card.offsetWidth;SCR[i].classList.add('on');
+  layout(i,RM?'snap':mode);counters(i,instant);
+  num.textContent=String(i+1).padStart(2,'0')+' / '+String(COUNT).padStart(2,'0');
+  bars.forEach((e,k)=>{e.classList.toggle('cur',k===i);e.firstChild.style.width=k<i?'100%':'0%'});
+  if(RM)draw(true);
+}
+
+// ---------- loop ----------
+function step(dt){
+  const sc=screens[cur];if(sc.tick)sc.tick.call(sc,ts,S);
+  const K=62,C=10.5,fr=Math.pow(.9,dt*60),R=M*.13,R2=R*R,t=ts;
+  for(let p=0;p<N;p++){
+    if(cls[p]===0){tx[p]=hx[p]+Math.sin(t*.25+ph[p])*9;ty[p]=hy[p]+Math.cos(t*.21+ph[p]*1.3)*9}
+    let ax=0,ay=0;
+    if(ts>del[p]){const k=K*kk[p];ax=(tx[p]-px[p])*k-vx[p]*C;ay=(ty[p]-py[p])*k-vy[p]*C}
+    else{vx[p]*=fr;vy[p]*=fr}
+    if(mOn){const dx=px[p]-mx,dy=py[p]-my,d2=dx*dx+dy*dy;if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R)*2600;ax+=dx/d*f;ay+=dy/d*f}}
+    vx[p]+=ax*dt;vy[p]+=ay*dt;px[p]+=vx[p]*dt;py[p]+=vy[p]*dt;
+  }
+}
+const COL=['rgba(150,170,255,.30)','rgba(238,242,255,.82)','rgba(255,168,96,.95)','rgba(190,200,255,.38)'];
+function draw(full){
+  if(full){ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H)}
+  else{ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,W,H)}
+  ctx.globalCompositeOperation='lighter';
+  const X=full?tx:px,Y=full?ty:py;
+  // accent glow first
+  ctx.fillStyle='rgba(255,130,50,.10)';
+  for(let p=0;p<N;p++)if(cls[p]===2){const s=sz[p]*3.4;ctx.fillRect(X[p]-s/2,Y[p]-s/2,s,s)}
+  for(let c=0;c<4;c++){ctx.fillStyle=COL[c];const k=c===0?.8:c===3?.85:1;
+    for(let p=0;p<N;p++)if(cls[p]===c){const s=sz[p]*k;ctx.fillRect(X[p]-s/2,Y[p]-s/2,s,s)}}
+}
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;
+  if(!RM){ts+=dt;step(dt);draw(false)}
+  if(!paused&&cur<COUNT-1){elapsed+=dt;if(elapsed>=DUR){go(cur+1);}}
+  bars[cur].firstChild.style.width=(cur===COUNT-1?100:Math.min(100,elapsed/DUR*100))+'%';
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+let downT=0,downX=0,downY=0,isDown=false;
+card.addEventListener('pointerdown',e=>{isDown=true;paused=true;downT=performance.now();downX=e.clientX;downY=e.clientY});
+const up=e=>{if(!isDown)return;isDown=false;paused=false;
+  if(performance.now()-downT<320&&Math.hypot(e.clientX-downX,e.clientY-downY)<14){
+    const r=card.getBoundingClientRect();(e.clientX-r.left)<r.width/3?go(cur-1):go(cur+1)}};
+card.addEventListener('pointerup',up);card.addEventListener('pointercancel',()=>{isDown=false;paused=false});
+card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mOn=!RM});
+card.addEventListener('pointerleave',()=>{mOn=false;if(isDown){isDown=false;paused=false}});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{resize();layout(cur,RM?'snap':'soft');if(RM)draw(true)},120)});
+
+// ---------- boot ----------
+resize();
+for(let p=0;p<N;p++){px[p]=rnd()*W;py[p]=rnd()*H}
+const qs=parseInt(new URLSearchParams(location.search).get('s'),10);
+const startOn=qs>=1&&qs<=COUNT?qs-1:0;
+const boot=()=>{if(qs>=1&&qs<=COUNT)go(startOn,'snap');else go(0,'explode');last=performance.now();requestAnimationFrame(frame)};
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(boot);
+})();
+</script>
+</body>
+</html>

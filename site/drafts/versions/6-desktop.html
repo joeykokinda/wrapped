@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 · RecapOS</title>
+<style>
+:root{
+  --sys:Tahoma,Verdana,Geneva,"Segoe UI",sans-serif;
+  --blk:"Arial Black","Arial Bold",Gadget,Impact,sans-serif;
+  --wall:#2f7f83;
+  --chrome:#cac6bd;
+  --hi:#fdfcf7;
+  --lt:#e4e0d6;
+  --sh:#7b776e;
+  --dk:#17160f;
+  --navy:#22297a;
+  --peri:#6f7fd6;
+  --title:linear-gradient(90deg,#1e2570 0%,#4552ad 55%,#8a97e6 100%);
+  --title-off:linear-gradient(90deg,#7b776e,#b4b0a6);
+  --red:#c42f27;
+  --yel:#f2cf3f;
+  --grn:#3ae66a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#101119}
+body{display:grid;place-items:center;overflow:hidden;font-family:var(--sys);
+  background:radial-gradient(120% 80% at 50% 40%,#1d2030 0%,#0d0e14 70%)}
+
+/* ---------- bevels ---------- */
+.raised{box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt)}
+.sunken{box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
+
+/* ---------- card ---------- */
+.card{position:relative;height:min(94dvh,900px);width:calc(min(94dvh,900px) * 9 / 16);container-type:size;
+  display:flex;flex-direction:column;background:var(--chrome);overflow:hidden;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:default;
+  box-shadow:0 0 0 1px #000,0 0 0 5px #2a2b33,0 0 0 6px #000,0 40px 90px rgba(0,0,0,.6)}
+@media (max-width:600px){
+  body{place-items:stretch}
+  .card{height:100dvh;width:100vw;box-shadow:none}
+}
+
+/* ---------- top progress (system strip) ---------- */
+.topbar{flex:0 0 auto;height:4.6cqh;display:flex;align-items:center;gap:1.6cqw;padding:0 1.8cqw;z-index:5}
+.logo{display:flex;align-items:center;gap:.8cqw;font-weight:bold;font-size:2.6cqw;color:#111;white-space:nowrap}
+.logo svg{width:3.4cqw;height:3.4cqw}
+.segs{flex:1;display:flex;gap:.9cqw}
+.seg{flex:1;height:2.1cqh;background:#fff;padding:3px}
+.seg i{display:block;height:100%;width:0;
+  background:repeating-linear-gradient(90deg,var(--navy) 0 1.05cqw,transparent 1.05cqw 1.4cqw)}
+.pg{font-size:2.3cqw;color:#333;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ---------- desktop ---------- */
+.desk{flex:1;position:relative;overflow:hidden;background-color:var(--wall);
+  background-image:
+    radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px),
+    radial-gradient(130% 90% at 60% 40%,rgba(255,255,255,.08),rgba(0,0,0,.22));
+  background-size:4px 4px,100% 100%}
+.wm{position:absolute;right:4cqw;bottom:2cqh;font-family:var(--blk);font-size:15cqw;color:rgba(255,255,255,.07);line-height:1;letter-spacing:-.04em}
+.icons{position:absolute;inset:0;pointer-events:none}
+.ico{position:absolute;left:1.2cqw;width:15cqw;display:flex;flex-direction:column;align-items:center;gap:.5cqh}
+.ico svg{width:8cqw;height:8cqw;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35))}
+.ico span{font-size:2.25cqw;color:#fff;text-align:center;line-height:1.15;padding:0 2px;text-shadow:1px 1px 0 #0a2b2c}
+.ico.sel span{background:var(--navy);outline:1px dotted #fff}
+.desk.boot .ico{animation:pop .2s steps(3,end) var(--d) both}
+
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+
+/* ---------- windows ---------- */
+.win{position:absolute;background:var(--chrome);padding:3px;opacity:0}
+.play .win{animation:winIn .14s ease-out calc(var(--d) + .26s) both}
+@keyframes winIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.ghost{position:absolute;opacity:0;pointer-events:none;border:2px solid #fff;outline:1px solid #000;z-index:40}
+.play .ghost{animation:gz .26s steps(5,end) var(--d)}
+.play .ghost.g2{animation-delay:calc(var(--d) + .05s)}
+@keyframes gz{from{opacity:1;transform:translate(var(--gx),var(--gy)) scale(.06)}to{opacity:1;transform:none}}
+
+.tb{height:4.4cqw;min-height:16px;background:var(--title);color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 .5cqw 0 1cqw;font-weight:bold;font-size:2.7cqw;white-space:nowrap;overflow:hidden}
+.tb>span:first-child{display:flex;align-items:center;gap:1cqw;overflow:hidden}
+.tb .ti{width:3cqw;height:3cqw;flex:0 0 auto}
+.tbb{display:flex;gap:.4cqw}
+.tbb i{display:grid;place-items:center;width:3.5cqw;height:3.1cqw;background:var(--chrome);color:#000;font-style:normal;font-size:2.2cqw;line-height:1;font-weight:bold}
+.play .win.blur .tb{animation:blurT 0s linear var(--bd) forwards}
+@keyframes blurT{to{background:var(--title-off);color:#e8e5dc}}
+.menu{display:flex;gap:3cqw;font-size:2.6cqw;padding:.8cqw 1.4cqw .6cqw;color:#111}
+.menu u{text-decoration:underline}
+.wb{padding:2.4cqw;font-size:2.85cqw;color:#111;line-height:1.35}
+.wb p{margin:0 0 1.6cqw}
+.stat{display:flex;gap:3px;padding:2px 0 0;font-size:2.4cqw;color:#222}
+.stat>span{flex:1;padding:.5cqw 1cqw;white-space:nowrap;overflow:hidden}
+
+.btns{display:flex;justify-content:flex-end;gap:1.6cqw;margin-top:2cqw}
+.btn{display:inline-grid;place-items:center;min-width:17cqw;height:6.2cqw;padding:0 2cqw;background:var(--chrome);font-size:2.75cqw;color:#000;white-space:nowrap;
+  box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt)}
+.btn.def{box-shadow:0 0 0 1px #000,inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt)}
+.btn.dis{color:#8b877d;text-shadow:1px 1px #fff}
+.play .btn.click{animation:press .28s linear var(--cd)}
+@keyframes press{0%,100%{}15%,85%{box-shadow:0 0 0 1px #000,inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--sh);padding-top:3px;padding-left:calc(2cqw + 2px)}}
+
+/* ---------- motion helpers ---------- */
+.pop,.ap{opacity:0}
+.play .pop{animation:pop .24s steps(3,end) var(--d) both}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}1%{opacity:1;transform:scale(.4)}100%{opacity:1;transform:none}}
+.play .ap{animation:ap .01s steps(1) var(--d) both}
+@keyframes ap{from{opacity:0}to{opacity:1}}
+.grow{transform-origin:bottom}
+.play .grow{animation:grow .42s steps(6,end) var(--d) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.wfill{width:0}
+.play .wfill{animation:wfill var(--dur,1s) steps(var(--st,14),end) var(--d) both}
+@keyframes wfill{from{width:0}to{width:var(--w,100%)}}
+.chunk{background:repeating-linear-gradient(90deg,var(--navy) 0 2cqw,transparent 2cqw 2.5cqw)}
+
+/* ---------- cursor ---------- */
+.cur{position:absolute;left:var(--x0);top:var(--y0);width:4.4cqw;height:6.6cqw;z-index:60;opacity:0;pointer-events:none}
+.cur svg{width:100%;height:100%;display:block;transform-origin:10% 5%}
+.play .cur{animation:ap .01s steps(1) var(--d0,.15s) both,cmove .62s cubic-bezier(.55,0,.2,1) var(--d) forwards}
+.play .cur svg{animation:cclick .2s steps(2) var(--cd,99s)}
+@keyframes cmove{to{left:var(--x1);top:var(--y1)}}
+@keyframes cclick{50%{transform:scale(.8)}}
+
+.balloon{position:absolute;z-index:55;background:#fffbd6;border:1px solid #000;border-radius:1.2cqw;padding:1.2cqw 2cqw;font-size:2.75cqw;color:#111;box-shadow:2px 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+.balloon:after{content:"";position:absolute;right:6cqw;bottom:-2.2cqw;border:1.1cqw solid transparent;border-top:1.2cqw solid #000}
+.balloon b{font-weight:bold}
+
+/* ---------- taskbar ---------- */
+.taskbar{flex:0 0 auto;height:5.4cqh;display:flex;align-items:center;gap:1cqw;padding:0 1cqw;z-index:5;
+  box-shadow:inset 0 1px var(--lt),inset 0 2px var(--hi)}
+.start{display:flex;align-items:center;gap:.8cqw;height:72%;padding:0 1.8cqw;background:var(--chrome);font-weight:bold;font-size:2.8cqw;color:#000;flex:0 0 auto}
+.start svg{width:3.4cqw;height:3.4cqw}
+.tasks{flex:1;display:flex;gap:1cqw;height:72%;overflow:hidden}
+.task{flex:0 1 34cqw;min-width:0;display:flex;align-items:center;gap:.8cqw;padding:0 1.2cqw;background:var(--chrome);font-size:2.4cqw;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task svg{width:2.8cqw;height:2.8cqw;flex:0 0 auto}
+.task.act{font-weight:bold;background:repeating-conic-gradient(var(--chrome) 0 25%,#e6e2d9 0 50%) 0 0/2px 2px}
+.tray{height:72%;display:flex;align-items:center;padding:0 2cqw;font-size:2.5cqw;color:#000;flex:0 0 auto;font-variant-numeric:tabular-nums}
+
+/* ---------- shared bits ---------- */
+.big{font-family:var(--blk);letter-spacing:-.02em;line-height:.95;color:#111}
+.field{background:#fff;padding:1cqw 1.4cqw}
+.lbl{font-size:2.5cqw;color:#333}
+.icn{width:7cqw;height:7cqw;flex:0 0 auto}
+.row{display:flex;gap:2.4cqw;align-items:flex-start}
+.group{position:relative;border:1px solid var(--sh);box-shadow:1px 1px 0 var(--hi),inset 1px 1px 0 var(--hi);padding:3cqw 2cqw 1.8cqw;margin-top:2.4cqw}
+.group>legend,.group>.lg{position:absolute;top:-1.6cqw;left:1.6cqw;background:var(--chrome);padding:0 .8cqw;font-size:2.5cqw}
+.tabs{display:flex;gap:0;padding:1.6cqw 1.6cqw 0;font-size:2.55cqw;position:relative;z-index:1}
+.tabs span{padding:.7cqw 2cqw .6cqw;border:1px solid var(--sh);border-bottom:none;box-shadow:inset 1px 1px var(--hi);margin-right:-1px;color:#222;background:var(--chrome);border-radius:3px 3px 0 0}
+.tabs span.on{padding-bottom:1.1cqw;margin-bottom:-1px;font-weight:bold;transform:translateY(-.5cqw)}
+.tabbody{border:1px solid var(--sh);box-shadow:inset 1px 1px var(--hi);margin:0 1.6cqw 1.6cqw}
+
+/* S1 */
+.splash{position:relative;height:47cqw;overflow:hidden;color:#fff;padding:3cqw 3.4cqw;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+    linear-gradient(160deg,#151a56 0%,#2e3a99 55%,#7d8be0 100%)}
+.splash .k{font-size:2.5cqw;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
+.splash .t{font-family:var(--blk);font-size:15cqw;line-height:.86;letter-spacing:-.04em;margin-top:2cqw;color:#fff}
+.splash .y{position:absolute;right:3cqw;bottom:2.2cqw;font-family:var(--blk);font-size:11.5cqw;line-height:1;color:var(--yel);letter-spacing:-.03em;
+  text-shadow:.6cqw .6cqw 0 #0b0e33}
+.splash .bars{position:absolute;left:3.4cqw;bottom:3cqw;width:34cqw;height:2.6cqw;background:#0b0e33;padding:2px}
+.splash .bars i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--yel) 0 1.8cqw,transparent 1.8cqw 2.3cqw)}
+.chk{display:flex;align-items:center;gap:1.4cqw;font-size:2.6cqw;color:#222}
+.chk .box{display:grid;place-items:center;width:3.2cqw;height:3.2cqw;background:#fff;font-size:2.6cqw;font-weight:bold;line-height:1}
+
+/* S2 */
+.copy{display:flex;align-items:center;justify-content:space-between;position:relative;height:13cqw;margin:0 2cqw 1cqw}
+.copy .end{display:flex;flex-direction:column;align-items:center;font-size:2.3cqw;gap:.3cqw}
+.copy .end svg{width:9cqw;height:9cqw}
+.fly{position:absolute;left:12%;top:4%;width:5cqw;height:5cqw;opacity:0}
+.play .fly{animation:fly .55s steps(7,end) var(--d) 5 both}
+.play .fly.f2{animation-delay:calc(var(--d) + .28s)}
+@keyframes fly{0%{opacity:1;transform:translate(0,2cqw)}50%{transform:translate(23cqw,-2.4cqw)}100%{opacity:1;transform:translate(48cqw,2cqw)}}
+.done .fly{opacity:0!important}
+.pbar{height:5cqw;background:#fff;padding:3px;margin:1.4cqw 0 .6cqw}
+.pbar i{display:block;height:100%}
+.n2{font-size:17cqw;margin-top:.6cqw}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1.2cqw 3cqw;align-items:baseline}
+.kv b{font-family:var(--blk);font-size:5.4cqw;font-weight:normal;letter-spacing:-.02em;text-align:right}
+.meter{height:3.4cqw;background:#fff;padding:2px;margin-top:1cqw}
+.meter i{display:block;height:100%}
+
+/* S3 */
+.graph{position:relative;height:36cqw;background-color:#020a04;padding:1.4cqw 1.2cqw 0;display:flex;align-items:flex-end;gap:.45cqw;
+  background-image:linear-gradient(#0d4a20 1px,transparent 1px),linear-gradient(90deg,#0d4a20 1px,transparent 1px);
+  background-size:100% 25%,8.333% 100%}
+.bar{flex:1;background:repeating-linear-gradient(to top,var(--grn) 0 .75cqw,transparent .75cqw 1.05cqw)}
+.bar.pk{background:repeating-linear-gradient(to top,var(--yel) 0 .75cqw,transparent .75cqw 1.05cqw)}
+.axis{display:flex;justify-content:space-between;font-size:2.2cqw;color:#333;padding:.6cqw .4cqw 0}
+.tip{position:absolute;z-index:56;background:#fffbd6;border:1px solid #000;font-size:2.5cqw;padding:.5cqw 1.2cqw;white-space:nowrap;color:#111}
+.clockrow{display:flex;align-items:center;gap:3.4cqw}
+.clockrow svg{width:25cqw;height:25cqw;flex:0 0 auto}
+.hand{transform-box:view-box;transform-origin:50px 50px}
+.hh{transform:rotate(270deg)}
+.play .hh{animation:hh .9s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.play .mh{animation:mh .9s cubic-bezier(.2,.8,.2,1) var(--d) both}
+@keyframes hh{from{transform:rotate(120deg)}to{transform:rotate(270deg)}}
+@keyframes mh{from{transform:rotate(0)}to{transform:rotate(1800deg)}}
+.n3{font-size:16cqw}
+
+/* S4 */
+.calbar{display:flex;align-items:center;justify-content:space-between;padding:0 0 1.4cqw}
+.calbar .arr{display:grid;place-items:center;width:5cqw;height:4.4cqw;background:var(--chrome);font-size:2.2cqw}
+.calbar b{font-size:3.1cqw}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw;background:#fff;padding:1cqw}
+.cal .h{font-size:2.2cqw;text-align:center;color:#555;font-weight:bold;padding:.4cqw 0}
+.cell{position:relative;height:7.4cqw;font-size:2.5cqw;padding:.5cqw .8cqw;color:#222;background:#f4f2ec;border:1px solid #d9d5cb}
+.cell.e{background:transparent;border-color:transparent}
+.play .cell.s{animation:mark .01s steps(1) var(--d) both}
+.done .cell.s,.cell.s.fin{background:var(--navy);color:#fff;border-color:var(--navy)}
+@keyframes mark{from{background:#f4f2ec;color:#222}to{background:var(--navy);color:#fff;border-color:var(--navy)}}
+.cell.hot{outline:.6cqw solid var(--red);outline-offset:-.2cqw;z-index:1}
+.cell .c{position:absolute;right:.6cqw;bottom:.3cqw;font-size:2cqw;color:var(--yel);font-weight:bold}
+.streak{display:flex;align-items:baseline;gap:2cqw;margin-top:2cqw}
+.n4{font-size:17cqw}
+
+/* S5 */
+.addr{display:flex;align-items:center;gap:1.4cqw;padding:0 1.4cqw 1cqw;font-size:2.4cqw}
+.addr .field{flex:1;padding:.6cqw 1cqw;font-size:2.4cqw}
+.list{background:#fff;margin:0 1.4cqw}
+.lh,.lr{display:grid;grid-template-columns:1fr 13cqw 25cqw;align-items:center}
+.lh>span{background:var(--chrome);font-size:2.4cqw;padding:.7cqw 1.2cqw;white-space:nowrap}
+.lr{font-size:2.75cqw;padding:.9cqw 1.2cqw;gap:0}
+.lr .nm{display:flex;align-items:center;gap:1.4cqw;white-space:nowrap;overflow:hidden}
+.lr .nm svg{width:4cqw;height:4cqw;flex:0 0 auto}
+.lr .v{text-align:right;padding-right:2cqw;font-variant-numeric:tabular-nums}
+.lr .sz{height:2.6cqw;background:#e7e4dc}
+.lr .sz i{display:block;height:100%}
+.lr.first{background:var(--navy);color:#fff}
+.lr.first .sz{background:#3a42a0}
+.lr.first .chunk{background:repeating-linear-gradient(90deg,var(--yel) 0 2cqw,transparent 2cqw 2.5cqw)}
+.n5{font-size:7cqw}
+
+/* S6 */
+.paper{background:#fff;margin:0 1.4cqw 1.4cqw;padding:2.4cqw 2.8cqw 3cqw;min-height:40cqw;position:relative}
+.paper .ln{font-family:ui-monospace,"Courier New",monospace;font-size:2.4cqw;color:#999;line-height:1.5}
+.typed{font-family:var(--blk);font-size:19cqw;line-height:1;letter-spacing:-.03em;color:#111;margin:2cqw 0 1.4cqw;white-space:nowrap}
+.caret{display:inline-block;width:1.2cqw;height:15cqw;background:#111;vertical-align:-1cqw;margin-left:.6cqw;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.n6{font-size:8cqw;display:inline}
+.res{background:#fff;padding:.6cqw}
+.res .r{display:grid;grid-template-columns:18cqw 1fr 9cqw;align-items:center;gap:1.6cqw;padding:.6cqw 1cqw;font-size:2.7cqw}
+.res .r.sel{background:var(--navy);color:#fff}
+.res .r .m{height:2.2cqw;background:#e7e4dc}
+.res .r .m i{display:block;height:100%;background:var(--peri)}
+.res .r.sel .m{background:#3a42a0}
+.res .r.sel .m i{background:var(--yel)}
+.res .r span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+
+/* S7 */
+.sp{display:grid;grid-template-columns:1fr 24cqw;gap:2.4cqw}
+.sp .col{display:flex;flex-direction:column;gap:1.4cqw}
+.sp .btn{min-width:0;width:100%}
+.wavy{text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:3px;color:var(--red);font-weight:bold}
+.sug .o{padding:.5cqw 1cqw;font-size:2.7cqw}
+.sug .o.sel{background:var(--navy);color:#fff}
+.n7{font-size:15cqw}
+.vs{display:grid;grid-template-columns:15cqw 1fr 11cqw;gap:1.2cqw 1.6cqw;align-items:center;margin:1.4cqw 0 .4cqw;font-size:2.6cqw}
+.vs .m{height:3.6cqw;background:#fff;padding:2px}
+.vs .m i{display:block;height:100%}
+.vs b{font-family:var(--blk);font-weight:normal;font-size:4.6cqw;text-align:right}
+.redc{background:repeating-linear-gradient(90deg,var(--red) 0 2cqw,transparent 2cqw 2.5cqw)}
+
+/* S8 */
+.sysp{display:grid;grid-template-columns:30cqw 1fr;gap:3cqw;padding:3cqw 2.6cqw 1cqw}
+.sysp .mon{width:30cqw;height:auto}
+.sysp .info{font-size:2.6cqw;line-height:1.45}
+.sysp .info .h{font-weight:bold;margin-top:1.2cqw}
+.persona{font-family:var(--blk);font-size:8.6cqw;line-height:.98;letter-spacing:-.025em;color:var(--navy)}
+.quote{font-size:2.85cqw;margin-top:1.4cqw;color:#222}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:1.6cqw 2cqw;font-size:2.8cqw;align-items:baseline}
+.specs span{color:#333}
+.specs b{text-align:right;font-family:var(--blk);font-weight:normal;font-size:4.8cqw;letter-spacing:-.01em}
+.foot8{font-size:2.2cqw;color:#555;margin-top:.6cqw}
+
+/* ---------- finished-state + hold + reduced motion ---------- */
+.scr.done *,.scr.done{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+.scr.done .ghost{display:none}
+.scr.done .caret{animation:none}
+.card.hold *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  .scr *{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+  .ghost,.fly{display:none!important}
+  .caret{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ic-app" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1" y="2" width="14" height="12" fill="#cac6bd" stroke="#17160f"/>
+      <rect x="2" y="3" width="12" height="3" fill="#22297a"/>
+      <rect x="3" y="7" width="10" height="6" fill="#fff"/>
+      <rect x="4" y="8" width="3" height="4" fill="#f2cf3f"/><rect x="8" y="10" width="4" height="2" fill="#6f7fd6"/>
+    </symbol>
+    <symbol id="ic-pc" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1.5" y="1.5" width="13" height="10" fill="#e4e0d6" stroke="#17160f"/>
+      <rect x="3" y="3" width="10" height="7" fill="#2f7f83"/>
+      <rect x="4" y="4" width="5" height="3" fill="#cac6bd"/><rect x="4" y="4" width="5" height="1" fill="#22297a"/>
+      <rect x="6" y="12" width="4" height="1" fill="#7b776e"/>
+      <rect x="3.5" y="13.5" width="9" height="2" fill="#e4e0d6" stroke="#17160f"/>
+    </symbol>
+    <symbol id="ic-doc" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path d="M3.5 .5h7l3 3v12h-10z" fill="#fff" stroke="#17160f"/>
+      <path d="M10.5 .5v3h3" fill="#cac6bd" stroke="#17160f"/>
+      <rect x="5" y="6" width="6" height="1" fill="#6f7fd6"/><rect x="5" y="8" width="6" height="1" fill="#6f7fd6"/>
+      <rect x="5" y="10" width="4" height="1" fill="#6f7fd6"/><rect x="5" y="12" width="6" height="1" fill="#6f7fd6"/>
+    </symbol>
+    <symbol id="ic-folder" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <path d="M.5 3.5h5l1 1.5h9v9.5H.5z" fill="#f2cf3f" stroke="#17160f"/>
+      <rect x="1" y="6" width="14" height="1" fill="#fff3b0"/>
+      <rect x="1" y="13" width="14" height="1" fill="#c49b1c"/>
+    </symbol>
+    <symbol id="ic-clock" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="6.8" fill="#fff" stroke="#17160f"/>
+      <circle cx="8" cy="8" r="5.6" fill="none" stroke="#cac6bd"/>
+      <path d="M8 8V3.6M8 8H4.4" stroke="#17160f" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="ic-cal" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1.5" y="2.5" width="13" height="12" fill="#fff" stroke="#17160f"/>
+      <rect x="2" y="3" width="12" height="3" fill="#c42f27"/>
+      <rect x="4" y="1" width="1" height="3" fill="#17160f"/><rect x="11" y="1" width="1" height="3" fill="#17160f"/>
+      <g fill="#22297a"><rect x="3" y="8" width="2" height="2"/><rect x="6" y="8" width="2" height="2"/><rect x="9" y="8" width="2" height="2"/><rect x="12" y="8" width="1" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="6" y="11" width="2" height="2"/></g>
+    </symbol>
+    <symbol id="ic-notes" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="2.5" y="1.5" width="11" height="14" fill="#fffbd6" stroke="#17160f"/>
+      <rect x="3" y="2" width="10" height="2" fill="#6f7fd6"/>
+      <g fill="#7b776e"><rect x="4" y="6" width="8" height="1"/><rect x="4" y="8" width="8" height="1"/><rect x="4" y="10" width="6" height="1"/><rect x="4" y="12" width="7" height="1"/></g>
+    </symbol>
+    <symbol id="ic-bin" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="2.5" y="3.5" width="11" height="2" fill="#e4e0d6" stroke="#17160f"/>
+      <rect x="6" y="2" width="4" height="1.5" fill="#7b776e"/>
+      <path d="M3.5 5.5h9l-1 10h-7z" fill="#cac6bd" stroke="#17160f"/>
+      <g fill="#7b776e"><rect x="6" y="7" width="1" height="7"/><rect x="9" y="7" width="1" height="7"/></g>
+    </symbol>
+    <symbol id="ic-warn" viewBox="0 0 32 32">
+      <path d="M16 2 L31 29 H1 Z" fill="#f2cf3f" stroke="#17160f" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="14.2" y="10" width="3.6" height="10" fill="#17160f"/><rect x="14.2" y="22.5" width="3.6" height="3.6" fill="#17160f"/>
+    </symbol>
+    <symbol id="ic-err" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#c42f27" stroke="#17160f" stroke-width="1.5"/>
+      <path d="M10 10 L22 22 M22 10 L10 22" stroke="#fff" stroke-width="3.6"/>
+    </symbol>
+    <symbol id="ic-info" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#fff" stroke="#17160f" stroke-width="1.5"/>
+      <rect x="14" y="13" width="4" height="11" fill="#22297a"/><rect x="14" y="7" width="4" height="4" fill="#22297a"/>
+    </symbol>
+    <symbol id="ic-q" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#22297a" stroke="#17160f" stroke-width="1.5"/>
+      <text x="16" y="23" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="19" fill="#fff">?</text>
+    </symbol>
+    <symbol id="ic-cur" viewBox="0 0 12 19" shape-rendering="crispEdges">
+      <path d="M.5 .5v15l4-3.5 2.6 6 2.6-1.2-2.6-5.8h5z" fill="#fff" stroke="#000"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="card" id="card" aria-label="AI Recap 2026">
+  <div class="topbar raised">
+    <div class="logo"><svg><use href="#ic-app"/></svg>recap.exe</div>
+    <div class="segs" id="segs"></div>
+    <div class="pg" id="pg">1/8</div>
+  </div>
+
+  <div class="desk" id="desk">
+    <div class="wm">26</div>
+    <div class="icons" id="icons">
+      <div class="ico" id="i-recap" style="top:1.4cqh;--d:.05s"><svg><use href="#ic-app"/></svg><span>Recap.exe</span></div>
+      <div class="ico" id="i-pc" style="top:11.8cqh;--d:.1s"><svg><use href="#ic-pc"/></svg><span>This Machine</span></div>
+      <div class="ico" id="i-prompts" style="top:22.2cqh;--d:.15s"><svg><use href="#ic-folder"/></svg><span>Prompts</span></div>
+      <div class="ico" id="i-clock" style="top:32.6cqh;--d:.2s"><svg><use href="#ic-clock"/></svg><span>Clock</span></div>
+      <div class="ico" id="i-cal" style="top:43cqh;--d:.25s"><svg><use href="#ic-cal"/></svg><span>Calendar</span></div>
+      <div class="ico" id="i-proj" style="top:53.4cqh;--d:.3s"><svg><use href="#ic-folder"/></svg><span>Projects</span></div>
+      <div class="ico" id="i-notes" style="top:63.8cqh;--d:.35s"><svg><use href="#ic-notes"/></svg><span>Notes</span></div>
+      <div class="ico" id="i-bin" style="top:74.2cqh;--d:.4s"><svg><use href="#ic-bin"/></svg><span>Recycle Bin</span></div>
+    </div>
+
+    <!-- 1 INTRO -->
+    <section class="scr" data-tasks="Welcome" data-sel="i-recap">
+      <div class="win" data-from="#i-recap" style="left:19%;top:9%;width:77%;--d:.5s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-app"/></svg>Welcome to RecapOS 26</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="splash sunken">
+            <div class="k ap" style="--d:.85s">RecapOS 26 · year-end edition</div>
+            <div class="t pop" style="--d:.95s">AI<br>Recap</div>
+            <div class="bars"><i class="wfill" style="--d:.9s;--dur:.9s;--st:10"></i></div>
+            <div class="y pop" style="--d:1.3s">2026</div>
+          </div>
+          <p class="ap" style="--d:1.45s;margin-top:2.4cqw">Your year with AI has been saved to disk.<br><b>Nothing was lost. Unfortunately.</b></p>
+          <div class="chk ap" style="--d:1.5s"><span class="box sunken">✓</span> Show this every December</div>
+          <div class="btns ap" style="--d:1.5s"><div class="btn def click" id="b1open" style="--cd:2.05s">Open</div><div class="btn">Later</div></div>
+        </div>
+      </div>
+      <div class="balloon pop" style="--d:2.25s;right:4%;bottom:2.5%">Tap anywhere to <b>Open</b> ▸</div>
+      <div class="cur" data-at="#b1open" style="--x0:88%;--y0:96%;--d:1.4s;--cd:2.05s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 2 PROMPTS -->
+    <section class="scr" data-tasks="Copying…|Properties" data-sel="i-prompts">
+      <div class="win blur" data-from="#i-prompts" style="left:9%;top:4%;width:87%;--d:.1s;--bd:2.1s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-doc"/></svg>Copying…</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="copy">
+            <div class="end"><svg><use href="#ic-folder"/></svg>You</div>
+            <svg class="fly" style="--d:.45s"><use href="#ic-doc"/></svg>
+            <svg class="fly f2" style="--d:.45s"><use href="#ic-doc"/></svg>
+            <div class="end"><svg><use href="#ic-pc"/></svg>The AI</div>
+          </div>
+          <div class="lbl">Sending prompts from <b>You</b> to <b>the AI</b></div>
+          <div class="big n2" data-count="6204" data-d="450" data-dur="1450">0</div>
+          <div style="font-size:3.2cqw;font-weight:bold">prompts sent this year</div>
+          <div class="pbar sunken"><i class="wfill chunk" style="--d:.45s;--dur:1.45s;--st:16"></i></div>
+          <div class="lbl">Time remaining: <b class="ap" style="--d:1.9s">none. It's all sent.</b></div>
+          <div class="btns"><div class="btn click" id="b2det" style="--cd:1.95s">Details ▾</div><div class="btn dis">Cancel</div></div>
+        </div>
+      </div>
+      <div class="win" data-from="#b2det" style="left:25%;top:60%;width:68%;--d:2s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-info"/></svg>Properties</span><span class="tbb"><i>?</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="kv">
+            <span>Words typed</span><b data-count="188430" data-d="2300" data-dur="700">0</b>
+            <span>Active days</span><b><span data-count="226" data-d="2350" data-dur="600">0</span><span style="font-size:3cqw;color:#666;font-family:var(--sys)"> / 365</span></b>
+          </div>
+          <div class="meter sunken"><i class="wfill chunk" style="--d:2.35s;--dur:.6s;--st:8;--w:62%"></i></div>
+        </div>
+      </div>
+      <div class="cur" data-at="#b2det" style="--x0:70%;--y0:96%;--d:1.3s;--cd:1.95s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 3 PEAK HOUR -->
+    <section class="scr" data-tasks="System Monitor|Clock" data-sel="i-clock" data-clock="9:00 PM">
+      <div class="win blur" data-from="#i-clock" style="left:5%;top:3%;width:91%;--d:.1s;--bd:1.55s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-pc"/></svg>System Monitor</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="tabs"><span>Apps</span><span class="on">Performance</span><span>Users</span></div>
+        <div class="tabbody" style="padding:2cqw">
+          <div class="lbl" style="margin-bottom:1cqw">Prompt usage history · by hour of day</div>
+          <div class="graph sunken" id="graph"></div>
+          <div class="axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
+        </div>
+        <div class="stat"><span class="sunken">Peak: 21:00</span><span class="sunken">410 prompts/hr</span></div>
+      </div>
+      <div class="win" data-from="#i-clock" style="left:9%;top:55%;width:84%;--d:1.5s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-clock"/></svg>Clock</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="wb clockrow">
+          <svg viewBox="0 0 100 100" style="--d:1.75s">
+            <circle cx="50" cy="50" r="47" fill="#e4e0d6" stroke="#17160f" stroke-width="2"/>
+            <circle cx="50" cy="50" r="41" fill="#fff" stroke="#7b776e" stroke-width="1.5"/>
+            <g stroke="#17160f" stroke-width="3">
+              <path d="M50 12v7M50 81v7M12 50h7M81 50h7"/>
+            </g>
+            <g stroke="#7b776e" stroke-width="1.6">
+              <path d="M69 17.1l-2 3.4M83 31l-3.4 2M83 69l-3.4-2M69 82.9l-2-3.4M31 82.9l2-3.4M17 69l3.4-2M17 31l3.4 2M31 17.1l2 3.4"/>
+            </g>
+            <line class="hand hh" x1="50" y1="50" x2="50" y2="27" stroke="#22297a" stroke-width="5" stroke-linecap="square" style="--d:1.75s"/>
+            <line class="hand mh" x1="50" y1="50" x2="50" y2="16" stroke="#17160f" stroke-width="3" stroke-linecap="square" style="--d:1.75s"/>
+            <circle cx="50" cy="50" r="3.5" fill="#c42f27"/>
+          </svg>
+          <div>
+            <div class="lbl">You peak at</div>
+            <div class="big n3 pop" style="--d:2.35s">9 PM</div>
+            <div class="lbl ap" style="--d:2.45s">when everyone else logs off</div>
+          </div>
+        </div>
+      </div>
+      <div class="tip pop" id="tip3" style="--d:1.25s">21:00 · 410 prompts</div>
+      <div class="cur" data-at="#peakbar" style="--x0:50%;--y0:62%;--d:.7s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 4 STREAK -->
+    <section class="scr" data-tasks="Calendar|Reminder" data-sel="i-cal">
+      <div class="win blur" data-from="#i-cal" style="left:5%;top:3%;width:91%;--d:.1s;--bd:1.85s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-cal"/></svg>Calendar</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="calbar"><span class="arr raised">◀</span><b>March 2026</b><span class="arr raised">▶</span></div>
+          <div class="cal sunken" id="cal"></div>
+          <div class="streak">
+            <div class="big n4" data-count="27" data-d="450" data-dur="950">0</div>
+            <div><div style="font-size:3.4cqw;font-weight:bold">days in a row</div><div class="lbl">longest streak, no days off</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="win" data-from="#c14" style="left:13%;top:63%;width:78%;--d:1.85s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-cal"/></svg>Reminder</span><span class="tbb"><i>×</i></span></div>
+        <div class="wb">
+          <div class="row"><svg class="icn"><use href="#ic-info"/></svg>
+            <div><b>Sat, Mar 14: busiest day</b><br><span class="big" style="font-size:6.4cqw;display:inline-block;margin:.8cqw 0" data-count="241" data-d="2150" data-dur="500">0</span> prompts in one day.</div></div>
+          <div class="btns" style="margin-top:1cqw"><div class="btn def">Dismiss</div><div class="btn">Snooze</div></div>
+        </div>
+      </div>
+      <div class="cur" data-at="#c14" style="--x0:80%;--y0:90%;--d:1.05s;--cd:1.7s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 5 PROJECTS -->
+    <section class="scr" data-tasks="Projects|learn-rust" data-sel="i-proj">
+      <div class="win blur" data-from="#i-proj" style="left:4%;top:3%;width:92%;--d:.1s;--bd:2.15s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-folder"/></svg>Projects</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="menu"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>G</u>o</span></div>
+        <div class="addr">Address <div class="field sunken">HD:/Users/you/projects</div></div>
+        <div class="list sunken">
+          <div class="lh"><span class="raised">Name</span><span class="raised click" id="h5sort" style="--cd:.95s">Prompts ▼</span><span class="raised">Size</span></div>
+          <div id="rows"></div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:2cqw;padding:2cqw 2.4cqw .6cqw">
+          <div class="big n5" data-count="41" data-d="1100" data-dur="600">0</div><div style="font-size:3cqw">projects touched this year</div>
+        </div>
+        <div class="stat"><span class="sunken">41 objects</span><span class="sunken">Sorted by size</span></div>
+      </div>
+      <div class="win" data-from="#i-bin" style="left:10%;top:64%;width:82%;--d:2.15s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-err"/></svg>learn-rust</span><span class="tbb"><i>×</i></span></div>
+        <div class="wb">
+          <div class="row"><svg class="icn"><use href="#ic-err"/></svg>
+            <div><b>learn-rust is not responding.</b><br>9 prompts. 2 hours. Then you ghosted it.</div></div>
+          <div class="btns" style="margin-top:1.4cqw"><div class="btn def">End task</div><div class="btn">Wait</div></div>
+        </div>
+      </div>
+      <div class="cur" data-at="#h5sort" style="--x0:60%;--y0:90%;--d:.35s;--cd:.95s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 6 CATCHPHRASE -->
+    <section class="scr" data-tasks="phrases.txt|Find" data-sel="i-notes">
+      <div class="win blur" data-from="#i-notes" style="left:5%;top:3%;width:91%;--d:.1s;--bd:1.6s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-notes"/></svg>phrases.txt · Notes</span><span class="tbb"><i>_</i><i>×</i></span></div>
+        <div class="menu"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>S</u>earch</span><span><u>H</u>elp</span></div>
+        <div class="paper sunken">
+          <div class="ln">// how you started your prompts</div>
+          <div class="typed"><span data-type="ok so" data-d="500" data-dur="550"></span><span class="caret"></span></div>
+          <div style="font-size:3.2cqw"><span class="big n6" data-count="412" data-d="1000" data-dur="700">0</span> times this year.</div>
+        </div>
+      </div>
+      <div class="win" data-from="#i-notes" style="left:20%;top:52%;width:76%;--d:1.6s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-notes"/></svg>Find</span><span class="tbb"><i>?</i><i>×</i></span></div>
+        <div class="wb">
+          <div style="display:flex;align-items:center;gap:1.6cqw;margin-bottom:1.6cqw;font-size:2.6cqw">Find what: <div class="field sunken" style="flex:1;font-size:2.7cqw;padding:.5cqw 1cqw">ok so</div></div>
+          <div class="res sunken">
+            <div class="r sel"><span>“ok so”</span><span class="m"><i class="wfill" style="--d:2s;--dur:.4s;--st:5"></i></span><span>412</span></div>
+            <div class="r"><span>“can you”</span><span class="m"><i class="wfill" style="--d:2.08s;--dur:.4s;--st:5;--w:73%"></i></span><span>301</span></div>
+            <div class="r"><span>“why is”</span><span class="m"><i class="wfill" style="--d:2.16s;--dur:.4s;--st:5;--w:46%"></i></span><span>188</span></div>
+            <div class="r"><span>“wait no”</span><span class="m"><i class="wfill" style="--d:2.24s;--dur:.4s;--st:5;--w:29%"></i></span><span>120</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="balloon pop" style="--d:2.45s;right:4%;bottom:2%">Also found: called it <b>“bro”</b> ×63</div>
+    </section>
+
+    <!-- 7 BAD HABITS -->
+    <section class="scr" data-tasks="Spelling|Are you sure?" data-sel="i-notes">
+      <div class="win blur" data-from="#i-notes" style="left:4%;top:3%;width:92%;--d:.1s;--bd:1.6s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-doc"/></svg>Spelling</span><span class="tbb"><i>?</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="sp">
+            <div>
+              <div class="lbl">Not in dictionary:</div>
+              <div class="field sunken" style="font-size:2.9cqw;margin:.6cqw 0 1.6cqw">can you fix <span class="wavy">teh</span> bug</div>
+              <div class="lbl">Suggestions:</div>
+              <div class="field sunken sug" style="padding:.4cqw;margin-top:.6cqw"><div class="o sel">the</div><div class="o">tech</div><div class="o">tea</div></div>
+            </div>
+            <div class="col" style="padding-top:3cqw">
+              <div class="btn">Ignore</div><div class="btn click" id="b7ign" style="--cd:1.4s">Ignore All</div><div class="btn">Change</div><div class="btn">Change All</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:2cqw;margin-top:2.4cqw">
+            <div class="big n7" data-count="2481" data-d="350" data-dur="1000">0</div>
+            <div style="font-size:3.2cqw;font-weight:bold">typos</div>
+          </div>
+          <div class="lbl">“teh” alone: <b>611</b>. You never once changed it.</div>
+        </div>
+      </div>
+      <div class="win" data-from="#b7ign" style="left:8%;top:56%;width:86%;--d:1.6s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-warn"/></svg>Are you sure?</span><span class="tbb"><i>×</i></span></div>
+        <div class="wb">
+          <div class="row"><svg class="icn"><use href="#ic-warn"/></svg>
+            <div style="flex:1">You swore at your AI more than you thanked it.
+              <div class="vs">
+                <span>swears</span><span class="m sunken"><i class="wfill redc" style="--d:2.05s;--dur:.5s;--st:7"></i></span><b data-count="388" data-d="2050" data-dur="500">0</b>
+                <span>pleases</span><span class="m sunken"><i class="wfill chunk" style="--d:2.15s;--dur:.4s;--st:5;--w:55%"></i></span><b data-count="212" data-d="2150" data-dur="400">0</b>
+              </div>
+              Continue anyway?</div></div>
+          <div class="btns" style="margin-top:1cqw"><div class="btn def">Yes</div><div class="btn">No</div><div class="btn">Please</div></div>
+        </div>
+      </div>
+      <div class="cur" data-at="#b7ign" style="--x0:55%;--y0:92%;--d:.75s;--cd:1.4s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+
+    <!-- 8 SHARE CARD -->
+    <section class="scr" data-tasks="System Properties" data-sel="i-pc">
+      <div class="win" data-from="#i-pc" style="left:4%;top:3%;width:92%;--d:.1s">
+        <div class="tb"><span><svg class="ti"><use href="#ic-pc"/></svg>System Properties</span><span class="tbb"><i>?</i><i>×</i></span></div>
+        <div class="tabs"><span class="on">General</span><span>Habits</span><span>Advanced</span></div>
+        <div class="tabbody">
+          <div class="sysp">
+            <svg class="mon pop" viewBox="0 0 60 56" shape-rendering="crispEdges" style="--d:.45s">
+              <rect x="2.5" y="2.5" width="55" height="40" fill="#e4e0d6" stroke="#17160f"/>
+              <rect x="6" y="6" width="48" height="32" fill="#2f7f83"/>
+              <rect x="14" y="12" width="32" height="20" fill="#cac6bd"/>
+              <rect x="14" y="12" width="32" height="3" fill="#22297a"/>
+              <rect x="17" y="18" width="12" height="2" fill="#17160f"/><rect x="17" y="22" width="20" height="2" fill="#7b776e"/><rect x="17" y="26" width="16" height="2" fill="#7b776e"/>
+              <rect x="49" y="39" width="3" height="1" fill="#3ae66a"/>
+              <rect x="24" y="43" width="12" height="4" fill="#7b776e"/>
+              <rect x="12.5" y="47.5" width="35" height="6" fill="#e4e0d6" stroke="#17160f"/>
+            </svg>
+            <div class="info">
+              <div class="h">System:</div><div>RecapOS 26 · AI Recap 2026</div>
+              <div class="h">Registered to:</div><div>you, at 11pm, again</div>
+            </div>
+          </div>
+          <div style="padding:0 2.6cqw 2.2cqw">
+            <div class="group"><span class="lg">Personality</span>
+              <div class="persona pop" style="--d:.7s">The Deadline Negotiator</div>
+              <div class="quote ap" style="--d:.95s">Starts every project at 11pm the night before.</div>
+            </div>
+            <div class="group"><span class="lg">Computer</span>
+              <div class="specs">
+                <span>Prompts sent</span><b data-count="6204" data-d="1050" data-dur="700">0</b>
+                <span>Longest streak</span><b class="ap" style="--d:1.2s">27 days</b>
+                <span>Peak hour</span><b class="ap" style="--d:1.3s">9 PM</b>
+                <span>Top project</span><b class="ap" style="--d:1.4s">invoice-thing</b>
+                <span>Tokens</span><b class="ap" style="--d:1.5s">3.9B</b>
+              </div>
+            </div>
+            <div class="btns"><div class="btn def">OK</div><div class="btn">Cancel</div><div class="btn" id="b8share">Share…</div></div>
+            <div class="foot8">airecap · unofficial · made from your local logs</div>
+          </div>
+        </div>
+      </div>
+      <div class="cur" data-at="#b8share" style="--x0:40%;--y0:96%;--d:1.6s"><svg><use href="#ic-cur"/></svg></div>
+    </section>
+  </div>
+
+  <div class="taskbar raised">
+    <div class="start raised"><svg><use href="#ic-app"/></svg>Recap</div>
+    <div class="tasks" id="tasks"></div>
+    <div class="tray sunken" id="clock">11:04 PM</div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const card = document.getElementById('card');
+  const desk = document.getElementById('desk');
+  const icons = document.getElementById('icons');
+  const screens = [...document.querySelectorAll('.scr')];
+  const N = screens.length, DUR = 6000;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- build: progress segments --- */
+  const segs = document.getElementById('segs');
+  for (let i = 0; i < N; i++) { const s = document.createElement('div'); s.className = 'seg sunken'; s.appendChild(document.createElement('i')); segs.appendChild(s); }
+  const fills = [...segs.querySelectorAll('i')];
+
+  /* --- build: hour graph --- */
+  const hours = [61,44,30,12,4,2,3,20,88,190,260,310,280,300,340,372,330,250,210,280,350,410,300,140];
+  const mx = Math.max(...hours), graph = document.getElementById('graph');
+  hours.forEach((v, h) => {
+    const b = document.createElement('div');
+    b.className = 'bar grow' + (h === 21 ? ' pk' : '');
+    if (h === 21) b.id = 'peakbar';
+    b.style.height = Math.max(2, v / mx * 100) + '%';
+    b.style.setProperty('--d', (0.42 + h * 0.03).toFixed(2) + 's');
+    graph.appendChild(b);
+  });
+
+  /* --- build: calendar (Mar 1 2026 is a Sunday) --- */
+  const cal = document.getElementById('cal');
+  'SMTWTFS'.split('').forEach(d => { const h = document.createElement('div'); h.className = 'h'; h.textContent = d; cal.appendChild(h); });
+  for (let i = 1; i <= 35; i++) {
+    const c = document.createElement('div');
+    if (i > 31) { c.className = 'cell e'; cal.appendChild(c); continue; }
+    c.className = 'cell' + (i <= 27 ? ' s' : '') + (i === 14 ? ' hot' : '');
+    c.textContent = i;
+    if (i <= 27) c.style.setProperty('--d', (0.45 + (i - 1) * 0.034).toFixed(3) + 's');
+    if (i === 14) { c.id = 'c14'; const n = document.createElement('span'); n.className = 'c'; n.textContent = '241'; c.appendChild(n); }
+    cal.appendChild(c);
+  }
+
+  /* --- build: project rows --- */
+  const projects = [['invoice-thing',1320],['~ (home folder)',870],['portfolio-v7',655],['dog-tinder',402],['todo-app-final-FINAL',288]];
+  const rows = document.getElementById('rows');
+  projects.forEach(([n, v], i) => {
+    const r = document.createElement('div');
+    r.className = 'lr ap' + (i === 0 ? ' first' : '');
+    const d = 1.1 + i * 0.12;
+    r.style.setProperty('--d', d.toFixed(2) + 's');
+    r.innerHTML = `<span class="nm"><svg><use href="#ic-folder"/></svg>${n}</span><span class="v">${v.toLocaleString('en-US')}</span>
+      <span class="sz sunken"><i class="wfill chunk" style="--d:${(d + .05).toFixed(2)}s;--dur:.45s;--st:6;--w:${(v / 1320 * 100).toFixed(1)}%"></i></span>`;
+    rows.appendChild(r);
+  });
+
+  /* --- ghosts (zoom-from-icon outlines) --- */
+  screens.forEach(s => s.querySelectorAll('.win[data-from]').forEach(w => {
+    w._g = [0, 1].map(k => { const g = document.createElement('div'); g.className = 'ghost' + (k ? ' g2' : ''); s.appendChild(g); return g; });
+  }));
+
+  function posIn(el) { // position relative to the desktop, ignoring transforms
+    let x = 0, y = 0, e = el;
+    while (e && e !== desk) {
+      x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent;
+      if (e === icons || (e && e.classList && e.classList.contains('scr'))) break;
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+
+  function layout(s) {
+    s.querySelectorAll('.win[data-from]').forEach(w => {
+      const src = document.querySelector(w.dataset.from); if (!src) return;
+      const a = posIn(src), b = posIn(w);
+      const d = getComputedStyle(w).getPropertyValue('--d');
+      w._g.forEach(g => {
+        Object.assign(g.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
+        g.style.setProperty('--gx', (a.x + a.w / 2 - (b.x + b.w / 2)) + 'px');
+        g.style.setProperty('--gy', (a.y + a.h / 2 - (b.y + b.h / 2)) + 'px');
+        g.style.setProperty('--d', d);
+      });
+    });
+    s.querySelectorAll('.cur[data-at]').forEach(c => {
+      const t = s.querySelector(c.dataset.at); if (!t) return;
+      const p = posIn(t);
+      c.style.setProperty('--x1', (p.x + Math.min(p.w * .6, p.w - 4)) + 'px');
+      c.style.setProperty('--y1', (p.y + p.h * .45) + 'px');
+    });
+    const tip = s.querySelector('#tip3');
+    if (tip) { const p = posIn(document.getElementById('peakbar')); tip.style.left = (p.x - tip.offsetWidth * .72) + 'px'; tip.style.top = (p.y - tip.offsetHeight - 6) + 'px'; }
+  }
+
+  /* --- tweens: counters + typing, driven by the screen clock --- */
+  let tweens = [];
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function collect(s, done) {
+    tweens = [];
+    s.querySelectorAll('[data-count]').forEach(el => {
+      const to = +el.dataset.count;
+      if (done) { el.textContent = to.toLocaleString('en-US'); return; }
+      el.textContent = '0';
+      tweens.push({ d: +el.dataset.d, dur: +el.dataset.dur, f: p => el.textContent = Math.round(to * ease(p)).toLocaleString('en-US') });
+    });
+    s.querySelectorAll('[data-type]').forEach(el => {
+      const txt = el.dataset.type;
+      if (done) { el.textContent = txt; return; }
+      el.textContent = '';
+      tweens.push({ d: +el.dataset.d, dur: +el.dataset.dur, f: p => el.textContent = txt.slice(0, Math.round(txt.length * p)) });
+    });
+  }
+
+  /* --- taskbar --- */
+  const tasks = document.getElementById('tasks'), clock = document.getElementById('clock');
+  const tIcon = { 'Welcome':'ic-app','Copying…':'ic-doc','Properties':'ic-info','System Monitor':'ic-pc','Clock':'ic-clock','Calendar':'ic-cal','Reminder':'ic-cal','Projects':'ic-folder','learn-rust':'ic-err','phrases.txt':'ic-notes','Find':'ic-notes','Spelling':'ic-doc','Are you sure?':'ic-warn','System Properties':'ic-pc' };
+  function taskbar(s, done) {
+    const list = s.dataset.tasks.split('|');
+    tasks.innerHTML = '';
+    list.forEach((t, i) => {
+      const b = document.createElement('div');
+      b.className = 'task raised';
+      b.innerHTML = `<svg><use href="#${tIcon[t] || 'ic-app'}"/></svg>${t}`;
+      b.dataset.i = i;
+      tasks.appendChild(b);
+    });
+    taskState = { list, s, done };
+    clock.textContent = s.dataset.clock || '11:04 PM';
+    document.querySelectorAll('.ico').forEach(i => i.classList.toggle('sel', i.id === s.dataset.sel));
+  }
+  let taskState = null;
+  function updateTasks(t) { // task button appears & activates as each window opens
+    if (!taskState) return;
+    const wins = [...taskState.s.querySelectorAll('.win')];
+    [...tasks.children].forEach((b, i) => {
+      const w = wins[i]; const wd = w ? parseFloat(getComputedStyle(w).getPropertyValue('--d')) * 1000 + 260 : 0;
+      const open = taskState.done || t >= wd;
+      b.style.visibility = open ? 'visible' : 'hidden';
+      const nextOpen = wins[i + 1] && (taskState.done || t >= parseFloat(getComputedStyle(wins[i + 1]).getPropertyValue('--d')) * 1000 + 260);
+      const act = open && !nextOpen;
+      b.classList.toggle('act', act); b.classList.toggle('sunken', act); b.classList.toggle('raised', !act);
+    });
+  }
+
+  /* --- navigation --- */
+  let cur = 0, st = 0, paused = false, last = performance.now(), finished = false;
+  function go(i, done) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    done = done || RM;
+    screens.forEach(s => s.classList.remove('on', 'play', 'done'));
+    const s = screens[cur];
+    s.classList.add('on');
+    if (done) s.classList.add('done');
+    layout(s);
+    void s.offsetWidth;
+    s.classList.add('play');
+    desk.classList.remove('boot');
+    if (cur === 0 && !done) { void desk.offsetWidth; desk.classList.add('boot'); }
+    collect(s, done);
+    taskbar(s, done);
+    st = done ? 3000 : 0;
+    finished = false;
+    fills.forEach((f, k) => f.style.width = k < cur ? '100%' : '0%');
+    document.getElementById('pg').textContent = (cur + 1) + '/' + N;
+    updateTasks(st);
+  }
+  const next = () => { if (cur < N - 1) go(cur + 1); };
+  const prev = () => go(cur - 1);
+
+  function tick(now) {
+    const dt = Math.min(100, now - last); last = now;
+    if (!paused) st += dt;
+    tweens.forEach(tw => { const p = Math.max(0, Math.min(1, (st - tw.d) / tw.dur)); if (p > 0) tw.f(p); });
+    updateTasks(st);
+    const f = Math.min(1, st / DUR);
+    const chunks = 14; // chunky fill, like an old progress bar
+    fills[cur].style.width = (cur === N - 1 ? 100 : Math.floor(f * chunks) / chunks * 100) + '%';
+    if (!RM && !paused && st >= DUR && cur < N - 1 && !finished) { finished = true; next(); }
+    requestAnimationFrame(tick);
+  }
+
+  /* --- input --- */
+  let downAt = 0, downX = 0;
+  card.addEventListener('pointerdown', e => { downAt = performance.now(); downX = e.clientX; paused = true; card.classList.add('hold'); });
+  const release = e => {
+    if (!paused) return;
+    paused = false; card.classList.remove('hold');
+    if (e.type === 'pointerup' && performance.now() - downAt < 300) {
+      const r = card.getBoundingClientRect();
+      (downX - r.left < r.width / 3) ? prev() : next();
+    }
+  };
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);
+  card.addEventListener('pointerleave', release);
+  card.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+  addEventListener('resize', () => layout(screens[cur]));
+
+  const q = parseInt(new URLSearchParams(location.search).get('s'), 10);
+  if (q >= 1 && q <= N) go(q - 1, true); else go(0);
+  requestAnimationFrame(t => { last = t; tick(t); });
+})();
+</script>
+</body>
+</html>

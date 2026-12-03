@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 · Bento</title>
+<style>
+:root{
+  --ink:#15120F; --ink2:#2A2520; --cream:#FFF3DF; --tom:#FF5A36; --but:#FFD447; --mint:#4DDDA1;
+  --lil:#B8A1FF; --cob:#2D5BFF; --page:#F1EBDF;
+  --pop:cubic-bezier(.22,1.1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{min-height:100dvh;display:grid;place-items:center;background:var(--page);
+  font-family:"Avenir Next","SF Pro Rounded",ui-rounded,"Nunito",system-ui,sans-serif;font-weight:700;
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+.card{position:relative;height:min(94dvh,900px);aspect-ratio:9/16;background:var(--ink);border-radius:min(3.4dvh,30px);
+  overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.04),0 30px 60px -30px rgba(40,30,10,.35)}
+@media (max-width:600px){
+  body{background:var(--ink)}
+  .card{width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none}
+}
+
+/* progress: chunky candy pills */
+.bar{position:absolute;top:2.4cqh;left:4.5cqw;right:4.5cqw;display:flex;gap:1.6cqw;z-index:5;pointer-events:none}
+.seg{flex:1;height:max(5px,.85cqh);border-radius:99px;background:rgba(255,243,223,.16);overflow:hidden}
+.seg i{display:block;height:100%;width:0;border-radius:99px;background:var(--c,var(--cream))}
+
+.screen{position:absolute;inset:5.6cqh 4.5cqw 4.5cqw;display:grid;gap:2.6cqw;visibility:hidden}
+.screen.on{visibility:visible}
+.hd{display:flex;align-items:center;gap:2.4cqw;color:var(--cream);font-size:4.4cqw;font-weight:800;letter-spacing:-.01em;padding:1.2cqw .6cqw 0}
+.hd b{display:inline-grid;place-items:center;min-width:9cqw;height:6.4cqw;padding:0 2cqw;border-radius:99px;background:var(--cream);color:var(--ink);font-size:3.4cqw;font-weight:900}
+.tile{position:relative;border-radius:6.4cqw;overflow:hidden;padding:4.6cqw;color:var(--ink);min-height:0;min-width:0;
+  display:flex;flex-direction:column;justify-content:space-between}
+.tom{background:var(--tom)} .but{background:var(--but)} .mint{background:var(--mint)}
+.lil{background:var(--lil)} .cob{background:var(--cob);color:var(--cream)} .crm{background:var(--cream)}
+.lb{font-size:3.7cqw;font-weight:800;line-height:1.15;letter-spacing:-.005em}
+.sm{font-size:3.2cqw;font-weight:700;opacity:.75;line-height:1.25}
+.num{font-weight:900;letter-spacing:-.045em;line-height:.92;font-variant-numeric:tabular-nums;white-space:nowrap}
+.n-xl{font-size:23cqw}.n-l{font-size:15cqw}.n-m{font-size:10.5cqw}.n-s{font-size:8cqw}
+.row{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+.ill{position:absolute}
+
+/* ---------- motion ---------- */
+.screen.on .tile,.screen.on .hd{animation:pop .7s var(--pop) backwards;animation-delay:calc(100ms + var(--i,0)*105ms)}
+@keyframes pop{0%{transform:scale(.35) rotate(var(--r,-4deg));opacity:0}45%{opacity:1}62%{transform:scale(1.07) rotate(0)}80%{transform:scale(.975)}100%{transform:scale(1)}}
+.screen.on .wig{animation:wig .75s ease-in-out backwards;animation-delay:calc(var(--i,0)*105ms + 620ms + var(--w,0ms))}
+@keyframes wig{0%{transform:rotate(0)}20%{transform:rotate(-13deg) scale(1.08)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+.screen.on .bob{animation:bob 1s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 500ms)}
+@keyframes bob{0%{transform:translateY(40%) scale(.6);opacity:0}60%{transform:translateY(-8%) scale(1.04);opacity:1}100%{transform:none}}
+.screen.on .dot{animation:dotpop .4s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 420ms + var(--k)*22ms)}
+@keyframes dotpop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* odometer */
+.odo{display:inline-flex;align-items:flex-start}
+.odo .col{display:inline-block;height:1em;overflow:hidden}
+.odo .strip{display:block;transform:translateY(calc(var(--t)*-1em))}
+.odo .strip span{display:block;height:1em;line-height:1em;text-align:center}
+.odo .st{display:inline-block;height:1em;line-height:1em}
+.screen.on .odo .strip{animation:roll 1.15s cubic-bezier(.25,1.15,.4,1) backwards;animation-delay:calc(var(--i,0)*105ms + 280ms + var(--c)*70ms)}
+@keyframes roll{from{transform:translateY(0)}}
+
+/* ---------- illustrations ---------- */
+/* smiley */
+.face{width:24cqw;height:24cqw;border-radius:50%;background:var(--ink);position:relative}
+.face::before,.face::after{content:"";position:absolute}
+.face .e{position:absolute;top:31%;width:13%;height:20%;border-radius:99px;background:var(--but)}
+.face .e:first-child{left:27%}.face .e:nth-child(2){right:27%}
+.screen.on .face .e{animation:blink .35s ease 1.3s backwards}
+@keyframes blink{50%{transform:scaleY(.1)}}
+.face::after{left:26%;right:26%;top:42%;height:30%;border:2.2cqw solid var(--but);border-top:0;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 50% 50%/0 0 100% 100%}
+/* prompt cursor */
+.prompt{display:flex;align-items:flex-end;gap:2.2cqw;height:12cqw}
+.chev{width:7cqw;height:7cqw;border:2.4cqw solid var(--ink);border-left:0;border-bottom:0;transform:rotate(45deg);margin:0 1cqw 2.4cqw 0;border-radius:.6cqw}
+.caret{width:9cqw;height:2.6cqw;border-radius:99px;background:var(--ink);margin-bottom:1.4cqw;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* chat bubble */
+.bubble{width:22cqw;height:15cqw;border-radius:5.5cqw;background:var(--cream);position:relative;display:flex;align-items:center;justify-content:center;gap:2cqw}
+.bubble::after{content:"";position:absolute;left:3.2cqw;bottom:-2.4cqw;width:6cqw;height:6cqw;background:var(--cream);clip-path:polygon(0 100%,20% 0,100% 0)}
+.bubble i{width:3cqw;height:3cqw;border-radius:50%;background:var(--ink)}
+.screen.on .bubble i{animation:hop .5s var(--pop) backwards}
+.bubble i:nth-child(1){animation-delay:900ms!important}.bubble i:nth-child(2){animation-delay:1000ms!important}.bubble i:nth-child(3){animation-delay:1100ms!important}
+@keyframes hop{0%{transform:translateY(0) scale(0)}50%{transform:translateY(-1.6cqw) scale(1.1)}100%{transform:none}}
+/* pencil */
+.pencil{width:20cqw;height:5cqw;position:relative;transform:rotate(-28deg)}
+.pencil b{position:absolute;inset:0 5cqw 0 3.4cqw;background:var(--cob)}
+.pencil::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.4cqw;background:var(--tom);border-radius:1.4cqw 0 0 1.4cqw}
+.pencil::after{content:"";position:absolute;right:0;top:0;bottom:0;width:5cqw;background:var(--cream);clip-path:polygon(0 0,100% 50%,0 100%)}
+.pencil i{position:absolute;right:0;top:50%;width:1.7cqw;height:1.7cqw;margin-top:-.85cqw;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%);z-index:2}
+/* activity dots */
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:1.3cqw;width:22cqw}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--ink)}
+.dot.off{background:rgba(21,18,15,.18)}
+/* moon */
+.moon{width:20cqw;height:20cqw;border-radius:50%;box-shadow:inset -5.5cqw 3cqw 0 0 var(--but);transform:rotate(-15deg)}
+.star{position:absolute;width:3.6cqw;height:3.6cqw;background:var(--cream);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.screen.on .star{animation:twk .9s ease backwards;animation-delay:calc(800ms + var(--k)*140ms)}
+@keyframes twk{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.5) rotate(10deg)}100%{transform:none}}
+/* hour chart */
+.chart{display:flex;align-items:flex-end;gap:.8cqw;height:100%;min-height:0}
+.chart i{flex:1;border-radius:1cqw 1cqw .5cqw .5cqw;background:var(--ink);transform-origin:bottom}
+.chart i.pk{background:var(--tom)}
+.screen.on .chart i{animation:grow .55s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 380ms + var(--k)*28ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+.axis{display:flex;justify-content:space-between;font-size:2.8cqw;font-weight:800;opacity:.6;margin-top:1.4cqw}
+.pin{position:absolute;font-size:3cqw;font-weight:900;background:var(--ink);color:var(--but);padding:.6cqw 1.8cqw;border-radius:99px;white-space:nowrap}
+/* flame */
+.flame{width:20cqw;height:20cqw;background:var(--but);border-radius:50% 0 50% 50%;transform:rotate(-45deg);position:relative}
+.flame::after{content:"";position:absolute;width:52%;height:52%;right:12%;bottom:12%;background:var(--cream);border-radius:50% 0 50% 50%}
+.screen.on .flamewrap{animation:flick .9s ease-in-out backwards;animation-delay:900ms;transform-origin:50% 90%}
+@keyframes flick{0%{transform:scale(.2)}35%{transform:scale(1.15,1.2) skewX(6deg)}55%{transform:scale(.95) skewX(-5deg)}75%{transform:scale(1.03) skewX(2deg)}100%{transform:none}}
+/* calendar page */
+.cal{width:24cqw;border-radius:3.4cqw;background:#fff;overflow:hidden;position:relative;box-shadow:0 1.2cqw 0 rgba(21,18,15,.18)}
+.cal .m{background:var(--tom);color:var(--cream);font-size:3.6cqw;font-weight:900;text-align:center;padding:2cqw 0 1.4cqw;letter-spacing:.08em}
+.cal .d{font-size:12cqw;font-weight:900;text-align:center;line-height:1.05;padding:.6cqw 0 1.2cqw;letter-spacing:-.04em}
+.cal::before,.cal::after{content:"";position:absolute;top:-.6cqw;width:2cqw;height:3.4cqw;border-radius:99px;background:var(--ink);z-index:2}
+.cal::before{left:25%}.cal::after{right:25%}
+/* streak chain */
+.chain{display:grid;grid-template-columns:repeat(14,1fr);gap:1.1cqw}
+.chain .dot{border-radius:1cqw}
+/* projects */
+.plist{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:1.2cqw;margin-top:1.8cqw}
+.pr .top{display:flex;justify-content:space-between;align-items:baseline;font-size:3.8cqw;font-weight:800;gap:2cqw}
+.pr .top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .top span:last-child{font-variant-numeric:tabular-nums;font-weight:900}
+.track{height:3.2cqw;border-radius:99px;background:rgba(21,18,15,.14);margin-top:1cqw;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:var(--ink);transform-origin:left}
+.pr:first-child .track i{background:var(--cob)}
+.screen.on .track i{animation:grx .8s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 350ms + var(--k)*90ms)}
+@keyframes grx{from{transform:scaleX(0)}}
+.crown{display:inline-block;width:4.4cqw;height:3.2cqw;background:var(--but);clip-path:polygon(0 100%,0 20%,25% 55%,50% 0,75% 55%,100% 20%,100% 100%);margin-right:1.2cqw;vertical-align:.1em;outline:0}
+.folder{width:21cqw;height:14cqw;background:var(--but);border-radius:2.4cqw;position:relative;margin-top:2cqw}
+.folder::before{content:"";position:absolute;left:0;top:-2.2cqw;width:45%;height:4cqw;background:inherit;border-radius:1.6cqw 1.6cqw 0 0}
+.folder::after{content:"";position:absolute;left:2.4cqw;right:2.4cqw;top:2.4cqw;height:1.8cqw;border-radius:99px;background:rgba(21,18,15,.15)}
+.ghost{width:15cqw;height:16cqw;background:var(--cream);border-radius:7.5cqw 7.5cqw 0 0;position:relative}
+.ghost::after{content:"";position:absolute;left:0;right:0;bottom:-2.5cqw;height:2.6cqw;background:radial-gradient(circle at 16.67% 0,var(--cream) 2.5cqw,transparent 2.55cqw),radial-gradient(circle at 50% 0,var(--cream) 2.5cqw,transparent 2.55cqw),radial-gradient(circle at 83.33% 0,var(--cream) 2.5cqw,transparent 2.55cqw)}
+.ghost i{position:absolute;top:38%;width:2.6cqw;height:3.6cqw;border-radius:50%;background:var(--ink)}
+.ghost i:first-child{left:27%}.ghost i:nth-child(2){right:27%}
+.screen.on .ghostwrap{animation:float 1.3s ease-in-out backwards;animation-delay:900ms}
+@keyframes float{0%{transform:translate(30%,20%) rotate(10deg);opacity:0}50%{transform:translate(-6%,-8%) rotate(-6deg);opacity:1}100%{transform:none}}
+/* catchphrase */
+.say{background:var(--cream);border-radius:7cqw;padding:3cqw 6cqw 3.6cqw;font-size:16cqw;font-weight:900;letter-spacing:-.05em;line-height:1;position:relative;align-self:flex-start;white-space:nowrap}
+.say::after{content:"";position:absolute;left:8cqw;bottom:-3.6cqw;width:8cqw;height:5cqw;background:var(--cream);clip-path:polygon(0 100%,25% 0,100% 0)}
+.mini{font-size:6.6cqw;font-weight:900;letter-spacing:-.03em;line-height:1}
+/* keys */
+.keys{display:flex;gap:2.4cqw}
+.key{width:14cqw;height:14cqw;border-radius:3.4cqw;background:var(--cream);box-shadow:0 1.5cqw 0 #C7B99F;display:grid;place-items:center;font-size:7cqw;font-weight:900;color:var(--ink);text-transform:uppercase}
+.screen.on .key{animation:press .5s ease backwards;animation-delay:calc(800ms + var(--k)*170ms)}
+@keyframes press{0%,100%{transform:none;box-shadow:0 1.5cqw 0 #C7B99F}40%{transform:translateY(1.3cqw);box-shadow:0 .2cqw 0 #C7B99F;background:var(--tom);color:var(--cream)}}
+.grawl{display:inline-block;background:var(--ink);color:var(--but);border-radius:99px;padding:1.2cqw 3cqw;font-size:5cqw;font-weight:900;letter-spacing:.04em;transform:rotate(-6deg)}
+.heart{width:9cqw;height:9cqw;position:relative;transform:rotate(-45deg);background:var(--ink);margin:3cqw 3cqw 1cqw 3cqw}
+.heart::before,.heart::after{content:"";position:absolute;width:100%;height:100%;border-radius:50%;background:var(--ink)}
+.heart::before{top:-50%;left:0}.heart::after{left:50%;top:0}
+.vs{display:flex;height:5cqw;border-radius:99px;overflow:hidden;gap:.8cqw;margin-top:2cqw}
+.vs i{display:block;height:100%;border-radius:99px;transform-origin:left}
+.screen.on .vs i{animation:grx .9s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 400ms)}
+/* clock */
+.clock{width:15cqw;height:15cqw;border-radius:50%;background:var(--cream);position:relative;flex:none}
+.clock i{position:absolute;left:50%;bottom:50%;width:1.6cqw;margin-left:-.8cqw;border-radius:99px;background:var(--ink);transform-origin:50% 100%}
+.clock i.h{height:28%;transform:rotate(-30deg)}
+.clock i.mn{height:38%;transform:rotate(0)}
+.clock b{position:absolute;left:50%;top:50%;width:2.6cqw;height:2.6cqw;margin:-1.3cqw;border-radius:50%;background:var(--tom)}
+.screen.on .clock i.mn{animation:spin 1.2s cubic-bezier(.2,.9,.3,1.05) backwards;animation-delay:500ms}
+@keyframes spin{from{transform:rotate(-720deg)}}
+.coins{position:relative;width:15cqw;height:12cqw}
+.coins i{position:absolute;left:0;width:15cqw;height:5cqw;border-radius:50%;background:var(--but);border:.9cqw solid var(--ink)}
+.screen.on .coins i{animation:drop .5s var(--pop) backwards;animation-delay:calc(var(--i,0)*105ms + 450ms + var(--k)*110ms)}
+@keyframes drop{from{transform:translateY(-12cqw);opacity:0}}
+
+/* ---------- screen grids ---------- */
+#s1{grid-template-columns:1fr 1fr;grid-template-rows:2.6fr .95fr .9fr .42fr;grid-template-areas:"t t" "f c" "h h" "go go"}
+#s2{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.5fr 1fr .55fr;grid-template-areas:"hd hd" "big big" "w d" "n n"}
+#s3{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.35fr 1fr .78fr;grid-template-areas:"hd hd" "m m" "ch ch" "a b"}
+#s4{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.4fr 1fr .6fr;grid-template-areas:"hd hd" "f f" "cal txt" "ch ch"}
+#s5{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.85fr 1fr;grid-template-areas:"hd hd" "l l" "c g"}
+#s6{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.4fr .78fr .78fr;grid-template-areas:"hd hd" "s s" "a b" "c d"}
+#s7{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.45fr 1fr .55fr;grid-template-areas:"hd hd" "t t" "sw pl" "v v"}
+#s8{grid-template-columns:1fr 1fr;grid-template-rows:auto 1.3fr .82fr .82fr .62fr auto;grid-template-areas:"hd hd" "ty ty" "p s" "k tk" "pj pj" "ft ft"}
+.hd{grid-area:hd}
+
+.reveal-done .screen.on *,.reveal-done .screen.on{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card" aria-label="AI Recap 2026 story">
+  <div class="bar" id="bar"></div>
+
+  <!-- 1 intro -->
+  <section class="screen" id="s1" data-c="var(--cob)">
+    <div class="tile cob" style="grid-area:t;--i:0">
+      <div class="row"><span class="lb" style="opacity:.85">unofficial · your year with AI agents</span></div>
+      <div>
+        <div class="num" style="font-size:21cqw;letter-spacing:-.05em;line-height:.86">AI<br>Recap</div>
+        <div class="num" style="font-size:21cqw;color:var(--but);line-height:.95"><span class="odo" data-n="2026"></span></div>
+      </div>
+      <div class="ill star" style="--k:0;right:8cqw;top:12cqw;width:7cqw;height:7cqw;background:var(--but)"></div>
+      <div class="ill star" style="--k:2;right:17cqw;top:24cqw;width:4cqw;height:4cqw"></div>
+    </div>
+    <div class="tile but" style="grid-area:f;--i:1;align-items:center;justify-content:center"><div class="wig"><div class="face"><span class="e"></span><span class="e"></span></div></div></div>
+    <div class="tile mint" style="grid-area:c;--i:2;justify-content:flex-end"><div class="prompt"><span class="chev"></span><span class="caret"></span></div><span class="sm" style="opacity:.8">6,204 of these</span></div>
+    <div class="tile lil" style="grid-area:h;--i:3;justify-content:center"><div style="font-size:6.6cqw;font-weight:900;letter-spacing:-.03em;line-height:1.05">A whole year of prompting, packed into little boxes.</div></div>
+    <div class="tile tom" style="grid-area:go;--i:4;flex-direction:row;align-items:center;padding:0 5cqw"><span style="font-size:5cqw;font-weight:900;color:var(--cream)">Tap to start</span><span class="wig" style="--w:500ms;font-size:7cqw;color:var(--cream);font-weight:900">→</span></div>
+  </section>
+
+  <!-- 2 prompts -->
+  <section class="screen" id="s2" data-c="var(--tom)">
+    <div class="hd" style="--i:0"><b>02</b>How much you typed</div>
+    <div class="tile tom" style="grid-area:big;--i:1">
+      <div class="ill wig" style="right:5cqw;top:5cqw"><div class="bubble"><i></i><i></i><i></i></div></div>
+      <div class="lb">prompts sent</div>
+      <div class="num n-xl"><span class="odo" data-n="6,204"></span></div>
+    </div>
+    <div class="tile but" style="grid-area:w;--i:2">
+      <div class="wig" style="margin:1cqw 0 0 -1cqw"><div class="pencil"><b></b><i></i></div></div>
+      <div><div class="num" style="font-size:7.8cqw"><span class="odo" data-n="188,430"></span></div><div class="lb">words</div></div>
+    </div>
+    <div class="tile mint" style="grid-area:d;--i:3">
+      <div class="dots" id="dots"></div>
+      <div><div class="num n-m"><span class="odo" data-n="226"></span></div><div class="lb">active days</div></div>
+    </div>
+    <div class="tile crm" style="grid-area:n;--i:4;justify-content:center"><div class="lb" style="font-size:4.4cqw">About two paperback novels. All instructions.</div></div>
+  </section>
+
+  <!-- 3 peak hour -->
+  <section class="screen" id="s3" data-c="var(--lil)">
+    <div class="hd" style="--i:0"><b>03</b>When you show up</div>
+    <div class="tile cob" style="grid-area:m;--i:1">
+      <div class="ill bob" style="right:6cqw;top:5cqw"><div class="moon"></div></div>
+      <div class="ill star" style="--k:0;right:31cqw;top:8cqw"></div>
+      <div class="ill star" style="--k:1;right:6cqw;top:29cqw;width:2.6cqw;height:2.6cqw"></div>
+      <div class="ill star" style="--k:2;right:26cqw;top:24cqw;width:2.2cqw;height:2.2cqw"></div>
+      <div class="lb">you peak at</div>
+      <div class="num n-xl" style="color:var(--but)"><span class="odo" data-n="9"></span><span style="font-size:.55em;letter-spacing:-.03em">pm</span></div>
+    </div>
+    <div class="tile but" style="grid-area:ch;--i:2;padding-bottom:3.4cqw">
+      <div class="chart" id="chart"></div>
+      <div class="axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
+    </div>
+    <div class="tile tom" style="grid-area:a;--i:3"><div class="num n-s"><span class="odo" data-n="410"></span></div><div class="lb">prompts in the 9pm hour</div></div>
+    <div class="tile lil" style="grid-area:b;--i:4"><div class="num n-s"><span class="odo" data-n="5"></span><span style="font-size:.6em">am</span></div><div class="lb">quietest. 2 prompts. You slept, mostly.</div></div>
+  </section>
+
+  <!-- 4 streak -->
+  <section class="screen" id="s4" data-c="var(--but)">
+    <div class="hd" style="--i:0"><b>04</b>Commitment issues? No.</div>
+    <div class="tile tom" style="grid-area:f;--i:1">
+      <div class="ill flamewrap" style="right:9cqw;top:9cqw"><div class="flame"></div></div>
+      <div class="lb" style="color:var(--cream)">longest streak</div>
+      <div><div class="num n-xl" style="color:var(--cream)"><span class="odo" data-n="27"></span></div><div class="lb" style="font-size:5cqw">days in a row</div></div>
+    </div>
+    <div class="tile mint" style="grid-area:cal;--i:2;align-items:center;justify-content:center"><div class="wig"><div class="cal"><div class="m">MAR</div><div class="d">14</div></div></div></div>
+    <div class="tile but" style="grid-area:txt;--i:3"><div class="lb">busiest day</div><div><div class="num n-m"><span class="odo" data-n="241"></span></div><div class="lb">prompts in one day</div></div></div>
+    <div class="tile lil" style="grid-area:ch;--i:4;justify-content:center;gap:1.8cqw"><div class="chain" id="chain"></div><div class="sm" style="opacity:.85">one square per day. not a single gap.</div></div>
+  </section>
+
+  <!-- 5 projects -->
+  <section class="screen" id="s5" data-c="var(--mint)">
+    <div class="hd" style="--i:0"><b>05</b>Where it all went</div>
+    <div class="tile mint" style="grid-area:l;--i:1">
+      <div class="row"><span class="lb">top projects</span><span class="sm">prompts</span></div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="tile cob" style="grid-area:c;--i:2"><div class="wig"><div class="folder"></div></div><div><div class="num n-m"><span class="odo" data-n="41"></span></div><div class="lb">projects total</div></div></div>
+    <div class="tile lil" style="grid-area:g;--i:3">
+      <div class="ill ghostwrap" style="right:5cqw;top:5cqw"><div class="ghost"><i></i><i></i></div></div>
+      <div class="lb">ghosted</div>
+      <div><div style="font-size:5.4cqw;font-weight:900;letter-spacing:-.03em">learn-rust</div><div class="sm">9 prompts, 2 hours, then silence</div></div>
+    </div>
+  </section>
+
+  <!-- 6 catchphrase -->
+  <section class="screen" id="s6" data-c="var(--but)">
+    <div class="hd" style="--i:0"><b>06</b>Your catchphrase</div>
+    <div class="tile but" style="grid-area:s;--i:1">
+      <div class="wig" style="align-self:flex-start;transform-origin:20% 100%"><div class="say">“ok so”</div></div>
+      <div class="row" style="align-items:flex-end"><div class="lb">said it</div><div class="num n-l"><span class="odo" data-n="412"></span><span style="font-size:.5em">×</span></div></div>
+    </div>
+    <div class="tile cob" style="grid-area:a;--i:2"><div class="mini">“can you”</div><div class="lb"><span class="odo" data-n="301"></span> times</div></div>
+    <div class="tile tom" style="grid-area:b;--i:3"><div class="mini">“why is”</div><div class="lb"><span class="odo" data-n="188"></span> times</div></div>
+    <div class="tile mint" style="grid-area:c;--i:4"><div class="mini">“wait no”</div><div class="lb"><span class="odo" data-n="120"></span> times</div></div>
+    <div class="tile lil" style="grid-area:d;--i:5"><div class="mini">“bro”</div><div class="lb">called it bro <span class="odo" data-n="63"></span>×</div></div>
+  </section>
+
+  <!-- 7 bad habits -->
+  <section class="screen" id="s7" data-c="var(--tom)">
+    <div class="hd" style="--i:0"><b>07</b>Small crimes</div>
+    <div class="tile but" style="grid-area:t;--i:1">
+      <div class="row" style="align-items:flex-start"><div class="keys"><span class="key" style="--k:0">t</span><span class="key" style="--k:1">e</span><span class="key" style="--k:2">h</span></div><span class="sm" style="text-align:right">top typo<br><b style="font-weight:900;opacity:1">611×</b></span></div>
+      <div><div class="num n-l"><span class="odo" data-n="2,481"></span></div><div class="lb">typos. the AI understood anyway.</div></div>
+    </div>
+    <div class="tile tom" style="grid-area:sw;--i:2"><div class="wig"><span class="grawl">#@!%</span></div><div><div class="num n-m"><span class="odo" data-n="388"></span></div><div class="lb">swears</div></div></div>
+    <div class="tile mint" style="grid-area:pl;--i:3"><div class="wig" style="--w:200ms;align-self:flex-start"><div class="heart"></div></div><div><div class="num n-m"><span class="odo" data-n="212"></span></div><div class="lb">pleases</div></div></div>
+    <div class="tile crm" style="grid-area:v;--i:4;justify-content:center">
+      <div class="lb">Swears win by 176.</div>
+      <div class="vs"><i style="flex:388;background:var(--tom)"></i><i style="flex:212;background:var(--mint)"></i></div>
+    </div>
+  </section>
+
+  <!-- 8 personality + share card -->
+  <section class="screen" id="s8" data-c="var(--cream)">
+    <div class="hd" style="--i:0"><b>08</b>You are…</div>
+    <div class="tile cob" style="grid-area:ty;--i:1">
+      <div class="row" style="align-items:flex-start"><span class="lb" style="opacity:.85">AI Recap 2026</span><div class="clock wig" style="--w:600ms"><i class="h"></i><i class="mn"></i><b></b></div></div>
+      <div>
+        <div style="font-size:9.4cqw;font-weight:900;letter-spacing:-.04em;line-height:.95">The Deadline<br><span style="color:var(--but)">Negotiator</span></div>
+        <div class="lb" style="margin-top:1.8cqw;opacity:.9">Starts every project at 11pm the night before.</div>
+      </div>
+    </div>
+    <div class="tile tom" style="grid-area:p;--i:2"><div class="ill wig" style="right:4cqw;top:4cqw;transform-origin:center"><div class="bubble" style="width:12cqw;height:8cqw;border-radius:3cqw;gap:1cqw"><i style="width:1.6cqw;height:1.6cqw"></i><i style="width:1.6cqw;height:1.6cqw"></i><i style="width:1.6cqw;height:1.6cqw"></i></div></div><div class="sm" style="opacity:.8">prompts</div><div class="num n-s"><span class="odo" data-n="6,204"></span></div></div>
+    <div class="tile but" style="grid-area:s;--i:3"><div class="ill flamewrap" style="right:5cqw;top:4.6cqw"><div class="flame" style="width:9cqw;height:9cqw;background:var(--tom)"></div></div><div class="sm" style="opacity:.8">streak</div><div class="num n-s"><span class="odo" data-n="27"></span><span style="font-size:.5em;letter-spacing:-.02em"> days</span></div></div>
+    <div class="tile lil" style="grid-area:k;--i:4"><div class="ill bob" style="right:4cqw;top:3.4cqw"><div class="moon" style="width:10cqw;height:10cqw;box-shadow:inset -2.8cqw 1.5cqw 0 0 var(--ink)"></div></div><div class="sm" style="opacity:.8">peak hour</div><div class="num n-s"><span class="odo" data-n="9"></span><span style="font-size:.6em">pm</span></div></div>
+    <div class="tile crm" style="grid-area:tk;--i:5"><div class="ill" style="right:4cqw;top:3cqw"><div class="coins" style="transform:scale(.7);transform-origin:top right"><i style="--k:0;top:7cqw"></i><i style="--k:1;top:3.6cqw"></i><i style="--k:2;top:.2cqw"></i></div></div><div class="sm" style="opacity:.8">tokens</div><div class="num n-s"><span class="odo" data-n="3.9"></span>B</div></div>
+    <div class="tile mint" style="grid-area:pj;--i:6;flex-direction:row;align-items:center;justify-content:flex-start;gap:4cqw">
+      <div class="wig" style="flex:none"><div class="folder" style="width:13cqw;height:9cqw;margin-top:1.6cqw;border-radius:1.6cqw;background:var(--ink)"></div></div>
+      <div style="min-width:0"><div class="sm" style="opacity:.8">top project</div><div style="font-size:7cqw;font-weight:900;letter-spacing:-.04em;line-height:1">invoice-thing</div></div>
+    </div>
+    <div class="hd" style="grid-area:ft;--i:7;justify-content:space-between;font-size:3.4cqw;padding:0 1cqw;opacity:.75"><span>AI Recap 2026 · unofficial</span><span>screenshot &amp; share ↗</span></div>
+  </section>
+</main>
+
+<script>
+(()=>{
+  const HOURS=[61,44,30,12,4,2,3,20,88,190,260,310,280,300,340,372,330,250,210,280,350,410,300,140];
+  const PROJ=[["invoice-thing",1320],["~ (home folder)",870],["portfolio-v7",655],["dog-tinder",402],["todo-app-final-FINAL",288]];
+  // build fixtures
+  const max=Math.max(...HOURS);
+  document.getElementById('chart').innerHTML=HOURS.map((v,k)=>`<i style="--k:${k};height:${Math.max(3,v/max*100)}%"${k===21?' class="pk"':''}></i>`).join('');
+  // activity dots: 35 dots, ~62% on
+  const on=[1,1,0,1,1,1,0, 1,1,1,1,0,1,1, 0,1,1,1,1,1,0, 1,1,0,1,1,1,1, 1,0,1,1,1,0,1];
+  document.getElementById('dots').innerHTML=on.map((v,k)=>`<i class="dot${v?'':' off'}" style="--k:${k}"></i>`).join('');
+  document.getElementById('chain').innerHTML=Array.from({length:28},(_,k)=>`<i class="dot${k===27?' off':''}" style="--k:${k}"></i>`).join('');
+  document.getElementById('plist').innerHTML=PROJ.map(([n,v],k)=>`<div class="pr"><div class="top"><span>${k===0?'<i class="crown"></i>':''}${n}</span><span>${v.toLocaleString('en-US')}</span></div><div class="track"><i style="--k:${k};width:${v/PROJ[0][1]*100}%"></i></div></div>`).join('');
+  // odometers
+  document.querySelectorAll('.odo').forEach(el=>{
+    const s=el.dataset.n; let c=0, html='';
+    const digits=[...s].filter(ch=>/\d/.test(ch)).length;
+    for(const ch of s){
+      if(/\d/.test(ch)){
+        const d=+ch, strip=Array.from({length:20},(_,i)=>`<span>${i%10}</span>`).join('');
+        html+=`<span class="col"><span class="strip" style="--t:${10+d};--c:${digits-1-c}">${strip}</span></span>`; c++;
+      } else html+=`<span class="st">${ch}</span>`;
+    }
+    el.innerHTML=html; el.setAttribute('aria-label',s);
+  });
+
+  const card=document.getElementById('card'), bar=document.getElementById('bar');
+  const screens=[...document.querySelectorAll('.screen')], N=screens.length, DUR=6000;
+  bar.innerHTML=screens.map(s=>`<div class="seg" style="--c:${s.dataset.c}"><i></i></div>`).join('');
+  const fills=[...bar.querySelectorAll('.seg i')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx=0, elapsed=0, paused=false;
+
+  function show(i,finished){
+    idx=Math.max(0,Math.min(N-1,i)); elapsed=0;
+    card.classList.toggle('reveal-done',!!finished||reduced);
+    screens.forEach(s=>s.classList.remove('on'));
+    void card.offsetWidth; // restart entrance
+    screens[idx].classList.add('on');
+    paint();
+  }
+  function paint(){
+    fills.forEach((f,k)=>{f.style.width=(k<idx?100:k>idx?0:(idx===N-1?100:Math.min(100,elapsed/DUR*100)))+'%'});
+  }
+  let last=performance.now();
+  function tick(t){
+    const dt=t-last; last=t;
+    if(!paused && idx<N-1){ elapsed+=dt; if(elapsed>=DUR) show(idx+1); else paint(); }
+    requestAnimationFrame(tick);
+  }
+  // input
+  let downAt=0;
+  card.addEventListener('pointerdown',e=>{downAt=performance.now();paused=true});
+  card.addEventListener('pointerup',e=>{
+    paused=false; if(performance.now()-downAt>320) return;
+    const r=card.getBoundingClientRect();
+    show((e.clientX-r.left)<r.width/3?idx-1:idx+1);
+  });
+  card.addEventListener('pointercancel',()=>{paused=false});
+  card.addEventListener('pointerleave',()=>{paused=false});
+  addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(idx+1)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();show(idx-1)}
+  });
+  const q=parseInt(new URLSearchParams(location.search).get('s'),10);
+  if(q>=1&&q<=N) show(q-1,true); else show(0);
+  requestAnimationFrame(t=>{last=t;tick(t)});
+})();
+</script>
+</body>
+</html>

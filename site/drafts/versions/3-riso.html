@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 · riso zine</title>
+<style>
+:root{
+  --pink:#ff48b0; --blue:#0078bf; --paper:#f4eddb;
+  --black:"Arial Black","Arial Bold",Gadget,"Helvetica Neue",sans-serif;
+  --slab:Rockwell,"Rockwell Extra Bold","Roboto Slab","Courier New",serif;
+  --type:"American Typewriter","Courier New",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  display:grid;place-items:center;min-height:100dvh;overflow:hidden;
+  background:#cfc5ad radial-gradient(circle,rgba(0,120,191,.18) 1px,transparent 1.6px) 0 0/9px 9px;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.card{
+  position:relative;height:min(94dvh,900px);aspect-ratio:9/16;container-type:size;
+  background:var(--paper);overflow:hidden;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 1px 0 #b9ae93,0 18px 40px -18px rgba(40,30,10,.5);
+}
+@media (max-width:600px){
+  .card{height:100dvh;width:100vw;aspect-ratio:auto;box-shadow:none}
+}
+/* newsprint grain over everything */
+.card::after{
+  content:"";position:absolute;inset:0;z-index:40;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .4  0 0 0 -1.6 1.05'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+}
+.scr{position:absolute;inset:0;visibility:hidden}
+.scr.on{visibility:visible}
+.a{position:absolute}
+.ink{mix-blend-mode:multiply}
+/* speckled ink: holes where the drum didn't take */
+.tex{
+  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  -webkit-mask-size:200px;mask-size:200px;
+}
+.B{color:var(--blue)} .P{color:var(--pink)} .K{color:var(--paper);mix-blend-mode:normal}
+.bgB{background:var(--blue)} .bgP{background:var(--pink)}
+.big{font-family:var(--black);font-weight:900;line-height:.82;letter-spacing:-.035em;white-space:nowrap}
+.slab{font-family:var(--slab);font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.tw{font-family:var(--type);letter-spacing:.01em}
+.up{text-transform:uppercase}
+
+/* two-ink registered text: blue pass + pink pass, pink lands slightly off */
+.rg{position:relative;display:inline-block;mix-blend-mode:multiply}
+.rg .lb{color:var(--blue);display:block}
+.rg .lp{color:var(--pink);position:absolute;left:var(--mx,.9cqw);top:var(--my,-.5cqw);mix-blend-mode:multiply;display:block}
+.rg.flip .lb{color:var(--pink)} .rg.flip .lp{color:var(--blue)}
+
+/* ---------- motion ---------- */
+.scr.on .w,.scr.on .rg .lb{animation:wipe .5s cubic-bezier(.3,.7,.2,1) var(--d,0s) both}
+.scr.on .wr{animation:reg .8s cubic-bezier(.3,.7,.2,1) var(--d,0s) both}
+.scr.on .rg .lp{animation:reg .8s cubic-bezier(.3,.7,.2,1) calc(var(--d,0s) + .3s) both}
+.scr.on .wx{animation:wipex .6s cubic-bezier(.3,.7,.2,1) var(--d,0s) both}
+.scr.on .st{animation:stamp .42s cubic-bezier(.2,.9,.3,1.25) var(--d,0s) both}
+.scr.on .sl{animation:slideL .55s cubic-bezier(.2,.85,.25,1) var(--d,0s) both}
+.scr.on .sr{animation:slideR .55s cubic-bezier(.2,.85,.25,1) var(--d,0s) both}
+.scr.on .fd{animation:fade .35s linear var(--d,0s) both}
+.scr.on .draw{animation:draw .45s cubic-bezier(.5,0,.3,1) var(--d,0s) both}
+.scr.on .ht circle{transform-box:fill-box;transform-origin:center;animation:dot .45s cubic-bezier(.2,.9,.3,1.3) calc(var(--d,0s) + var(--dd,0s)) both}
+.scr.on .grow{transform-box:fill-box;transform-origin:50% 100%;animation:growy .5s cubic-bezier(.2,.85,.3,1.1) var(--d,0s) both}
+.scr.on .drop{animation:drop .6s cubic-bezier(.3,.7,.2,1) var(--d,0s) both}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipex{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes reg{0%{clip-path:inset(0 0 100% 0);translate:3cqw -2cqw}50%{clip-path:inset(0 0 0 0);translate:3cqw -2cqw}100%{clip-path:inset(0 0 0 0);translate:0 0}}
+@keyframes stamp{0%{scale:2.3;opacity:0}55%{scale:.93;opacity:1}100%{scale:1;opacity:1}}
+@keyframes slideL{from{translate:-120cqw 0}to{translate:0 0}}
+@keyframes slideR{from{translate:120cqw 0}to{translate:0 0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dot{from{scale:0}to{scale:1}}
+@keyframes growy{from{scale:1 0}to{scale:1 1}}
+@keyframes drop{0%{opacity:0;translate:4px -14px}60%{opacity:1;translate:4px -14px}100%{opacity:1;translate:0 0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.loop{animation:nudge 1.1s ease-in-out infinite}
+@keyframes nudge{0%,100%{translate:0 0}50%{translate:1.4cqw 0}}
+.fin .scr *:not(.loop){animation-delay:0s!important;animation-duration:1ms!important}
+@media (prefers-reduced-motion:reduce){
+  .scr *{animation-delay:0s!important;animation-duration:1ms!important}
+  .loop{animation:none!important}
+}
+
+/* ---------- chrome: progress strip, folio, reg marks ---------- */
+.bar{position:absolute;z-index:30;top:2.2cqh;left:4cqw;right:4cqw;display:flex;gap:1.2cqw;pointer-events:none}
+.seg{flex:1;height:.75cqh;min-height:4px;position:relative;
+  background:radial-gradient(circle,var(--blue) 42%,transparent 46%) 0 50%/5px 5px;opacity:.9}
+.seg i{position:absolute;inset:0;background:var(--pink);mix-blend-mode:multiply;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.folio{position:absolute;z-index:30;bottom:2cqh;left:4.5cqw;right:4.5cqw;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--type);font-size:2.7cqw;color:var(--blue);pointer-events:none}
+.folio b{color:var(--pink);font-weight:700;mix-blend-mode:multiply}
+.regm{position:absolute;z-index:30;width:5cqw;height:5cqw;pointer-events:none}
+.regm svg{position:absolute;inset:0;overflow:visible}
+
+.kicker{font-family:var(--type);font-size:3.1cqw;color:var(--blue);letter-spacing:.06em;text-transform:uppercase}
+.kicker b{color:var(--pink);mix-blend-mode:multiply}
+.hint{font-family:var(--type);font-size:3.4cqw;color:var(--blue)}
+.lbl{font-family:var(--slab);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.strip{padding:1.1cqh 3cqw .9cqh;display:inline-block}
+.ring{border-radius:50%;border:.9cqw solid currentColor;display:grid;place-items:center;text-align:center}
+</style>
+</head>
+<body>
+<div class="card" id="card" role="region" aria-label="AI Recap 2026, a two-ink zine. Tap right for next page, left for previous.">
+
+  <div class="bar" id="bar"></div>
+
+  <!-- 1 · COVER -->
+  <section class="scr" aria-label="AI Recap 2026 cover">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw;--d:.05s">Issue Nº 01 · Dec 2026 · <b>free</b></div>
+    <svg class="a ht ink" data-ht="sun" data-step="4.2" viewBox="0 0 100 100" style="top:7cqh;left:28cqw;width:86cqw;height:86cqw;fill:var(--pink);--d:.1s"></svg>
+    <div class="a" style="top:15cqh;left:5cqw;font-size:23cqw;--mx:1.1cqw;--my:-.7cqw">
+      <div class="big rg tex" style="--d:.35s">AI</div><br>
+      <div class="big rg tex" style="--d:.5s">RECAP</div>
+    </div>
+    <div class="a bgB ink tex w" style="top:50cqh;left:-6cqw;width:80cqw;height:19cqh;rotate:-4deg;--d:.95s">
+      <div class="big K" style="position:absolute;left:12cqw;top:3.2cqh;font-size:24cqw">2026</div>
+    </div>
+    <div class="a ring P ink st" style="top:46cqh;right:4cqw;width:27cqw;height:27cqw;rotate:14deg;--d:1.5s">
+      <div class="lbl" style="font-size:2.9cqw;line-height:1.2">★<br>unofficial<br>wrapped<br>★</div>
+    </div>
+    <div class="a bgP ink sl" style="top:74cqh;left:5cqw;rotate:1.5deg;padding:1.3cqh 3cqw;--d:1.35s">
+      <div class="tw B" style="font-size:4.6cqw;line-height:1.25">a year of yelling at robots,<br>printed in two inks.</div>
+    </div>
+    <div class="a hint fd" style="bottom:10cqh;right:5cqw;--d:1.9s">tap to turn the page <b class="loop P" style="display:inline-block">→</b></div>
+  </section>
+
+  <!-- 2 · PROMPTS -->
+  <section class="scr" aria-label="6,204 prompts sent">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 01 / <b>the talking</b></div>
+    <svg class="a ht ink" data-ht="ramp" data-step="5" viewBox="0 0 100 100" style="top:2cqh;right:-6cqw;width:60cqw;height:60cqw;fill:var(--blue);opacity:.85;--d:.05s"></svg>
+    <div class="a lbl B ink w" style="top:13cqh;left:6cqw;font-size:5.4cqw;--d:.1s">you sent</div>
+    <div class="a big rg tex" data-n="6204" style="top:18.5cqh;left:4.5cqw;font-size:27cqw;--d:.25s">6,204</div>
+    <div class="a bgP ink tex wr" style="top:37cqh;left:8cqw;rotate:2.5deg;padding:1.3cqh 4cqw 1cqh;--d:.75s">
+      <div class="big K" style="font-size:12cqw">PROMPTS</div>
+    </div>
+    <div class="a bgB ink tex sl" style="top:50cqh;left:-2cqw;rotate:-3deg;padding:1.4cqh 5cqw 1.2cqh 7cqw;--d:1.15s">
+      <div class="slab K" style="font-size:6.4cqw"><span data-n="188430" data-cd="1.15">188,430</span> words</div>
+    </div>
+    <div class="a bgP ink tex sr" style="top:60.5cqh;right:-2cqw;rotate:2deg;padding:1.4cqh 7cqw 1.2cqh 5cqw;--d:1.4s">
+      <div class="slab B" style="font-size:6.4cqw"><span data-n="226" data-cd="1.4">226</span> days at the desk</div>
+    </div>
+    <div class="a tw B fd" style="top:71cqh;left:6cqw;font-size:4.2cqw;line-height:1.35;--d:1.9s">≈ two whole novels.<br>mostly the words “fix it”.</div>
+  </section>
+
+  <!-- 3 · PEAK HOUR -->
+  <section class="scr" aria-label="You peak at 9pm">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 02 / <b>the clock</b></div>
+    <div class="a lbl B ink w" style="top:12cqh;left:6cqw;font-size:5.4cqw;--d:.1s">you peak at</div>
+    <div class="a big rg tex" style="top:17cqh;left:4cqw;font-size:36cqw;--d:.2s;--mx:1.4cqw;--my:-.9cqw">9PM</div>
+    <div class="a bgP ink st" style="top:41cqh;left:50cqw;rotate:-6deg;padding:1cqh 3cqw;--d:1.05s">
+      <div class="slab B" style="font-size:5cqw">brain rush hour</div>
+    </div>
+    <svg class="a ink" id="chart" viewBox="0 0 240 150" style="top:50cqh;left:5cqw;width:90cqw;height:50.6cqw;overflow:visible"></svg>
+    <div class="a tw B fd" style="top:81cqh;left:6cqw;font-size:3.9cqw;--d:1.6s">410 prompts between 9 and 10pm. mornings: barely.</div>
+  </section>
+
+  <!-- 4 · STREAK -->
+  <section class="scr" aria-label="Longest streak 27 days">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 03 / <b>the habit</b></div>
+    <div class="a lbl B ink w" style="top:12cqh;left:6cqw;font-size:5.4cqw;--d:.1s">longest streak</div>
+    <div class="a big rg tex" data-n="27" style="top:15.5cqh;left:3cqw;font-size:62cqw;--d:.2s;--mx:1.8cqw;--my:-1.1cqw">27</div>
+    <div class="a bgB ink tex wr" style="top:45cqh;left:10cqw;rotate:-2.5deg;padding:1.2cqh 4cqw 1cqh;--d:.7s">
+      <div class="big K" style="font-size:8.6cqw">DAYS IN A ROW</div>
+    </div>
+    <div class="a" id="days" style="top:56cqh;left:6cqw;width:88cqw;display:grid;grid-template-columns:repeat(9,1fr);gap:1.4cqw"></div>
+    <div class="a ring P ink st" style="top:68cqh;right:5cqw;width:36cqw;height:36cqw;rotate:-12deg;--d:2s">
+      <div style="line-height:1.05">
+        <div class="lbl" style="font-size:3cqw">busiest day</div>
+        <div class="big" style="font-size:9cqw;margin:.6cqh 0">MAR 14</div>
+        <div class="lbl" style="font-size:3cqw">241 prompts</div>
+      </div>
+    </div>
+    <div class="a tw B fd" style="top:74cqh;left:6cqw;width:52cqw;font-size:3.9cqw;line-height:1.35;--d:2.2s">one saturday in march,<br>you just didn’t stop.</div>
+  </section>
+
+  <!-- 5 · TOP PROJECTS -->
+  <section class="scr" aria-label="Top projects">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 04 / <b>the work</b></div>
+    <div class="a big rg tex" style="top:10cqh;left:5cqw;font-size:12.5cqw;--d:.1s">TOP 5</div>
+    <div class="a tw B fd" style="top:11.2cqh;left:50cqw;width:45cqw;font-size:3.5cqw;line-height:1.3;--d:.45s"><span data-n="41" data-cd=".45">41</span> projects started.<br>these five got the love.</div>
+    <div class="a" id="proj" style="top:22cqh;left:5cqw;width:90cqw"></div>
+    <div class="a bgB ink sl" style="top:76cqh;left:4cqw;width:74cqw;rotate:-3deg;padding:1.4cqh 4cqw;--d:1.9s">
+      <div class="lbl K" style="font-size:3.4cqw;letter-spacing:.12em">ghosted</div>
+      <div class="slab K" style="font-size:6.2cqw;position:relative;display:inline-block">learn-rust
+        <svg class="a" viewBox="0 0 100 10" preserveAspectRatio="none" style="left:-3%;top:30%;width:106%;height:40%;overflow:visible">
+          <path class="draw" pathLength="1" d="M0 6 L100 4" stroke="#ff48b0" stroke-width="3" fill="none" vector-effect="non-scaling-stroke" style="--d:2.45s;stroke-width:.9cqw;mix-blend-mode:multiply"/>
+        </svg>
+      </div>
+      <div class="tw K" style="font-size:3.6cqw">9 prompts. 2 hours. never again.</div>
+    </div>
+  </section>
+
+  <!-- 6 · CATCHPHRASE -->
+  <section class="scr" aria-label="Your catchphrase: ok so, 412 times">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 05 / <b>the voice</b></div>
+    <svg class="a ht ink" data-ht="sun" data-step="4.6" viewBox="0 0 100 100" style="top:15cqh;left:-14cqw;width:82cqw;height:82cqw;fill:var(--blue);opacity:.85;--d:.05s"></svg>
+    <div class="a big P ink st" style="top:9cqh;right:6cqw;font-size:42cqw;line-height:1;--d:.15s">“</div>
+    <div class="a lbl B ink w" style="top:13cqh;left:6cqw;font-size:5.4cqw;--d:.1s">every chat began</div>
+    <div class="a big rg tex" style="top:21cqh;left:5cqw;font-size:28cqw;letter-spacing:-.05em;rotate:-3deg;--d:.35s;--mx:1.3cqw;--my:-.8cqw">ok so</div>
+    <div class="a bgP ink st" style="top:40cqh;left:44cqw;rotate:5deg;padding:1.2cqh 3.5cqw 1cqh;--d:1s">
+      <div class="big B" style="font-size:9cqw"><span data-n="412" data-cd="1">412</span>×</div>
+    </div>
+    <div class="a" id="tags" style="top:53cqh;left:6cqw;width:88cqw"></div>
+    <div class="a ink st" style="top:76cqh;left:7cqw;rotate:-2deg;border:.6cqw solid var(--blue);padding:1.3cqh 4cqw;--d:2s">
+      <div class="tw B" style="font-size:4.3cqw">you called it “<b class="P">bro</b>” <b>63</b> times.</div>
+    </div>
+  </section>
+
+  <!-- 7 · BAD HABITS -->
+  <section class="scr" aria-label="Bad habits: 2,481 typos">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Section 06 / <b>the evidence</b></div>
+    <div class="a big rg tex" data-n="2481" style="top:10cqh;left:4.5cqw;font-size:26cqw;--d:.15s">2,481</div>
+    <div class="a lbl B ink w" style="top:27.5cqh;left:6cqw;font-size:5.4cqw;--d:.55s">typos. top offender:</div>
+    <div class="a" style="top:32cqh;left:6cqw;width:60cqw;height:14cqh">
+      <div class="a tw P ink fd" style="top:0;left:13cqw;font-size:7cqw;font-style:italic;--d:1.35s">the</div>
+      <svg class="a" viewBox="0 0 20 10" style="top:3.6cqh;left:9.5cqw;width:6cqw;height:3cqw;overflow:visible">
+        <path class="draw" pathLength="1" d="M1 9 L10 1 L19 9" stroke="#ff48b0" stroke-width="2.4" fill="none" style="--d:1.25s;mix-blend-mode:multiply"/>
+      </svg>
+      <div class="a slab B ink w" style="top:6cqh;left:0;font-size:15cqw;--d:.85s">teh</div>
+      <svg class="a" viewBox="0 0 100 20" preserveAspectRatio="none" style="top:9cqh;left:-2cqw;width:40cqw;height:4cqh;overflow:visible">
+        <path class="draw" pathLength="1" d="M0 12 C20 4,30 18,50 9 S80 4,100 11" stroke="#ff48b0" stroke-width="4" fill="none" style="--d:1.1s;mix-blend-mode:multiply"/>
+      </svg>
+    </div>
+    <div class="a bgP ink st" style="top:38.5cqh;left:58cqw;rotate:-7deg;padding:1cqh 3cqw;--d:1.55s">
+      <div class="big B" style="font-size:8cqw">×611</div>
+    </div>
+    <svg class="a ht ink" data-ht="ball" data-step="3.6" viewBox="0 0 100 100" style="top:48cqh;left:2cqw;width:56cqw;height:56cqw;fill:var(--blue);--d:1.7s"></svg>
+    <svg class="a ht ink" data-ht="ball" data-step="3.6" viewBox="0 0 100 100" style="top:54cqh;left:46cqw;width:41cqw;height:41cqw;fill:var(--pink);--d:1.95s"></svg>
+    <div class="a bgB st" style="top:50cqh;left:4cqw;rotate:-5deg;padding:1cqh 3cqw;--d:2.05s">
+      <span class="big K" style="font-size:8cqw">388</span> <span class="lbl K" style="font-size:3.8cqw">swears</span>
+    </div>
+    <div class="a bgP ink st" style="top:73cqh;right:4cqw;rotate:4deg;padding:1cqh 3cqw;--d:2.25s">
+      <span class="big B" style="font-size:8cqw">212</span> <span class="lbl B" style="font-size:3.8cqw">pleases</span>
+    </div>
+    <div class="a tw B fd" style="top:82.5cqh;left:6cqw;font-size:3.9cqw;--d:2.4s">manners: pending.</div>
+  </section>
+
+  <!-- 8 · BACK COVER / SHARE CARD -->
+  <section class="scr" aria-label="You are The Deadline Negotiator. Share card.">
+    <div class="a kicker fd" style="top:5.5cqh;left:5cqw">Back cover / <b>you are</b></div>
+    <svg class="a ht ink" data-ht="ramp2" data-step="4.4" viewBox="0 0 100 100" style="top:3cqh;right:-12cqw;width:62cqw;height:62cqw;fill:var(--pink);--d:.05s"></svg>
+    <div class="a" style="top:10.5cqh;left:5cqw;font-size:12cqw;rotate:-2deg;line-height:.86">
+      <div class="big rg tex" style="--d:.15s">THE</div><br>
+      <div class="big rg tex" style="--d:.3s">DEADLINE</div><br>
+      <div class="big rg tex" style="--d:.45s">NEGOTIATOR</div>
+    </div>
+    <div class="a bgP ink sl" style="top:33cqh;left:4cqw;rotate:1.5deg;padding:1.2cqh 3cqw;--d:.95s">
+      <div class="tw B" style="font-size:4.2cqw">starts every project at 11pm<br>the night before.</div>
+    </div>
+    <div class="a ink fd" style="top:45cqh;left:5cqw;width:90cqw;height:30cqh;--d:1.2s;border:.6cqw solid var(--blue);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+      <div class="st" style="--d:1.3s;padding:1.4cqh 3cqw;border-right:.4cqw solid var(--blue);border-bottom:.4cqw solid var(--blue)"><div class="big B" style="font-size:11cqw">6,204</div><div class="lbl P" style="font-size:3.2cqw;margin-top:.8cqh">prompts</div></div>
+      <div class="st" style="--d:1.42s;padding:1.4cqh 3cqw;border-bottom:.4cqw solid var(--blue)"><div class="big B" style="font-size:11cqw">27</div><div class="lbl P" style="font-size:3.2cqw;margin-top:.8cqh">day streak</div></div>
+      <div class="st" style="--d:1.54s;padding:1.4cqh 3cqw;border-right:.4cqw solid var(--blue)"><div class="big B" style="font-size:11cqw">9PM</div><div class="lbl P" style="font-size:3.2cqw;margin-top:.8cqh">peak hour</div></div>
+      <div class="st" style="--d:1.66s;padding:1.4cqh 3cqw"><div class="slab B" style="font-size:5.6cqw;line-height:1;padding-top:2.6cqh">invoice-thing</div><div class="lbl P" style="font-size:3.2cqw;margin-top:1.6cqh">top project</div></div>
+    </div>
+    <div class="a ink st" style="top:29.5cqh;right:2cqw;width:30cqw;height:30cqw;rotate:12deg;--d:1.9s">
+      <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><polygon id="burst" fill="#ff48b0"/></svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1">
+        <div><div class="lbl B" style="font-size:3cqw">price</div><div class="big B" style="font-size:7.4cqw;margin:.4cqh 0">3.9B</div><div class="lbl B" style="font-size:3cqw">tokens</div></div>
+      </div>
+    </div>
+    <svg class="a ink fd" id="barcode" viewBox="0 0 100 30" preserveAspectRatio="none" style="top:78.5cqh;left:5cqw;width:34cqw;height:7.5cqh;--d:2s;fill:var(--blue)"></svg>
+    <div class="a tw B fd" style="top:78.8cqh;left:43cqw;font-size:3.1cqw;line-height:1.45;--d:2.1s">AI RECAP · ISSUE 2026<br>printed in two inks, at home.<br><b class="P">screenshot &amp; pass it on →</b></div>
+  </section>
+
+  <div class="folio"><span>AI RECAP ✶ 2026</span><b id="pg">p. 1 / 8</b></div>
+  <div class="regm" style="bottom:5.6cqh;left:4.5cqw"><svg viewBox="0 0 20 20"><g fill="none" stroke-width="1.4"><g stroke="#0078bf"><circle cx="10" cy="10" r="5"/><path d="M10 0V20M0 10H20"/></g><g stroke="#ff48b0" style="mix-blend-mode:multiply" transform="translate(1.2 -.8)"><circle cx="10" cy="10" r="5"/><path d="M10 0V20M0 10H20"/></g></g></svg></div>
+  <div class="regm" style="bottom:5.6cqh;right:4.5cqw"><svg viewBox="0 0 20 20"><g fill="none" stroke-width="1.4"><g stroke="#0078bf"><circle cx="10" cy="10" r="5"/><path d="M10 0V20M0 10H20"/></g><g stroke="#ff48b0" style="mix-blend-mode:multiply" transform="translate(1.2 -.8)"><circle cx="10" cy="10" r="5"/><path d="M10 0V20M0 10H20"/></g></g></svg></div>
+</div>
+
+<script>
+(() => {
+  const card = document.getElementById('card');
+  const scr = [...card.querySelectorAll('.scr')];
+  const N = scr.length, DUR = 6000;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+  // two-ink text: duplicate into blue + pink layers
+  card.querySelectorAll('.rg').forEach(el => {
+    const t = el.innerHTML;
+    el.innerHTML = `<span class="lb">${t}</span><span class="lp" aria-hidden="true">${t}</span>`;
+  });
+
+  // halftone fields (real dot screens, radius = tone), dots grow outward
+  card.querySelectorAll('svg.ht').forEach(svg => {
+    const type = svg.dataset.ht, s = +svg.dataset.step || 4;
+    for (let y = s / 2; y < 100; y += s) for (let x = s / 2 + ((Math.round(y / s) % 2) ? s / 2 : 0); x < 100; x += s) {
+      let v = 0, dd = 0;
+      const dc = Math.hypot(x - 50, y - 50);
+      if (type === 'sun') { v = Math.max(0, 1 - dc / 50); v = Math.pow(v, .75); dd = dc / 50 * .55; }
+      else if (type === 'ramp') { v = Math.max(0, (y - 30) / 70) * (1 - x / 140); dd = (100 - y) / 100 * .5; }
+      else if (type === 'ramp2') { v = Math.max(0, 1 - Math.hypot(100 - x, y) / 100); dd = Math.hypot(100 - x, y) / 100 * .5; }
+      else if (type === 'ball') { if (dc > 49) continue; v = .3 + .7 * Math.min(1, Math.hypot(x - 32, y - 30) / 75); dd = dc / 50 * .45; }
+      if (v < .06) continue;
+      const c = mk('circle', { cx: x.toFixed(2), cy: y.toFixed(2), r: (v * s * .62).toFixed(2) }, svg);
+      c.style.setProperty('--dd', dd.toFixed(3) + 's');
+    }
+  });
+
+  // peak hour chart
+  const hours = [61,44,30,12,4,2,3,20,88,190,260,310,280,300,340,372,330,250,210,280,350,410,300,140];
+  const ch = document.getElementById('chart');
+  const defs = mk('defs', {}, ch);
+  const pat = mk('pattern', { id: 'dots', width: 2.6, height: 2.6, patternUnits: 'userSpaceOnUse' }, defs);
+  mk('circle', { cx: 1.3, cy: 1.3, r: 1.05, fill: '#0078bf' }, pat);
+  const H = 128, base = 132;
+  hours.forEach((v, h) => {
+    const bh = Math.max(1.5, v / 410 * H), x = h * 10 + 1.5;
+    const r = mk('rect', { x, y: base - bh, width: 7, height: bh, fill: h === 21 ? '#0078bf' : 'url(#dots)', class: 'grow' }, ch);
+    r.style.setProperty('--d', (.45 + h * .028).toFixed(3) + 's');
+  });
+  const pk = mk('rect', { x: 211.5 + 1.4, y: base - H - 1, width: 7, height: H, fill: '#ff48b0', class: 'drop' }, ch);
+  pk.style.cssText = '--d:1.2s;mix-blend-mode:multiply';
+  mk('line', { x1: 0, x2: 240, y1: base + .8, y2: base + .8, stroke: '#0078bf', 'stroke-width': 1.2 }, ch);
+  [['12a', 0], ['6a', 6], ['noon', 12], ['6p', 18], ['9p', 21]].forEach(([t, h]) => {
+    const tx = mk('text', { x: h * 10 + 5, y: base + 12, 'text-anchor': 'middle', fill: h === 21 ? '#ff48b0' : '#0078bf', 'font-size': 8.5, 'font-family': 'American Typewriter, Courier New, monospace', 'font-weight': h === 21 ? 700 : 400 }, ch);
+    tx.textContent = t;
+  });
+
+  // streak days
+  const days = document.getElementById('days');
+  for (let k = 0; k < 27; k++) {
+    const d = document.createElement('div');
+    d.className = 'ink st ' + (k === 26 ? 'bgP' : 'bgB');
+    d.style.cssText = `aspect-ratio:1;--d:${(1 + k * .03).toFixed(2)}s;rotate:${((k * 37) % 7 - 3) * .6}deg`;
+    days.appendChild(d);
+  }
+
+  // projects as cut strips
+  const projs = [['invoice-thing', 1320], ['~', 870, 'home folder'], ['portfolio-v7', 655], ['dog-tinder', 402], ['todo-app-final-FINAL', 288]];
+  const proj = document.getElementById('proj');
+  projs.forEach(([n, c, note], k) => {
+    const row = document.createElement('div');
+    const pink = k % 2 === 1;
+    row.className = 'sl';
+    row.style.cssText = `--d:${(.45 + k * .17).toFixed(2)}s;display:flex;align-items:center;gap:3cqw;height:10.2cqh;rotate:${[-1.2, 1, -.6, 1.4, -1][k]}deg`;
+    row.innerHTML = `<div class="big ${pink ? 'B' : 'P'} ink" style="font-size:11cqw;width:8cqw;text-align:center">${k + 1}</div>
+      <div style="flex:1">
+        <div class="slab B ink" style="font-size:5cqw;margin-bottom:.7cqh">${n}${note ? ` <span class="tw" style="font-size:3.2cqw;font-weight:400">(${note})</span>` : ''}</div>
+        <div style="display:flex;align-items:center;gap:2cqw">
+          <div class="ink tex wx ${pink ? 'bgP' : 'bgB'}" style="--d:${(.75 + k * .17).toFixed(2)}s;height:2.4cqh;width:${(c / 1320 * 58).toFixed(1)}cqw"></div>
+          <div class="tw B" style="font-size:3.5cqw">${fmt(c)}</div>
+        </div>
+      </div>`;
+    proj.appendChild(row);
+  });
+
+  // runner-up phrases as stamped tags
+  const tags = document.getElementById('tags');
+  [['can you', 301], ['why is', 188], ['wait no', 120]].forEach(([t, c], k) => {
+    const d = document.createElement('div');
+    const pink = k % 2 === 0;
+    d.className = `ink st ${pink ? 'bgP' : 'bgB'}`;
+    d.style.cssText = `--d:${(1.35 + k * .18).toFixed(2)}s;display:inline-block;margin:0 2.5cqw 2cqh 0;padding:1cqh 3cqw;rotate:${[-3, 2.5, -1.5][k]}deg`;
+    d.innerHTML = `<span class="slab ${pink ? 'B' : 'K'}" style="font-size:5.6cqw">“${t}”</span> <span class="tw ${pink ? 'B' : 'K'}" style="font-size:4cqw">×${c}</span>`;
+    tags.appendChild(d);
+  });
+
+  // starburst + barcode on the back cover
+  const pts = []; for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2, r = k % 2 ? 40 : 50; pts.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1)); }
+  document.getElementById('burst').setAttribute('points', pts.join(' '));
+  const bc = document.getElementById('barcode');
+  let bx = 0, seed = 6204;
+  while (bx < 100) { seed = (seed * 9301 + 49297) % 233280; const w = 0.8 + (seed / 233280) * 2.6; mk('rect', { x: bx, y: 0, width: w, height: 30 }, bc); bx += w + 1 + (seed % 3) * .7; }
+
+  // progress strip
+  const bar = document.getElementById('bar');
+  const segs = scr.map(() => { const s = document.createElement('div'); s.className = 'seg'; s.appendChild(document.createElement('i')); bar.appendChild(s); return s.firstChild; });
+  const pg = document.getElementById('pg');
+
+  let i = 0, el = 0, paused = false, last = performance.now(), countTok = 0;
+
+  function runCounters(s, finish) {
+    const tok = ++countTok;
+    s.querySelectorAll('[data-n]').forEach(e => {
+      const n = +e.dataset.n, delay = (e.dataset.cd ? +e.dataset.cd : parseFloat(getComputedStyle(e).getPropertyValue('--d')) || 0) * 1000;
+      const targets = e.querySelectorAll('.lb,.lp').length ? [...e.querySelectorAll('.lb,.lp')] : [e];
+      const set = v => targets.forEach(t => t.textContent = fmt(v));
+      if (finish) return set(n);
+      set(0);
+      const t0 = performance.now() + delay, dur = 1000;
+      const step = now => {
+        if (tok !== countTok) return;
+        const p = Math.min(1, Math.max(0, (now - t0) / dur));
+        set(n * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function show(n, finish) {
+    i = Math.max(0, Math.min(N - 1, n));
+    const fin = !!finish || RM;
+    card.classList.toggle('fin', fin);
+    scr.forEach(s => { s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); });
+    void card.offsetWidth;
+    scr[i].classList.add('on'); scr[i].removeAttribute('aria-hidden');
+    el = 0;
+    runCounters(scr[i], fin);
+    pg.textContent = `p. ${i + 1} / ${N}`;
+    paint();
+  }
+  function paint() {
+    segs.forEach((s, k) => s.style.setProperty('--p', k < i ? 1 : k > i ? 0 : (i === N - 1 || RM) ? 1 : Math.min(1, el / DUR)));
+  }
+  const next = () => { if (i < N - 1) show(i + 1); };
+  const prev = () => show(i - 1);
+
+  function tick(now) {
+    const dt = now - last; last = now;
+    if (!paused && !RM && i < N - 1) { el += dt; if (el >= DUR) next(); }
+    paint();
+    requestAnimationFrame(tick);
+  }
+
+  let downAt = 0, downX = 0;
+  card.addEventListener('pointerdown', e => { paused = true; downAt = performance.now(); downX = e.clientX; });
+  card.addEventListener('pointerup', e => {
+    paused = false;
+    if (performance.now() - downAt > 350) return; // a hold, not a tap
+    const r = card.getBoundingClientRect();
+    (e.clientX - r.left < r.width / 3) ? prev() : next();
+  });
+  card.addEventListener('pointercancel', () => paused = false);
+  card.addEventListener('pointerleave', () => paused = false);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+
+  const q = parseInt(new URLSearchParams(location.search).get('s'), 10);
+  if (q >= 1 && q <= N) show(q - 1, true); else show(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

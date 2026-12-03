@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Recap 2026 — Kinetic</title>
+<style>
+:root{
+  --ink:#fff; --bg:#000; --acc:#c6ff00;
+  --os:cubic-bezier(.3,1.65,.45,1);      /* hard overshoot */
+  --os2:cubic-bezier(.22,1.35,.36,1);    /* soft overshoot */
+  --out:cubic-bezier(.16,1,.3,1);
+  --slam:cubic-bezier(.7,0,.2,1);
+  --disp:"HelveticaNeue-CondensedBlack","Helvetica Neue Condensed Black","Helvetica Neue",Impact,"Arial Black",sans-serif;
+  --txt:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;overflow:hidden}
+body{display:grid;place-items:center;font-family:var(--txt);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#card{position:relative;height:min(94dvh,900px);aspect-ratio:9/16;background:var(--bg);color:var(--ink);overflow:hidden;container-type:size;border-radius:14px;cursor:pointer;transition:background .25s,color .25s}
+#card.inv{--bg:#fff;--ink:#000;background:#fff;color:#000}
+@media (max-width:600px){#card{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+
+/* progress */
+#bar{position:absolute;z-index:10;top:2.4cqh;left:5cqw;right:5cqw;display:flex;gap:1.2cqw;align-items:center}
+#bar b{flex:1;height:.42cqh;min-height:3px;background:currentColor;opacity:.22;position:relative;overflow:hidden}
+#bar b.done{opacity:1}
+#bar b.now{opacity:1;background:transparent;box-shadow:inset 0 0 0 1px currentColor}
+#bar b i{position:absolute;inset:0;background:currentColor;transform-origin:left;transform:scaleX(0)}
+#bar b.now i{background:var(--acc)}
+#card.inv #bar b.now i{background:#000}
+#cnt{position:absolute;z-index:10;top:4.1cqh;right:5cqw;font:800 1.45cqh/1 var(--txt);letter-spacing:.18em;font-variant-numeric:tabular-nums}
+#brand{position:absolute;z-index:10;top:4.1cqh;left:5cqw;font:800 1.45cqh/1 var(--txt);letter-spacing:.18em}
+
+/* screens */
+.s{position:absolute;inset:0;padding:9cqh 5cqw 5cqh;display:flex;flex-direction:column;visibility:hidden;overflow:hidden}
+.s.on{visibility:visible}
+.D{font-family:var(--disp);font-weight:900;font-stretch:condensed;text-transform:uppercase;line-height:.84;letter-spacing:-.01em}
+.fit{white-space:nowrap;width:100%}
+.fit>span,.ln>span{display:inline-block;transform-origin:left center}
+.mask{overflow:hidden;padding-bottom:.02em}
+.ch{display:inline-block;white-space:pre}
+.lab{font:800 1.6cqh/1.15 var(--txt);letter-spacing:.2em;text-transform:uppercase}
+.sm{font:700 2.1cqh/1.25 var(--txt);letter-spacing:-.005em}
+.acc{color:var(--acc)}
+#card.inv .acc{color:#000;background:var(--acc);padding:0 .08em}
+.out{color:transparent;-webkit-text-stroke:.028em var(--ink)}
+.acc .out,.out.acc{-webkit-text-stroke-color:var(--acc)}
+.rule{height:max(2px,.35cqh);background:currentColor;transform-origin:left}
+.grow{flex:1}
+.hint{position:absolute;bottom:4cqh;left:5cqw;right:5cqw;display:flex;justify-content:space-between}
+
+/* motion vocabulary — only runs under .play */
+@keyframes drop{0%{transform:translateY(-140%)}100%{transform:none}}
+@keyframes rise{0%{transform:translateY(108%)}100%{transform:none}}
+@keyframes sink{0%{transform:translateY(-108%)}100%{transform:none}}
+@keyframes sx{0%{transform:scaleX(0)}100%{transform:scaleX(var(--sx,1))}}
+@keyframes sy{0%{transform:scale(var(--sx,1),0)}100%{transform:scaleX(var(--sx,1))}}
+@keyframes rule{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes inL{0%{transform:translateX(-115%)}100%{transform:none}}
+@keyframes inR{0%{transform:translateX(115%)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(0)}100%{transform:none}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(.6cqw)}}
+.play .a-drop .ch{animation:drop .55s var(--os) both;animation-delay:calc(var(--d,0s) + var(--i)*55ms)}
+.play .a-rise>*{animation:rise .5s var(--out) both;animation-delay:var(--d,0s)}
+.play .a-sink>*{animation:sink .5s var(--out) both;animation-delay:var(--d,0s)}
+.play .a-sx>span{animation:sx .5s var(--os) both;animation-delay:var(--d,0s)}
+.play .a-sy>span{animation:sy .45s var(--os) both;animation-delay:var(--d,0s);transform-origin:left bottom}
+.play .a-rule{animation:rule .45s var(--slam) both;animation-delay:var(--d,0s)}
+.play .a-inL{animation:inL .5s var(--out) both;animation-delay:var(--d,0s)}
+.play .a-inR{animation:inR .5s var(--out) both;animation-delay:var(--d,0s)}
+.play .a-pop{animation:pop .4s var(--os) both;animation-delay:var(--d,0s)}
+.play .blink{animation:blink 1s steps(1) infinite;animation-delay:2s}
+.play .nudge{animation:nudge 1.2s ease-in-out infinite;animation-delay:2s}
+
+/* 1 intro */
+#s1 .big{margin-top:2cqh}
+#s1 .hook{margin-top:3.2cqh;font:800 3.3cqh/1.12 var(--txt);letter-spacing:-.02em;text-transform:uppercase}
+#s1 .hook .mask{display:block}
+
+/* 2 prompts */
+@keyframes bigmove{
+  0%{transform:translateY(var(--dy)) scale(.2,3.2);opacity:0;animation-timing-function:var(--os2)}
+  14%{opacity:1}
+  52%{transform:translateY(var(--dy)) scale(1,2.3);animation-timing-function:cubic-bezier(.8,0,.2,1.25)}
+  100%{transform:none}
+}
+.play #n2>span{animation:bigmove 1.45s both}
+#s2 .row{display:flex;align-items:baseline;justify-content:space-between;gap:3cqw;margin-top:1.6cqh}
+
+/* 3 peak */
+#slot{overflow:hidden;line-height:.86;margin-top:1cqh}
+#slot .flick{animation:rise .12s cubic-bezier(.2,.9,.3,1) both}
+#slot .ch.drp{animation:drop .6s var(--os) both;animation-delay:calc(var(--i)*80ms)}
+#s3 .stats{display:flex;flex-direction:column;gap:1.4cqh;margin-top:2cqh}
+
+/* 4 streak */
+#grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:1.2cqw;row-gap:0;margin-top:1cqh}
+#grid .c{overflow:hidden;line-height:.84;opacity:.9}
+#grid .c span{display:inline-block;transform-origin:left center}
+.play #grid .c span{animation:sy .38s var(--os) both;animation-delay:calc(var(--i)*26ms);transform-origin:left bottom}
+#grid .c.last{color:var(--acc)}
+#s4 .band{margin-top:1.6cqh}
+
+/* 5 projects */
+#proj .ln{position:relative;white-space:nowrap;overflow:visible}
+#proj .ln>span{transform:scaleX(var(--sx,1))}
+#proj .n{position:absolute;right:0;top:0;font:800 1.35cqh/1 var(--txt);letter-spacing:.08em;background:var(--bg);color:var(--acc);padding:.3cqh .6cqw;transform:translateY(-30%)}
+.play #proj .ln>span{animation:sx .5s var(--os) both;animation-delay:calc(.15s + var(--i)*110ms)}
+.play #proj .n{animation:pop .3s var(--os) both;animation-delay:calc(.55s + var(--i)*110ms)}
+.ghost{position:relative;display:inline-block}
+.ghost::after{content:"";position:absolute;left:-2%;right:-2%;top:48%;height:.12em;background:var(--acc);transform-origin:left;transform:scaleX(1)}
+.play .ghost::after{animation:rule .35s var(--slam) both;animation-delay:1.75s}
+
+/* 6 catchphrase */
+#echo{display:flex;flex-direction:column;align-items:center;text-transform:none}
+#echo .e{text-transform:none;white-space:nowrap;line-height:.8}
+#echo .e span{display:inline-block}
+@keyframes echo{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:var(--o)}}
+#echo .e{opacity:var(--o)}
+.play #echo .e{animation:echo .45s var(--out) both;animation-delay:calc(.35s + var(--i)*95ms)}
+.play #echo .e0 .ch{animation:drop .5s var(--os) both;animation-delay:calc(var(--i)*55ms)}
+.play #echo .e0{animation:none}
+#s6 .list{display:grid;gap:.6cqh;margin-top:1.4cqh}
+#s6 .list>div{display:flex;justify-content:space-between;align-items:baseline;border-top:max(1px,.15cqh) solid currentColor;padding-top:.6cqh}
+
+/* 7 habits */
+#teh .ch{position:relative}
+@keyframes swE{0%{transform:translate(var(--e),-140%)}25%{transform:translate(var(--e),0)}62%{transform:translate(var(--e),0);animation-timing-function:var(--os2)}80%{transform:translate(calc(var(--e)*.5),-28%)}100%{transform:none}}
+@keyframes swH{0%{transform:translate(var(--h),-140%)}25%{transform:translate(var(--h),0)}62%{transform:translate(var(--h),0);animation-timing-function:var(--os2)}80%{transform:translate(calc(var(--h)*.5),28%)}100%{transform:none}}
+.play #teh .ch{animation:drop .55s var(--os) both;animation-delay:calc(var(--i)*70ms)}
+.play #teh .ce{animation:swE 1.5s var(--out) both;animation-delay:70ms}
+.play #teh .chh{animation:swH 1.5s var(--out) both;animation-delay:140ms}
+#teh .ce,#teh .chh{color:var(--ink)}
+#s7 .vs>div{white-space:nowrap}
+#s7 .vs>div>span{display:inline-block;transform-origin:left center;transform:scaleX(var(--sx,1))}
+
+/* 8 share */
+#s8{padding-top:8.5cqh}
+#lock{position:relative;flex:1;display:flex;flex-direction:column;padding:2.2cqh 4cqw 2cqh;margin-top:.5cqh}
+#lock .fr{position:absolute;background:currentColor}
+#lock .ft,#lock .fb{left:0;right:0;height:max(2px,.4cqh)}
+#lock .ft{top:0}#lock .fb{bottom:0}
+#lock .fl,#lock .frr{top:0;bottom:0;width:max(2px,.4cqh)}
+#lock .fl{left:0}#lock .frr{right:0}
+.play #lock .ft,.play #lock .fb{animation:rule .5s var(--slam) both}
+.play #lock .fb{transform-origin:right}
+@keyframes ruleY{0%{transform:scaleY(0)}100%{transform:none}}
+.play #lock .fl,.play #lock .frr{animation:ruleY .5s var(--slam) both;animation-delay:.12s}
+.play #lock .fl{transform-origin:bottom}.play #lock .frr{transform-origin:top}
+#lock .tag{font:800 2.05cqh/1.2 var(--txt);letter-spacing:-.01em;margin-top:1.3cqh}
+#lock .st{display:grid;margin-top:auto}
+#lock .st>div{display:flex;justify-content:space-between;align-items:center;border-top:max(1px,.18cqh) solid currentColor;padding:.55cqh 0 .25cqh;overflow:hidden}
+#lock .st .v{font-family:var(--disp);font-weight:900;font-stretch:condensed;font-size:min(5cqh,8.6cqw);line-height:.9;text-transform:uppercase;display:inline-block;white-space:nowrap}
+#lock .st .k{font:800 1.35cqh/1 var(--txt);letter-spacing:.18em;text-transform:uppercase;text-align:right}
+#lock .foot{display:flex;justify-content:space-between;margin-top:1.2cqh}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
+}
+.static *,.static *::before,.static *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+</style>
+</head>
+<body>
+<div id="card" aria-live="polite">
+  <div id="bar"></div>
+  <div id="brand">AI RECAP</div>
+  <div id="cnt">01/08</div>
+
+  <!-- 1 INTRO -->
+  <section class="s" id="s1" data-inv="0">
+    <div class="grow" style="max-height:4cqh"></div>
+    <div class="D fit a-drop" data-fit="1" data-maxh=".34" style="--d:.05s"><span class="sp">AI</span></div>
+    <div class="D fit mask a-rise" style="--d:.42s"><span>RECAP</span></div>
+    <div class="D fit acc a-sx" style="--d:.7s"><span>2026</span></div>
+    <div class="hook">
+      <div class="mask a-rise" style="--d:1.05s"><span style="display:block">A year of typing</span></div>
+      <div class="mask a-rise" style="--d:1.15s"><span style="display:block">at a robot.</span></div>
+      <div class="mask a-rise" style="--d:1.25s"><span style="display:block" class="out">Played back loud.</span></div>
+    </div>
+    <div class="hint lab"><span class="blink">Tap to start</span><span class="nudge">→</span></div>
+  </section>
+
+  <!-- 2 PROMPTS -->
+  <section class="s" id="s2">
+    <div class="lab mask a-rise" style="--d:1.2s"><span style="display:block">You sent</span></div>
+    <div class="D fit" id="n2" data-fit=".98" data-center="1" style="margin-top:1.2cqh"><span data-count="6204" data-dur="900">6,204</span></div>
+    <div class="rule a-rule" style="--d:1.25s;margin-top:1.4cqh"></div>
+    <div class="D fit mask a-rise" style="--d:1.38s;margin-top:.8cqh"><span>PROMPTS</span></div>
+    <div class="grow"></div>
+    <div class="D fit a-inL" data-fit="1" style="--d:1.65s"><span>188,430 <span class="out">WORDS</span></span></div>
+    <div class="D fit a-inR" data-fit="1" style="--d:1.78s;margin-top:1cqh"><span><span class="out">ON</span> 226 <span class="out">DAYS</span></span></div>
+    <div class="sm mask a-rise" style="--d:2.05s;margin-top:2cqh"><span style="display:block">That's two novels. Mostly “ok so”.</span></div>
+  </section>
+
+  <!-- 3 PEAK (inverted) -->
+  <section class="s" id="s3" data-inv="1">
+    <div class="grow" style="max-height:14cqh"></div>
+    <div class="D fit mask a-sink" data-fit="1" style="--d:.05s"><span>YOU PEAK AT</span></div>
+    <div class="D fit" id="slot" data-fit="1"><span id="slotw">9PM</span></div>
+    <div class="rule a-rule" style="--d:1.15s;margin-top:1.4cqh"></div>
+    <div class="stats">
+      <div class="D fit a-inL" style="--d:1.3s"><span><span data-count="410" data-delay="1300" data-dur="600">410</span> <span class="out">PROMPTS IN ONE HOUR</span></span></div>
+      <div class="D fit a-inR" style="--d:1.45s"><span>5AM: 2. <span class="out">SO YOU DO SLEEP</span></span></div>
+    </div>
+    <div class="grow"></div>
+    <div class="sm mask a-rise" style="--d:1.8s"><span style="display:block">Peak hours, 9pm–10pm. The robot never clocks out either.</span></div>
+  </section>
+
+  <!-- 4 STREAK -->
+  <section class="s" id="s4">
+    <div id="grid"></div>
+    <div class="rule a-rule" style="--d:.85s;margin-top:1.4cqh"></div>
+    <div class="D fit mask a-rise band" style="--d:.95s"><span>DAYS IN A ROW</span></div>
+    <div class="grow"></div>
+    <div class="lab mask a-rise" style="--d:1.35s"><span style="display:block">Busiest day</span></div>
+    <div class="D fit a-sx" style="--d:1.45s;margin-top:.8cqh"><span>MAR 14 <span class="acc">·</span> <span data-count="241" data-delay="1450" data-dur="600">241</span> <span class="out">PROMPTS</span></span></div>
+  </section>
+
+  <!-- 5 PROJECTS -->
+  <section class="s" id="s5">
+    <div class="lab mask a-rise" style="--d:0s"><span style="display:block">Where it all went · top 5 of <span data-count="41" data-dur="700">41</span></span></div>
+    <div id="proj" class="D" style="margin-top:1.6cqh"></div>
+    <div class="grow"></div>
+    <div class="rule a-rule" style="--d:1.35s"></div>
+    <div class="lab mask a-rise" style="--d:1.45s;margin-top:1.2cqh"><span style="display:block">Ghosted</span></div>
+    <div class="D fit a-sx" style="--d:1.5s;margin-top:.6cqh"><span><span class="ghost">LEARN-RUST</span></span></div>
+    <div class="sm mask a-rise" style="--d:1.9s;margin-top:1cqh"><span style="display:block">9 prompts. 2 hours. Never spoken of again.</span></div>
+  </section>
+
+  <!-- 6 CATCHPHRASE -->
+  <section class="s" id="s6">
+    <div class="lab mask a-rise" style="--d:0s"><span style="display:block">Your catchphrase</span></div>
+    <div id="echo" class="D" style="margin-top:1.4cqh"></div>
+    <div class="grow"></div>
+    <div class="D fit a-sx" style="--d:1.05s"><span><span class="acc">×<span data-count="412" data-delay="1050" data-dur="700">412</span></span> <span class="out">TIMES</span></span></div>
+    <div class="list sm">
+      <div class="a-inL" style="--d:1.5s"><b>“can you”</b><b>301</b></div>
+      <div class="a-inL" style="--d:1.6s"><b>“why is”</b><b>188</b></div>
+      <div class="a-inL" style="--d:1.7s"><b>“wait no”</b><b>120</b></div>
+      <div class="a-inL" style="--d:1.8s"><b>Called it “bro”</b><b>63</b></div>
+    </div>
+  </section>
+
+  <!-- 7 HABITS (inverted) -->
+  <section class="s" id="s7" data-inv="1">
+    <div class="lab mask a-rise"><span style="display:block">Your most typed word</span></div>
+    <div class="D fit" id="teh" data-fit=".98" style="margin-top:1cqh"><span><span class="ch" style="--i:0">T</span><span class="ch ce" style="--i:1">E</span><span class="ch chh" style="--i:2">H</span></span></div>
+    <div class="sm mask a-rise" style="--d:1.5s;margin-top:1cqh"><span style="display:block"><b class="acc">611 times.</b> Of 2,481 typos.</span></div>
+    <div class="grow"></div>
+    <div class="vs">
+      <div class="D a-sy" id="sw" style="--d:1.6s"><span><span data-count="388" data-delay="1600" data-dur="600">388</span> SWEARS</span></div>
+      <div class="rule a-rule" style="--d:1.75s;margin:.8cqh 0"></div>
+      <div class="D a-sy" id="pl" style="--d:1.85s"><span><span data-count="212" data-delay="1850" data-dur="600">212</span> PLEASES</span></div>
+    </div>
+    <div class="sm mask a-rise" style="--d:2.15s;margin-top:1.4cqh"><span style="display:block">The robot noticed. It still helped.</span></div>
+  </section>
+
+  <!-- 8 PERSONALITY + SHARE -->
+  <section class="s" id="s8">
+    <div id="lock">
+      <i class="fr ft"></i><i class="fr fb"></i><i class="fr fl"></i><i class="fr frr"></i>
+      <div class="lab mask a-rise" style="--d:.2s"><span style="display:block">AI Recap 2026 · You are</span></div>
+      <div class="D fit a-sx" style="--d:.3s;margin-top:1.2cqh"><span>THE</span></div>
+      <div class="D fit acc a-sx" style="--d:.45s"><span>DEADLINE</span></div>
+      <div class="D fit a-sx" style="--d:.6s"><span>NEGOTIATOR</span></div>
+      <div class="tag mask a-rise" style="--d:.95s"><span style="display:block">Starts every project at 11pm the night before.</span></div>
+      <div class="st">
+        <div class="a-inL" style="--d:1.15s"><span class="v">6,204</span><span class="k">Prompts</span></div>
+        <div class="a-inR" style="--d:1.25s"><span class="v">27 days</span><span class="k">Streak</span></div>
+        <div class="a-inL" style="--d:1.35s"><span class="v">9PM</span><span class="k">Peak hour</span></div>
+        <div class="a-inR" style="--d:1.45s"><span class="v">invoice-thing</span><span class="k">Top project</span></div>
+        <div class="a-inL" style="--d:1.55s"><span class="v acc">3.9B</span><span class="k">Tokens</span></div>
+      </div>
+      <div class="foot lab mask a-rise" style="--d:1.8s"><span style="display:flex;justify-content:space-between;width:100%"><span>airecap</span><span>#AIRecap2026</span></span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+const card = document.getElementById('card')
+const screens = [...document.querySelectorAll('.s')]
+const bar = document.getElementById('bar')
+const cnt = document.getElementById('cnt')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const DUR = 6000
+const fmt = n => Math.round(n).toLocaleString('en-US')
+
+/* ---------- build generated type ---------- */
+function split(el){
+  const t = el.textContent; el.textContent = ''
+  ;[...t].forEach((c, i) => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; el.appendChild(s) })
+}
+document.querySelectorAll('.sp').forEach(split)
+
+const grid = document.getElementById('grid')
+for (let i = 0; i < 27; i++) {
+  const c = document.createElement('div'); c.className = 'c D' + (i === 26 ? ' last' : '')
+  c.innerHTML = `<span style="--i:${i}">27</span>`; grid.appendChild(c)
+}
+
+const projects = [['invoice-thing',1320],['~ home folder',870],['portfolio-v7',655],['dog-tinder',402],['todo-app-final-FINAL',288]]
+const proj = document.getElementById('proj')
+projects.forEach(([n, v], i) => {
+  const d = document.createElement('div'); d.className = 'ln'; d.style.setProperty('--i', i)
+  d.innerHTML = `<span>${n}</span><b class="n" style="--i:${i}">${fmt(v)}</b>`; proj.appendChild(d)
+})
+
+const echo = document.getElementById('echo')
+const echoSizes = [1, .74, .55, .41, .3, .22, .16]
+echoSizes.forEach((f, i) => {
+  const e = document.createElement('div'); e.className = 'e e' + i
+  e.style.setProperty('--i', i); e.style.setProperty('--o', i ? (1 - i * .14).toFixed(2) : 1)
+  e.dataset.f = f
+  e.innerHTML = '<span>ok so</span>'
+  if (i === 0) split(e.firstChild)
+  echo.appendChild(e)
+})
+
+/* ---------- fitting: type fills the card edge to edge ---------- */
+function W(el){ return el.clientWidth || (card.clientWidth * .9) }
+function fit(el){
+  const inner = el.firstElementChild; if (!inner) return
+  el.style.fontSize = '100px'
+  const w = inner.offsetWidth
+  let fs = 100 * W(el) * (+el.dataset.fit || 1) / w
+  if (el.dataset.maxh) fs = Math.min(fs, card.clientHeight * +el.dataset.maxh)
+  el.style.fontSize = fs + 'px'
+}
+function stretchTo(el, fs, targetW, min = .5){
+  // set font size fs, then scaleX so width == targetW (shrinking the font if it would be squashed too thin)
+  const inner = el.firstElementChild
+  el.style.fontSize = fs + 'px'
+  let sx = targetW / inner.offsetWidth
+  if (sx < min) { fs *= sx / min; el.style.fontSize = fs + 'px'; sx = targetW / inner.offsetWidth }
+  el.style.setProperty('--sx', sx.toFixed(4))
+  el.style.height = (fs * .86) + 'px'
+}
+function layout(){
+  const H = card.clientHeight, CW = screens[0].clientWidth - parseFloat(getComputedStyle(screens[0]).paddingLeft) * 2
+  document.querySelectorAll('.fit').forEach(fit)
+  // grid of 27s: each stretched to its cell
+  const cells = [...grid.children], cw = (CW - 2 * card.clientWidth * .012) / 3, rh = H * .052
+  cells.forEach(c => { c.style.fontSize = rh / .84 + 'px'; const s = c.firstChild; s.style.transform = ''; const sx = cw / s.offsetWidth; c.style.setProperty('--sx', sx); s.style.transform = `scaleX(${sx})`; c.style.height = rh + 'px' })
+  // projects: line height ∝ prompts, width always full
+  const total = projects.reduce((a, p) => a + p[1], 0), avail = H * .44
+  ;[...proj.children].forEach((ln, i) => stretchTo(ln, avail * projects[i][1] / total / .86, CW, .42))
+  // echo
+  ;[...echo.children].forEach(e => { e.style.fontSize = '100px'; const w = e.firstChild.offsetWidth; e.style.fontSize = Math.min(100 * CW * .98 * e.dataset.f / w, H * .2 * e.dataset.f) + 'px' })
+  // swears vs pleases: same height, widths ∝ counts
+  const sw = document.getElementById('sw'), pl = document.getElementById('pl'), vfs = H * .1
+  stretchTo(sw, vfs, CW, .2); stretchTo(pl, vfs, CW * 212 / 388, .2)
+  // TEH swap offsets
+  const [t, e, h] = document.querySelectorAll('#teh .ch')
+  document.getElementById('teh').style.setProperty('--e', h.offsetWidth + 'px')
+  document.getElementById('teh').style.setProperty('--h', -e.offsetWidth + 'px')
+  // centre offset for the 6,204 slam
+  const n2 = document.getElementById('n2'), s2 = document.getElementById('s2')
+  n2.style.setProperty('--dy', (s2.clientHeight / 2 - (n2.offsetTop + n2.offsetHeight / 2)) + 'px')
+  // slot: lock size to the 9PM fit
+  const slot = document.getElementById('slot'); slot.style.height = parseFloat(slot.style.fontSize) * .86 + 'px'
+}
+
+/* ---------- per-screen scripted bits ---------- */
+let gen = 0
+const later = (ms, fn) => { const g = gen; setTimeout(() => g === gen && fn(), ms) }
+function counters(scr, stat){
+  scr.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count
+    if (stat) { el.textContent = fmt(to); return }
+    const delay = +(el.dataset.delay || 0), dur = +(el.dataset.dur || 800), g = gen
+    el.textContent = '0'
+    const t0 = performance.now() + delay
+    const tick = now => {
+      if (g !== gen) return
+      const p = Math.max(0, Math.min(1, (now - t0) / dur))
+      el.textContent = fmt(to * (1 - (1 - p) ** 3))
+      if (p < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+}
+const slotw = document.getElementById('slotw')
+function setSlot(txt, cls){
+  slotw.innerHTML = ''
+  if (cls === 'drp') { slotw.textContent = txt; split(slotw); slotw.querySelectorAll('.ch').forEach(c => c.classList.add('drp')) }
+  else { const s = document.createElement('span'); s.style.display = 'inline-block'; s.className = cls || ''; s.textContent = txt; slotw.appendChild(s) }
+}
+const hooks = {
+  s3(stat){
+    if (stat) return setSlot('9PM')
+    setSlot('6PM', 'flick')
+    later(130, () => setSlot('7PM', 'flick'))
+    later(260, () => setSlot('8PM', 'flick'))
+    later(400, () => setSlot('9PM', 'drp'))
+  }
+}
+
+/* ---------- navigation ---------- */
+let cur = -1, t0 = 0, held = false, heldAt = 0, pausedFor = 0
+const segs = screens.map(() => { const b = document.createElement('b'); b.appendChild(document.createElement('i')); bar.appendChild(b); return b })
+function show(i, stat = false){
+  if (i < 0 || i >= screens.length) return
+  gen++
+  if (cur >= 0) screens[cur].classList.remove('on', 'play', 'static')
+  cur = i
+  const s = screens[i]
+  card.classList.toggle('inv', s.dataset.inv === '1')
+  s.classList.add('on')
+  const st = stat || reduced
+  s.classList.toggle('static', st)
+  s.classList.remove('play'); void s.offsetWidth; s.classList.add('play')
+  counters(s, st)
+  hooks[s.id] && hooks[s.id](st)
+  segs.forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; b.firstChild.style.transform = k < i ? 'scaleX(1)' : 'scaleX(0)' })
+  cnt.textContent = String(i + 1).padStart(2, '0') + '/' + String(screens.length).padStart(2, '0')
+  t0 = performance.now(); pausedFor = 0
+}
+function loop(now){
+  if (cur >= 0 && !reduced) {
+    const el = held ? heldAt - t0 - pausedFor : now - t0 - pausedFor
+    const p = Math.min(1, el / DUR)
+    segs[cur].firstChild.style.transform = `scaleX(${cur === screens.length - 1 ? 1 : p})`
+    if (p >= 1 && !held && cur < screens.length - 1) show(cur + 1)
+  }
+  requestAnimationFrame(loop)
+}
+let downAt = 0, downX = 0
+card.addEventListener('pointerdown', e => { held = true; heldAt = performance.now(); downAt = heldAt; downX = e.clientX })
+const release = e => {
+  if (!held) return
+  held = false; const now = performance.now(); pausedFor += now - heldAt
+  if (e.type === 'pointerup' && now - downAt < 280) {
+    const r = card.getBoundingClientRect()
+    show((downX - r.left) / r.width < 1 / 3 ? cur - 1 : cur + 1)
+  }
+}
+card.addEventListener('pointerup', release)
+card.addEventListener('pointercancel', release)
+card.addEventListener('pointerleave', release)
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1) }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1) }
+})
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 60) })
+
+layout()
+const q = parseInt(new URLSearchParams(location.search).get('s'), 10)
+if (q >= 1 && q <= screens.length) show(q - 1, true); else show(0)
+requestAnimationFrame(loop)
+})()
+</script>
+</body>
+</html>
