@@ -148,6 +148,57 @@ export function archetypeFor(stats) {
   return score >= 1 ? { name, tagline, traits } : { name: 'The Vibe Architect', tagline: 'No plan, no tests, somehow it ships.', traits: ['vibes', 'more vibes', 'ship it'] }
 }
 
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
+const letterGrade = (score) => ['F', 'D', 'C', 'B', 'A', 'A+'][clamp(Math.floor(score * 5.5), 0, 5)]
+
+// The comparable numbers: same formula for everyone, so friends can line them up.
+export function verdicts(stats) {
+  const count = (value) => Number(value) || 0
+  const prompts = Math.max(1, count(stats.prompts))
+  const words = Math.max(1, count(stats.words))
+  const per100 = (value) => (count(value) / prompts) * 100
+  const habits = stats.habits ?? {}
+  const nightShare = count(stats.nightPrompts) / prompts
+  const typoRate = (count(stats.typoCount) / words) * 100
+  const averageWords = words / prompts
+  const topShare = count(stats.sources?.[0]?.count) / prompts
+
+  const good = count(stats.polite) + count(habits.apologies) * 2
+  const bad = count(stats.swears) + count(stats.shouted) * 2 + count(stats.stillBroken) * 0.5
+  const survivalOdds = clamp(Math.round(50 + (45 * (good - bad)) / Math.max(1, good + bad)), 1, 99)
+
+  const formality =
+    0.35 * clamp(per100(stats.polite) / 15, 0, 1) +
+    0.25 * clamp(averageWords / 60, 0, 1) +
+    0.2 * (1 - clamp((per100(habits.laughs) + per100(habits.bros)) / 4, 0, 1)) +
+    0.2 * (1 - clamp(typoRate / 4, 0, 1))
+  const promptingAge = Math.round(14 + 58 * formality)
+
+  const typeCode =
+    (nightShare > 0.12 || count(stats.peakHour) >= 21 || count(stats.peakHour) < 5 ? 'N' : 'D') +
+    (count(stats.polite) >= count(stats.swears) ? 'P' : 'F') +
+    (topShare >= 0.8 ? 'L' : 'M') +
+    (averageWords >= 25 ? 'E' : 'T')
+
+  const tier = prompts < 500 ? 'Tourist' : prompts < 2000 ? 'Regular' : prompts < 6000 ? 'Power User' : 'Terminally Prompting'
+  const scores = {
+    volume: clamp(Math.log10(prompts) / 4, 0, 1),
+    stamina: clamp(count(stats.longestStreak) / 30, 0, 1),
+    manners: good / Math.max(1, good + bad),
+    spelling: 1 - clamp(typoRate / 4, 0, 1),
+    patience: 1 - clamp((per100(stats.stillBroken) + per100(habits.mindChanges)) / 6, 0, 1),
+    bedtime: 1 - clamp(nightShare / 0.15, 0, 1),
+  }
+  return {
+    survivalOdds,
+    promptingAge,
+    typeCode,
+    tier,
+    grades: Object.fromEntries(Object.entries(scores).map(([subject, score]) => [subject, letterGrade(score)])),
+    ratings: Object.fromEntries(Object.entries(scores).map(([subject, score]) => [subject, Math.round(12 + 87 * score)])),
+  }
+}
+
 export function historyStats(entries, homeDirectory) {
   const prompts = entries
     .filter((entry) => entry.display && !entry.display.startsWith('/'))

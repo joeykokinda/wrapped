@@ -1,7 +1,7 @@
 import storyTemplate from '../story.html'
 import { ROAST_RULES, ROAST_SHAPE } from '../roast.mjs'
 import demoRecord from './demo.json'
-import { archetypeFor, mergeStats } from '../stats.mjs'
+import { archetypeFor, mergeStats, verdicts } from '../stats.mjs'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
 const ID_PATTERN = /^[a-f0-9]{16}$/
@@ -167,7 +167,7 @@ const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (character)
 const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
   const history = mergeStats(record.cli?.history, record.uploads?.history)
-  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), chat, served: { id, origin } }
+  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
   const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
@@ -183,7 +183,7 @@ ${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta 
   return new Response(html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
       'cache-control': 'no-store',
     },
   })

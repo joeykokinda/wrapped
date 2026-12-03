@@ -1,3 +1,12 @@
+import { verdicts as verdictsUnderTest } from './stats.mjs'
+import nodeAssert from 'node:assert/strict'
+{
+  const rude = verdictsUnderTest({ prompts: 1000, words: 9000, polite: 5, swears: 300, sources: [{ name: 'Codex', count: 1000 }], peakHour: 23 })
+  const kind = verdictsUnderTest({ prompts: 1000, words: 40000, polite: 300, swears: 2, sources: [{ name: 'Codex', count: 500 }], peakHour: 14 })
+  nodeAssert(rude.survivalOdds < 20 && kind.survivalOdds > 80)
+  nodeAssert.equal(rude.typeCode, 'NFLT')
+  nodeAssert.equal(kind.typeCode, 'DPME')
+}
 import assert from 'node:assert/strict'
 import { archetypeFor, historyStats, mergeStats, typoTarget } from './stats.mjs'
 import { cacheUsage } from './local.mjs'
