@@ -188,6 +188,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <li>The jokes and review your AI writes about you</li>
         <li>Your top project folder names</li>
         <li>Your share card image</li>
+        <li>Basic visit info: country, browser, which AI connected</li>
       </ul>
     </div>
     <div class="no">
@@ -195,7 +196,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
       <ul>
         <li>Your conversations. Exact quotes are removed before upload.</li>
         <li>An account. No sign-up, no email, no password.</li>
-        <li>Your code or files</li>
+        <li>Your code or files, or your IP address</li>
         <li>Access to your AI account. The connector can only save your page.</li>
       </ul>
     </div>
@@ -272,10 +273,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 const listParts = (parts) => (parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`)
+let announced = false
 const poll = async () => {
   const publicId = await publicIdFor(token)
   document.getElementById('play').href = `/w/${publicId}`
-  const { parts } = await (await fetch(`/api/status/${publicId}`)).json()
+  const { parts } = await (await fetch(`/api/status/${publicId}${announced ? '' : `?ref=${encodeURIComponent(document.referrer)}`}`)).json()
+  announced = true
   if (parts.length === 0) return
   document.body.classList.add('ready')
   document.getElementById('status').textContent = `${listParts(parts)} reported in. Your recap is ready.`

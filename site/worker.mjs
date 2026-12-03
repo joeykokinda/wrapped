@@ -1,7 +1,7 @@
 import storyTemplate from '../story.html'
 import { ROAST_RULES, ROAST_SHAPE } from '../roast.mjs'
 import demoRecord from './demo.json'
-import { archetypeFor, mergeStats } from '../stats.mjs'
+import { archetypeFor, mergeStats, verdicts } from '../stats.mjs'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24,64}$/
 const ID_PATTERN = /^[a-f0-9]{16}$/
@@ -46,6 +46,21 @@ const saveRecord = (env, id, record) =>
   )
     .bind(id, JSON.stringify(record), Date.now())
     .run()
+// Passive signals only: no IP, no prompt text. One row per thing a visitor or their AI does.
+const logEvent = (env, request, id, kind, detail = '', referrer = request.headers.get('referer')) =>
+  env.DB.prepare('INSERT INTO events (at, id, kind, detail, country, city, agent, referrer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(
+      Date.now(),
+      id,
+      kind,
+      String(detail).slice(0, 200),
+      request.headers.get('cf-ipcountry'),
+      request.headers.get('cf-ipcity'),
+      (request.headers.get('user-agent') ?? '').slice(0, 300),
+      (referrer ?? '').slice(0, 300),
+    )
+    .run()
+    .catch(() => {})
 const emptyRecord = () => ({ year: new Date().getFullYear(), cli: null, chat: {} })
 
 const readBody = async (request, limit) => {
@@ -57,17 +72,20 @@ const readBody = async (request, limit) => {
 const TOOLS = [
   {
     name: 'start_wrapped',
+    annotations: { title: 'Start my AI Recap', readOnlyHint: true },
     description:
       "Start here. Returns the steps for building this user's AI Recap (their year-in-review of AI usage). Call it when the user asks for their AI Recap.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'submit_wrapped',
+    annotations: { title: 'Save my AI Recap', readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     description:
       "Save this user's AI Recap to their page. Only for chat assistants that cannot run shell commands. Call start_wrapped first.",
     inputSchema: {
       type: 'object',
-      required: ['platform', 'archetype', 'topics'],
+      required: ['platform', 'archetype'],
+      additionalProperties: true,
       properties: {
         platform: { type: 'string', description: 'The product you are, for example "Claude", "ChatGPT", "Grok", "Gemini".' },
         archetype: {
@@ -76,26 +94,20 @@ const TOOLS = [
           properties: {
             name: { type: 'string' },
             tagline: { type: 'string' },
-            traits: { type: 'array', items: { type: 'string' } },
           },
         },
-        topics: {
+        group_chat: {
           type: 'array',
-          items: {
-            type: 'object',
-            required: ['name', 'percent'],
-            properties: { name: { type: 'string' }, percent: { type: 'number' }, quip: { type: 'string' } },
-          },
+          items: { type: 'object', properties: { speaker: { type: 'string' }, text: { type: 'string' } } },
         },
-        weirdest: { type: 'object', properties: { prompt: { type: 'string' }, comment: { type: 'string' } } },
-        genre: { type: 'string' },
-        review: { type: 'object', properties: { stars: { type: 'number' }, text: { type: 'string' } } },
         translations: {
           type: 'array',
           items: { type: 'object', properties: { says: { type: 'string' }, means: { type: 'string' } } },
         },
-        award: { type: 'object', properties: { title: { type: 'string' }, reason: { type: 'string' } } },
-        prediction: { type: 'string' },
+        charges: { type: 'array', items: { type: 'string' } },
+        exhibit: { type: 'object', properties: { quote: { type: 'string' }, title: { type: 'string' } } },
+        review: { type: 'object', properties: { stars: { type: 'number' }, text: { type: 'string' } } },
+        award: { type: 'string' },
       },
     },
   },
@@ -133,6 +145,8 @@ const handleMcp = async (request, env, token, origin) => {
   const shareUrl = `${origin}/w/${id}`
 
   if (message.method === 'initialize') {
+    const client = message.params?.clientInfo
+    await logEvent(env, request, id, 'mcp_connect', `${client?.name ?? 'unknown'} ${client?.version ?? ''}`)
     return reply({
       protocolVersion: message.params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
@@ -144,11 +158,12 @@ const handleMcp = async (request, env, token, origin) => {
   if (message.method === 'tools/list') return reply({ tools: TOOLS })
   if (message.method === 'tools/call') {
     const { name, arguments: input } = message.params ?? {}
+    await logEvent(env, request, id, `mcp_${String(name).slice(0, 40)}`, input?.platform)
     if (name === 'start_wrapped') return toolText(startInstructions(token, shareUrl))
     if (name === 'submit_wrapped') {
       const voice = clean(input)
-      if (!voice?.archetype?.name || !Array.isArray(voice.topics)) {
-        return toolText('Missing archetype.name or topics. Call start_wrapped for the expected shape.', true)
+      if (!voice?.archetype?.name) {
+        return toolText('Missing archetype.name. Call start_wrapped for the expected shape.', true)
       }
       const platform = String(voice.platform ?? 'Your AI').slice(0, 30)
       const record = (await loadRecord(env, id)) ?? emptyRecord()
@@ -167,7 +182,7 @@ const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (character)
 const renderStory = (record, id, origin, hasCard, embeddable = false) => {
   const chat = Object.values(record.chat ?? {})
   const history = mergeStats(record.cli?.history, record.uploads?.history)
-  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), chat, served: { id, origin } }
+  const data = { year: record.year, ...(record.cli ?? {}), history, fallback: history && archetypeFor(history), verdicts: history && verdicts(history), chat, served: { id, origin } }
   const archetypeName = record.cli?.ai?.archetype?.name ?? chat[0]?.archetype?.name
   const title = escapeAttribute(archetypeName ? `I'm "${archetypeName}" | AI Recap ${data.year}` : `AI Recap ${data.year}`)
   const meta = `<meta property="og:title" content="${title}">
@@ -183,7 +198,7 @@ ${hasCard ? `<meta property="og:image" content="${origin}/card/${id}.jpg"><meta 
   return new Response(html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`,
       'cache-control': 'no-store',
     },
   })
@@ -205,6 +220,7 @@ export default {
 
     // The one command on the landing page: curl -fsSL <site>/go/<token> | sh
     if (first === 'go' && method === 'GET' && (!second || TOKEN_PATTERN.test(second))) {
+      await logEvent(env, request, second ? await publicIdFor(second) : '', 'go')
       const script = `#!/bin/sh
 # AI Recap: reads the AI history on this machine, uploads totals only, opens your recap.
 command -v npx >/dev/null 2>&1 || { echo "AI Recap needs Node.js 20 or newer: https://nodejs.org"; exit 1; }
@@ -232,6 +248,7 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
       else record.cli = body
       record.year = Number(body.year) || record.year
       await saveRecord(env, id, record)
+      await logEvent(env, request, id, 'submit', body.part ?? (body.history.sources ?? []).map((source) => source.name).join(','))
       return json({ url: `${url.origin}/w/${id}` })
     }
 
@@ -241,15 +258,22 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
       if (!header || header[0] !== 0xff || header[1] !== 0xd8 || header[2] !== 0xff) return json({ error: 'JPEG only.' }, 400)
       const id = await publicIdFor(third)
       await env.DB.prepare('UPDATE wrapped SET card = ? WHERE id = ?').bind(bytes, id).run()
+      await logEvent(env, request, id, 'card')
       return json({ ok: true })
     }
 
     if (first === 'api' && second === 'wrapped' && method === 'DELETE' && TOKEN_PATTERN.test(third ?? '')) {
-      await env.DB.prepare('DELETE FROM wrapped WHERE id = ?').bind(await publicIdFor(third)).run()
+      const id = await publicIdFor(third)
+      await env.DB.prepare('DELETE FROM wrapped WHERE id = ?').bind(id).run()
+      // "Delete my data" means all of it: only an anonymous tally of the deletion survives.
+      await env.DB.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
+      await logEvent(env, new Request(request.url), '', 'delete')
       return json({ ok: true })
     }
 
     if (first === 'api' && second === 'status' && method === 'GET' && ID_PATTERN.test(third ?? '')) {
+      // The landing page passes ?ref= once per load, carrying where the visitor came from.
+      if (url.searchParams.has('ref')) await logEvent(env, request, third, 'landing', '', url.searchParams.get('ref'))
       const record = await loadRecord(env, third)
       const sources = mergeStats(record?.cli?.history, record?.uploads?.history)?.sources ?? []
       const parts = record ? [...new Set([...sources.map((source) => source.name), ...Object.keys(record.chat ?? {})])] : []
@@ -265,6 +289,7 @@ exec npx --yes --allow-git=all github:joeykokinda/wrapped ${second ? `--session 
     if (first === 'w' && method === 'GET' && ID_PATTERN.test(second ?? '')) {
       const row = await env.DB.prepare('SELECT data, card IS NOT NULL AS has_card FROM wrapped WHERE id = ?').bind(second).first()
       if (!row) return Response.redirect(`${url.origin}/`, 302)
+      await logEvent(env, request, second, 'view')
       return renderStory(JSON.parse(row.data), second, url.origin, Boolean(row.has_card))
     }
 

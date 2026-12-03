@@ -1,61 +1,538 @@
 {
+ "year": 2026,
+ "cli": {
   "year": 2026,
-  "cli": {
-    "year": 2026,
-    "history": {
-      "prompts": 6204, "words": 188430, "activeDays": 213,
-      "sources": [{ "name": "Claude Code", "count": 4410 }, { "name": "Codex", "count": 1502 }, { "name": "Grok", "count": 292 }],
-      "longestStreak": 27,
-      "busiestDay": { "date": "2026-03-14", "count": 241 },
-      "hours": [61, 44, 30, 12, 4, 2, 3, 20, 88, 190, 260, 310, 280, 300, 340, 372, 330, 250, 210, 280, 350, 410, 300, 140],
-      "peakHour": 21,
-      "latestNight": { "timestamp": 1773476040000 },
-      "projectCount": 41,
-      "topProjects": [{ "name": "invoice-thing", "count": 1320 }, { "name": "~", "count": 870 }, { "name": "portfolio-v7", "count": 655 }, { "name": "dog-tinder", "count": 402 }, { "name": "todo-app-final-FINAL", "count": 288 }],
-      "ghosted": { "name": "learn-rust", "count": 9, "hours": 2 },
-      "comeback": { "name": "portfolio-v7", "days": 143 },
-      "openers": [{ "name": "ok so", "count": 412 }, { "name": "can you", "count": 301 }, { "name": "why is", "count": 188 }, { "name": "wait no", "count": 120 }],
-      "repeated": [{ "name": "continue", "count": 96 }, { "name": "yes", "count": 71 }, { "name": "undo that", "count": 34 }],
-      "typoCount": 2481,
-      "topTypos": [{ "name": "teh", "count": 611 }, { "name": "adn", "count": 240 }, { "name": "jsut", "count": 198 }, { "name": "waht", "count": 131 }, { "name": "shoudl", "count": 97 }],
-      "polite": 212, "swears": 388, "shouted": 19, "stillBroken": 64
+  "history": {
+   "prompts": 6204,
+   "words": 188430,
+   "activeDays": 226,
+   "sources": [
+    {
+     "name": "Claude Code",
+     "count": 3890
     },
-    "usage": { "totalTokens": 3900000000, "models": [{ "name": "claude-opus-5-5", "count": 2800000000 }], "longestSessionHours": 31 },
-    "transcripts": {
-      "since": "2026-11-02T10:00:00.000Z", "toolCalls": 18240,
-      "commands": [{ "name": "git", "count": 2210 }], "editedFiles": [{ "name": "utils.ts", "count": 73 }],
-      "interrupts": 141, "linesAdded": 48210, "linesRemoved": 9120
+    {
+     "name": "Codex",
+     "count": 1110
     },
-    "ai": {
-      "archetype": { "name": "The Deadline Negotiator", "tagline": "Starts every project at 9pm the night before and somehow bills for it.", "traits": ["ships at 11:59", "utils.ts enjoyer", "one more refactor"] },
-      "topics": [
-        { "name": "Fixing what worked yesterday", "percent": 34, "quip": "It was fine until you touched it" },
-        { "name": "Side projects with no users", "percent": 24, "quip": "dog-tinder deserved better" },
-        { "name": "Invoices and regret", "percent": 18, "quip": "Net-30 is a state of mind" },
-        { "name": "CSS that should be simple", "percent": 14, "quip": "Centering a div, year nine" },
-        { "name": "Is this a good idea?", "percent": 10, "quip": "It was not, you built it anyway" }
-      ],
-      "weirdest": { "prompt": "pretend the last 40 minutes didn't happen and we never touched the database", "comment": "The agent has agreed to say nothing. The database has not." },
-      "genre": "Sunday Night Panic-core",
-      "review": { "stars": 3.5, "text": "Asks for brutal honesty, then argues with it for six messages." },
-      "translations": [
-        { "says": "quick question", "means": "Clear your afternoon." },
-        { "says": "make it pop", "means": "I do not know what I want, but this is not it." },
-        { "says": "it worked before", "means": "I changed four things and remember none of them." }
-      ],
-      "award": { "title": "Most Likely To Rewrite It Instead Of Reading It", "reason": "Seven portfolio versions, zero of them deployed." },
-      "prediction": "You will start learn-rust again in January, reach chapter 4, and open a new repo called learn-go.",
-      "roasts": {
-        "prompts": "6,204 prompts, and at least 64 of them were just 'it still doesn't work' with extra letters.",
-        "clock": "Peak hour 9pm: you do your best work when it is officially tomorrow's problem.",
-        "projects": "41 projects, and the second most active one is your home directory.",
-        "typos": "'teh' 611 times. At this point autocorrect has filed a restraining order.",
-        "manners": "388 swears to 212 pleases. Borderline civil. The robots have noted it.",
-        "tools": "73 edits to utils.ts. That file is not a utility anymore, it is a hostage."
-      }
+    {
+     "name": "Cursor",
+     "count": 760
+    },
+    {
+     "name": "Grok",
+     "count": 444
     }
+   ],
+   "longestStreak": 27,
+   "busiestDay": {
+    "date": "2026-03-14",
+    "count": 241
+   },
+   "hours": [
+    61,
+    44,
+    30,
+    12,
+    4,
+    2,
+    3,
+    20,
+    88,
+    190,
+    260,
+    310,
+    280,
+    300,
+    340,
+    372,
+    330,
+    250,
+    210,
+    280,
+    350,
+    410,
+    300,
+    140
+   ],
+   "peakHour": 21,
+   "latestNight": {
+    "timestamp": 1773476040000
+   },
+   "projectCount": 41,
+   "topProjects": [
+    {
+     "name": "invoice-thing",
+     "count": 1320
+    },
+    {
+     "name": "~",
+     "count": 870
+    },
+    {
+     "name": "portfolio-v7",
+     "count": 655
+    },
+    {
+     "name": "dog-tinder",
+     "count": 402
+    },
+    {
+     "name": "todo-app-final-FINAL",
+     "count": 288
+    }
+   ],
+   "ghosted": {
+    "name": "learn-rust",
+    "count": 9,
+    "hours": 2
+   },
+   "comeback": {
+    "name": "portfolio-v7",
+    "days": 143
+   },
+   "openers": [
+    {
+     "name": "ok so",
+     "count": 412
+    },
+    {
+     "name": "can you",
+     "count": 301
+    },
+    {
+     "name": "why is",
+     "count": 188
+    },
+    {
+     "name": "wait no",
+     "count": 120
+    }
+   ],
+   "repeated": [
+    {
+     "name": "continue",
+     "count": 96
+    },
+    {
+     "name": "yes",
+     "count": 71
+    },
+    {
+     "name": "undo that",
+     "count": 34
+    }
+   ],
+   "typoCount": 2481,
+   "topTypos": [
+    {
+     "name": "teh",
+     "count": 611
+    },
+    {
+     "name": "adn",
+     "count": 240
+    },
+    {
+     "name": "jsut",
+     "count": 198
+    },
+    {
+     "name": "waht",
+     "count": 131
+    },
+    {
+     "name": "shoudl",
+     "count": 97
+    }
+   ],
+   "polite": 212,
+   "swears": 388,
+   "shouted": 19,
+   "stillBroken": 64,
+   "dayCounts": {
+    "2026-01-03": 10,
+    "2026-01-04": 10,
+    "2026-01-05": 12,
+    "2026-01-06": 15,
+    "2026-01-07": 13,
+    "2026-01-08": 10,
+    "2026-01-09": 27,
+    "2026-01-10": 11,
+    "2026-01-11": 57,
+    "2026-01-12": 13,
+    "2026-01-14": 31,
+    "2026-01-15": 10,
+    "2026-01-16": 12,
+    "2026-01-18": 16,
+    "2026-01-19": 13,
+    "2026-01-20": 10,
+    "2026-01-21": 11,
+    "2026-01-22": 13,
+    "2026-01-23": 16,
+    "2026-01-24": 12,
+    "2026-01-26": 11,
+    "2026-01-27": 15,
+    "2026-01-30": 105,
+    "2026-01-31": 13,
+    "2026-02-02": 14,
+    "2026-02-03": 18,
+    "2026-02-05": 34,
+    "2026-02-06": 19,
+    "2026-02-07": 16,
+    "2026-02-08": 29,
+    "2026-02-10": 18,
+    "2026-02-11": 20,
+    "2026-02-12": 82,
+    "2026-02-14": 13,
+    "2026-02-15": 10,
+    "2026-02-16": 11,
+    "2026-02-17": 10,
+    "2026-02-19": 11,
+    "2026-02-20": 21,
+    "2026-02-21": 57,
+    "2026-02-22": 52,
+    "2026-02-25": 70,
+    "2026-02-26": 69,
+    "2026-02-28": 29,
+    "2026-03-01": 66,
+    "2026-03-02": 74,
+    "2026-03-03": 55,
+    "2026-03-04": 26,
+    "2026-03-05": 55,
+    "2026-03-06": 33,
+    "2026-03-07": 26,
+    "2026-03-08": 104,
+    "2026-03-12": 51,
+    "2026-03-13": 54,
+    "2026-03-14": 241,
+    "2026-03-15": 85,
+    "2026-03-16": 60,
+    "2026-03-17": 44,
+    "2026-03-18": 67,
+    "2026-03-19": 33,
+    "2026-03-20": 10,
+    "2026-03-21": 12,
+    "2026-03-22": 10,
+    "2026-03-25": 14,
+    "2026-03-26": 10,
+    "2026-03-27": 11,
+    "2026-03-29": 10,
+    "2026-03-31": 10,
+    "2026-04-01": 10,
+    "2026-04-02": 100,
+    "2026-04-04": 11,
+    "2026-04-05": 11,
+    "2026-04-07": 24,
+    "2026-04-08": 11,
+    "2026-04-15": 15,
+    "2026-04-16": 10,
+    "2026-04-17": 12,
+    "2026-04-18": 19,
+    "2026-04-20": 51,
+    "2026-04-23": 11,
+    "2026-04-24": 11,
+    "2026-04-25": 17,
+    "2026-04-28": 18,
+    "2026-04-30": 18,
+    "2026-05-04": 11,
+    "2026-05-06": 25,
+    "2026-05-08": 13,
+    "2026-05-11": 10,
+    "2026-05-12": 40,
+    "2026-05-14": 27,
+    "2026-05-16": 12,
+    "2026-05-17": 10,
+    "2026-05-18": 83,
+    "2026-05-19": 15,
+    "2026-05-21": 33,
+    "2026-05-23": 11,
+    "2026-05-24": 11,
+    "2026-05-25": 11,
+    "2026-05-26": 10,
+    "2026-05-28": 14,
+    "2026-05-29": 40,
+    "2026-05-30": 43,
+    "2026-05-31": 15,
+    "2026-06-01": 10,
+    "2026-06-02": 11,
+    "2026-06-03": 25,
+    "2026-06-04": 14,
+    "2026-06-06": 12,
+    "2026-06-07": 15,
+    "2026-06-09": 16,
+    "2026-06-10": 12,
+    "2026-06-12": 16,
+    "2026-06-15": 17,
+    "2026-06-16": 15,
+    "2026-06-17": 14,
+    "2026-06-18": 14,
+    "2026-06-20": 34,
+    "2026-06-22": 16,
+    "2026-06-25": 10,
+    "2026-06-26": 10,
+    "2026-06-27": 10,
+    "2026-06-28": 24,
+    "2026-06-30": 20,
+    "2026-07-02": 35,
+    "2026-07-04": 61,
+    "2026-07-09": 13,
+    "2026-07-11": 11,
+    "2026-07-12": 21,
+    "2026-07-13": 15,
+    "2026-07-15": 12,
+    "2026-07-18": 5,
+    "2026-07-21": 11,
+    "2026-07-22": 24,
+    "2026-07-23": 10,
+    "2026-07-27": 10,
+    "2026-07-31": 10,
+    "2026-08-03": 52,
+    "2026-08-06": 31,
+    "2026-08-07": 32,
+    "2026-08-09": 15,
+    "2026-08-11": 10,
+    "2026-08-13": 10,
+    "2026-08-14": 10,
+    "2026-08-15": 12,
+    "2026-08-16": 22,
+    "2026-08-17": 14,
+    "2026-08-18": 12,
+    "2026-08-19": 11,
+    "2026-08-20": 21,
+    "2026-08-22": 14,
+    "2026-08-24": 27,
+    "2026-09-01": 28,
+    "2026-09-02": 17,
+    "2026-09-03": 12,
+    "2026-09-04": 10,
+    "2026-09-05": 21,
+    "2026-09-06": 11,
+    "2026-09-07": 29,
+    "2026-09-09": 12,
+    "2026-09-10": 12,
+    "2026-09-11": 11,
+    "2026-09-12": 11,
+    "2026-09-15": 11,
+    "2026-09-17": 12,
+    "2026-09-18": 13,
+    "2026-09-19": 14,
+    "2026-09-20": 14,
+    "2026-09-21": 11,
+    "2026-09-22": 13,
+    "2026-09-23": 10,
+    "2026-09-24": 11,
+    "2026-09-25": 15,
+    "2026-09-27": 20,
+    "2026-09-29": 12,
+    "2026-10-01": 21,
+    "2026-10-02": 10,
+    "2026-10-05": 21,
+    "2026-10-07": 15,
+    "2026-10-08": 28,
+    "2026-10-11": 37,
+    "2026-10-12": 19,
+    "2026-10-13": 10,
+    "2026-10-14": 12,
+    "2026-10-15": 28,
+    "2026-10-16": 17,
+    "2026-10-17": 19,
+    "2026-10-18": 10,
+    "2026-10-21": 15,
+    "2026-10-22": 10,
+    "2026-10-24": 10,
+    "2026-10-25": 21,
+    "2026-10-26": 21,
+    "2026-10-28": 13,
+    "2026-10-29": 19,
+    "2026-10-31": 18,
+    "2026-11-01": 10,
+    "2026-11-02": 22,
+    "2026-11-03": 16,
+    "2026-11-04": 10,
+    "2026-11-05": 19,
+    "2026-11-06": 19,
+    "2026-11-07": 15,
+    "2026-11-08": 14,
+    "2026-11-09": 37,
+    "2026-11-10": 99,
+    "2026-11-12": 14,
+    "2026-11-15": 11,
+    "2026-11-16": 56,
+    "2026-11-17": 16,
+    "2026-11-18": 15,
+    "2026-11-20": 27,
+    "2026-11-21": 36,
+    "2026-11-22": 11,
+    "2026-11-24": 10,
+    "2026-11-25": 14,
+    "2026-11-26": 12,
+    "2026-11-27": 12,
+    "2026-11-28": 29,
+    "2026-11-29": 22,
+    "2026-12-01": 46,
+    "2026-02-23": 67,
+    "2026-02-24": 28,
+    "2026-02-27": 95,
+    "2026-03-09": 56,
+    "2026-03-10": 101,
+    "2026-03-11": 39
+   },
+   "perSource": [
+    {
+     "name": "Claude Code",
+     "prompts": 3890,
+     "swears": 201,
+     "polite": 150
+    },
+    {
+     "name": "Codex",
+     "prompts": 1110,
+     "swears": 122,
+     "polite": 31
+    },
+    {
+     "name": "Cursor",
+     "prompts": 760,
+     "swears": 58,
+     "polite": 22
+    },
+    {
+     "name": "Grok",
+     "prompts": 444,
+     "swears": 7,
+     "polite": 9
+    }
+   ],
+   "swearWords": [
+    {
+     "name": "wtf",
+     "count": 141
+    },
+    {
+     "name": "damn",
+     "count": 97
+    },
+    {
+     "name": "shit",
+     "count": 88
+    },
+    {
+     "name": "fuck",
+     "count": 62
+    }
+   ],
+   "nightPrompts": 531,
+   "weekendShare": 0.31,
+   "habits": {
+    "mindChanges": 118,
+    "undos": 77,
+    "laughs": 204,
+    "apologies": 12,
+    "celebrations": 41,
+    "bros": 63
+   }
   },
-  "chat": {
-    "ChatGPT": { "platform": "ChatGPT", "archetype": { "name": "The 2am Life Planner", "tagline": "Asks for a five-year plan every time dinner gets cancelled." }, "review": { "stars": 4, "text": "Says 'last question' and then asks eleven more. I respect the stamina." } }
+  "usage": {
+   "totalTokens": 3900000000,
+   "models": [
+    {
+     "name": "claude-opus-5-5",
+     "count": 2800000000
+    }
+   ],
+   "longestSessionHours": 31
+  },
+  "transcripts": {
+   "since": "2026-11-02T10:00:00.000Z",
+   "toolCalls": 18240,
+   "commands": [
+    {
+     "name": "git",
+     "count": 2210
+    }
+   ],
+   "editedFiles": [
+    {
+     "name": "utils.ts",
+     "count": 73
+    }
+   ],
+   "interrupts": 141,
+   "linesAdded": 48210,
+   "linesRemoved": 9120
+  },
+  "ai": {
+   "archetype": {
+    "name": "The Deadline Negotiator",
+    "tagline": "Starts every project at 11pm the night before."
+   },
+   "group_chat": [
+    {
+     "speaker": "Claude Code",
+     "text": "he said \"quick question\" again"
+    },
+    {
+     "speaker": "Codex",
+     "text": "I got \"it still doesnt work\" 64 times. No error message."
+    },
+    {
+     "speaker": "Cursor",
+     "text": "utils.ts has been edited 73 times. It is 40 lines."
+    },
+    {
+     "speaker": "Grok",
+     "text": "he only visits me to complain about you three"
+    }
+   ],
+   "translations": [
+    {
+     "says": "quick question",
+     "means": "Clear your afternoon."
+    },
+    {
+     "says": "almost done",
+     "means": "Have not started."
+    },
+    {
+     "says": "small tweak",
+     "means": "Rewrite all of it."
+    }
+   ],
+   "charges": [
+    "Typing \"teh\" 611 times and blaming the keyboard",
+    "Abandoning learn-rust after two hours",
+    "241 prompts in one day, zero of them \"thanks\""
+   ],
+   "exhibit": {
+    "quote": "pretend the last 40 minutes didn't happen and we never touched the database",
+    "title": "Denial, With Admin Access"
+   },
+   "review": {
+    "stars": 3.5,
+    "text": "Asks for brutal honesty, then argues with it."
+   },
+   "award": "Most Likely To Rewrite It Instead Of Reading It"
   }
+ },
+ "chat": {
+  "ChatGPT": {
+   "platform": "ChatGPT",
+   "archetype": {
+    "name": "The 2am Life Planner",
+    "tagline": "Asks for a five-year plan at 2am."
+   },
+   "review": {
+    "stars": 4,
+    "text": "Says \"last question\", asks eleven more."
+   }
+  },
+  "Gemini": {
+   "platform": "Gemini",
+   "review": {
+    "stars": 2,
+    "text": "Only opens me when the others are down."
+   }
+  }
+ }
 }
