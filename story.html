@@ -485,13 +485,11 @@ if (verdicts?.grades) {
     ${Object.entries(verdicts.grades).map(([subject, grade]) => item(subject, grade)).join('')}`, -1.5))
 }
 
-const typeMeanings = { N: 'Night owl', D: 'Daywalker', P: 'Polite', F: 'Feral', L: 'Loyal', M: 'Model hopper', E: 'Essayist', T: 'Terse' }
 addSlide('night burst ghost:Wanted', sheet('poster', `
   <h2 style="font-size:25cqw">Wanted</h2>
   <p class="fine">${award ? award : 'For crimes against the context window'}</p>
   <p class="mega${megaClass(archetype.name)}">${archetype.name}</p>
   <p class="line">${archetype.tagline ?? ''}</p>
-  ${verdicts?.typeCode ? `<div class="code" style="align-self:stretch">${[...verdicts.typeCode].map((letter) => `<div><strong>${letter}</strong><span>${typeMeanings[letter] ?? ''}</span></div>`).join('')}</div>` : ''}
   ${verdicts?.promptingAge ? `<div style="align-self:stretch">${item('Prompting age', `${number(verdicts.promptingAge)} years old`)}</div>` : ''}`, -1))
 
 addSlide('night summary', `
@@ -889,7 +887,6 @@ const drawCard = () => {
       ['TOP MODEL', modelLabel(rows(rawData.usage?.models)[0]?.name)],
       ['TOP PROJECT', projectLabel(rows(rawStats.topProjects)[0]?.name ?? '')],
       ['SIGNATURE TYPO', topTypo ? `"${topTypo.name}" ×${full(topTypo.count)}` : ''],
-      ['TYPE', rawVerdicts?.typeCode ? `${rawVerdicts.typeCode} · AGE ${number(rawVerdicts.promptingAge)}` : ''],
       ['LINES WRITTEN', number(rawData.transcripts?.linesAdded) ? full(rawData.transcripts.linesAdded) : ''],
       ['ACTIVE DAYS', full(rawStats.activeDays)],
     ].filter(([, value]) => value).slice(0, 4)
