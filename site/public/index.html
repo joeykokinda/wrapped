@@ -33,10 +33,10 @@ nav .links a{text-decoration:none}
 nav .links a:hover{color:var(--night)}
 
 /* hero */
-.hero{position:relative;min-height:calc(100dvh - 70px);display:grid;place-items:center;padding:20px 20px 60px;overflow:hidden}
+.hero{position:relative;min-height:calc(100dvh - 70px);display:grid;place-items:center;padding:8px 20px 24px;overflow:hidden}
 .middle{position:relative;z-index:2;text-align:center;max-width:820px}
-h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spacing:-.07em}
-.middle>p{margin:22px auto 0;max-width:26em;font-size:19px;line-height:1.45;font-weight:600;color:#3d3d3a}
+h1{font-size:clamp(48px,min(11vw,13.5vh),150px);font-weight:900;line-height:.82;letter-spacing:-.07em}
+.middle>p{margin:14px auto 0;max-width:34em;font-size:17px;line-height:1.45;font-weight:600;color:#3d3d3a}
 .sticker{position:absolute;z-index:1;padding:16px 22px;border-radius:22px;font-weight:900;letter-spacing:-.03em;box-shadow:0 18px 40px -18px #1414134d;transition:transform .2s ease-out;white-space:nowrap}
 .sticker small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:4px}
 .s1{top:8%;left:6%;background:var(--night);color:var(--fg);font-size:34px;rotate:-8deg}
@@ -47,7 +47,7 @@ h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spaci
 .s6{top:44%;right:-1%;background:var(--kraft);font-size:24px;rotate:10deg;border-radius:99px}
 
 /* the one thing to do */
-.how{position:relative;z-index:2;margin:34px auto 0;max-width:720px;text-align:left;background:var(--night);color:var(--fg);border-radius:26px;padding:18px;box-shadow:0 30px 70px -30px #14141399}
+.how{position:relative;z-index:2;margin:20px auto 0;max-width:720px;text-align:left;background:var(--night);color:var(--fg);border-radius:26px;padding:18px;box-shadow:0 30px 70px -30px #14141399}
 .ways{display:flex;flex-wrap:wrap;gap:6px}
 .ways button{padding:8px 14px;border-radius:99px;border:0;background:transparent;color:var(--mute);font-weight:800;font-size:14px;transition:background .15s,color .15s}
 .ways button:hover{color:var(--fg)}
@@ -56,13 +56,13 @@ h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spaci
 [data-panel][hidden]{display:none}
 [data-panel] p{margin:10px 4px 0;font-size:15px;line-height:1.5;color:#d6d4cb}
 [data-panel] p b{color:var(--fg)}
-.steps{display:grid;gap:8px;margin:2px 0 12px;padding:0;list-style:none;counter-reset:step}
-.steps li{counter-increment:step;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#faf9f512;font-size:17px;line-height:1.35}
-.steps li::before{content:counter(step);display:grid;place-items:center;flex:none;width:32px;height:32px;margin-right:4px;border-radius:50%;background:var(--clay);color:#141413;font-size:16px;font-weight:900}
+.steps{display:grid;gap:5px;margin:4px 4px 10px;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.3}
+.steps li::before{content:counter(step);display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--clay);color:#141413;font-size:13px;font-weight:900}
 .steps b{font-weight:800;color:#fff}
 .steps span{color:#e9e7de}
 .copy{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:16px;background:#faf9f512}
-.copy code{flex:1;min-width:0;font:500 14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.copy code{flex:1;min-width:0;font:500 13.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
 .copy button,.btn{flex:none;display:inline-block;padding:12px 22px;border:0;border-radius:99px;background:var(--clay);color:var(--night);font-weight:900;font-size:14px;text-decoration:none;min-width:96px;text-align:center}
 .copy button.done{background:var(--olive);color:var(--fg)}
 .wait{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 4px 2px;font-size:14px;font-weight:700;color:var(--mute)}
@@ -81,7 +81,7 @@ h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spaci
 .howto{margin:10px 4px 0;font-size:13px;color:var(--mute)}
 .howto summary{cursor:pointer;font-weight:700}
 .howto p{margin:6px 0 0!important}
-.scroll{display:block;width:max-content;margin:24px auto 0;font-size:14px;font-weight:800;color:#5e5d59;text-decoration:none}
+.scroll{display:block;width:max-content;margin:14px auto 0;font-size:14px;font-weight:800;color:#5e5d59;text-decoration:none}
 .scroll:hover{color:var(--night)}
 
 /* sample */
@@ -169,7 +169,7 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <button role="tab" data-way="chat">Grok / Gemini</button>
         <button role="tab" data-way="export">Chat export</button>
       </div>
-      <div data-panel="terminal"><ol class="steps"><li><span><b>Copy</b> the command below</span></li><li><span><b>Paste</b> into Claude Code, Codex, Cursor or a terminal</span></li><li><span><b>Watch</b> your Wrapped opens in this tab</span></li></ol><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Takes about a minute. It reads your AI history on this computer and never uploads your prompts or code.</p><details class="howto"><summary>Agent asking what this is? Copy a full prompt instead</summary><div class="copy"><code id="agentprompt"></code><button data-copy="agentprompt">Copy</button></div></details></div>
+      <div data-panel="terminal"><ol class="steps"><li><span><b>Copy</b> the command below</span></li><li><span><b>Paste</b> into Claude Code, Codex, Cursor or a terminal</span></li><li><span><b>Watch</b> your Wrapped opens in this tab</span></li></ol><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Takes about a minute. Your prompts and code never leave this computer.</p><details class="howto"><summary>Agent asking what this is? Copy a full prompt instead</summary><div class="copy"><code id="agentprompt"></code><button data-copy="agentprompt">Copy</button></div></details></div>
       <div data-panel="windows" hidden><ol class="steps"><li><span><b>Copy</b> the command below</span></li><li><span><b>Paste</b> into Claude Code, Codex, Cursor or PowerShell</span></li><li><span><b>Watch</b> your Wrapped opens in this tab</span></li></ol><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Takes about a minute. Needs Node 20 or newer.</p></div>
       <div data-panel="claude" hidden><a class="btn" id="claude-link" target="_blank" rel="noopener">Add to Claude ↗</a><p>Click <b>Add</b>, then start a new chat and say <b>Make my AI Wrapped</b>.</p></div>
       <div data-panel="chat" hidden><div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div><p>Add it as a custom connector, then say <b>Make my AI Wrapped</b>.</p></div>
