@@ -56,6 +56,10 @@ h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.82;letter-spaci
 [data-panel][hidden]{display:none}
 [data-panel] p{margin:8px 4px 0;font-size:14px;line-height:1.5;color:var(--mute)}
 [data-panel] p b{color:var(--fg)}
+.steps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 4px 12px;padding:0;list-style:none;counter-reset:step;font-size:15px;line-height:1.4;color:var(--mute)}
+.steps li{counter-increment:step;display:flex;align-items:center;gap:8px}
+.steps li::before{content:counter(step);display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--clay,#d97757);color:#141413;font-size:12px;font-weight:900}
+.steps b{color:var(--fg)}
 .copy{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:16px;background:#faf9f512}
 .copy code{flex:1;min-width:0;font:500 14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
 .copy button,.btn{flex:none;display:inline-block;padding:12px 22px;border:0;border-radius:99px;background:var(--clay);color:var(--night);font-weight:900;font-size:14px;text-decoration:none;min-width:96px;text-align:center}
@@ -164,8 +168,8 @@ footer a,footer button.linkish{color:var(--fg);font-weight:700}
         <button role="tab" data-way="chat">Grok / Gemini</button>
         <button role="tab" data-way="export">Chat export</button>
       </div>
-      <div data-panel="terminal"><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Paste it into your terminal or your coding agent. That's it, your Wrapped opens by itself.</p><details class="howto"><summary>Want a full prompt for your agent instead?</summary><div class="copy"><code id="agentprompt"></code><button data-copy="agentprompt">Copy</button></div></details></div>
-      <div data-panel="windows" hidden><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Paste it into PowerShell or your coding agent. Needs Node 20 or newer.</p></div>
+      <div data-panel="terminal"><ol class="steps"><li><span><b>Copy</b> the line below</span></li><li><span><b>Paste</b> it into Claude Code, Codex, Cursor or any terminal</span></li><li><span>Your Wrapped <b>opens in this tab</b></span></li></ol><div class="copy"><code id="oneliner"></code><button data-copy="oneliner">Copy</button></div><p>Takes about a minute. It reads your AI history on this computer and never uploads your prompts or code.</p><details class="howto"><summary>Agent asking what this is? Copy a full prompt instead</summary><div class="copy"><code id="agentprompt"></code><button data-copy="agentprompt">Copy</button></div></details></div>
+      <div data-panel="windows" hidden><ol class="steps"><li><span><b>Copy</b> the line below</span></li><li><span><b>Paste</b> it into Claude Code, Codex, Cursor or PowerShell</span></li><li><span>Your Wrapped <b>opens in this tab</b></span></li></ol><div class="copy"><code id="command"></code><button data-copy="command">Copy</button></div><p>Takes about a minute. Needs Node 20 or newer.</p></div>
       <div data-panel="claude" hidden><a class="btn" id="claude-link" target="_blank" rel="noopener">Add to Claude ↗</a><p>Click <b>Add</b>, then start a new chat and say <b>Make my AI Wrapped</b>.</p></div>
       <div data-panel="chat" hidden><div class="copy"><code id="connector"></code><button data-copy="connector">Copy</button></div><p>Add it as a custom connector, then say <b>Make my AI Wrapped</b>.</p></div>
       <div data-panel="export" hidden>
