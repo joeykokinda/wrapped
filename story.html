@@ -705,6 +705,7 @@ const show = (index) => {
   }
   const isLast = current === slides.length - 1
   document.getElementById('pill')?.classList.toggle('off', isLast)
+  soundButton.classList.toggle('off', isLast)
   segments.forEach((segment, position) => {
     segment.className = position < current || (isLast && position === current) ? 'done' : position === current ? 'now' : ''
   })
